@@ -104,13 +104,13 @@ assert.equal(
   "Shared database models must block code removal"
 );
 
-const intermediateDependent = {
+const removalIntermediateDependent = {
   id: "disabled-intermediate",
   lifecycle: "modularized",
   dependencies: ["removable-feature"],
   tests: [],
 };
-const transitiveActiveDependent = {
+const removalTransitiveActiveDependent = {
   id: "active-transitive-dependent",
   lifecycle: "modularized",
   dependencies: ["disabled-intermediate"],
@@ -118,7 +118,7 @@ const transitiveActiveDependent = {
 };
 const transitiveRemoval = evaluateModuleRemovalEligibility(
   "removable-feature",
-  [removableModule, intermediateDependent, transitiveActiveDependent],
+  [removableModule, removalIntermediateDependent, removalTransitiveActiveDependent],
   isolatedOwnership,
   new Map([
     ["removable-feature", false],
