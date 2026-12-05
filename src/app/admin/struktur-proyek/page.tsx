@@ -1,0 +1,162 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import {
+  PROJECT_MODULES,
+  getModuleRegistrySummary,
+  type ModuleLifecycle,
+} from "@/modules/registry";
+import styles from "./project-structure.module.css";
+
+export const dynamic = "force-dynamic";
+
+const lifecycleLabels: Record<ModuleLifecycle, string> = {
+  "legacy-integrated": "Belum dimodularisasi",
+  modularized: "Sudah modular",
+  planned: "Dalam rencana",
+};
+
+export default async function ProjectStructurePage() {
+  const cookieStore = await cookies();
+  const session = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
+  if (!session) redirect("/admin/login");
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { role: true },
+  });
+  if (!user || user.role !== "ADMIN") redirect("/admin/login");
+
+  const summary = getModuleRegistrySummary();
+  const areas = [...new Set(PROJECT_MODULES.map((module) => module.area))];
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.heading}>
+        <div>
+          <span className={styles.eyebrow}>PROJECT GOVERNANCE</span>
+          <h1>Struktur & Progres Proyek</h1>
+          <p>
+            Peta modul, dependensi, titik masuk kode, API, dan daftar pengujian
+            untuk migrasi IdeBisnisPro menjadi sistem modular.
+          </p>
+        </div>
+        <span className={styles.version}>Registry v1</span>
+      </div>
+
+      <div className={styles.notice}>
+        <strong>Baseline awal — belum dimodularisasi.</strong>
+        <span>
+          Registry ini mencatat kondisi awal repository. Fitur lama tetap
+          dipertahankan; status modular baru dapat dinaikkan setelah pemisahan
+          kode, kontrak dependensi, dan pengujian terkait selesai.
+        </span>
+      </div>
+
+      <section className={styles.metrics} aria-label="Ringkasan progres">
+        <article className={styles.metric}>
+          <span>Total modul</span>
+          <strong>{summary.total}</strong>
+        </article>
+        <article className={styles.metric}>
+          <span>Sudah modular</span>
+          <strong>{summary.modularized}</strong>
+        </article>
+        <article className={styles.metric}>
+          <span>Masih terintegrasi</span>
+          <strong>{summary.legacy}</strong>
+        </article>
+        <article className={styles.metric}>
+          <span>Progres modularisasi</span>
+          <strong>{summary.modularizationProgress}%</strong>
+        </article>
+      </section>
+
+      <section className={styles.progressPanel}>
+        <div className={styles.progressHeader}>
+          <div>
+            <h2>Progres keseluruhan</h2>
+            <p>Persentase hanya dihitung dari status modularisasi yang tercatat.</p>
+          </div>
+          <strong>{summary.modularizationProgress}%</strong>
+        </div>
+        <div className={styles.progressTrack}>
+          <span style={{ width: `${summary.modularizationProgress}%` }} />
+        </div>
+        <div className={styles.testSummary}>
+          <span>{summary.totalTests} skenario uji terdaftar</span>
+          <span>{summary.passedTests} lulus tercatat</span>
+          <span>Pengujian laptop: belum dijalankan</span>
+        </div>
+      </section>
+
+      {areas.map((area) => {
+        const modules = PROJECT_MODULES.filter((module) => module.area === area);
+        return (
+          <section className={styles.area} key={area}>
+            <div className={styles.areaHeading}>
+              <h2>{area}</h2>
+              <span>{modules.length} modul</span>
+            </div>
+            <div className={styles.moduleList}>
+              {modules.map((module) => (
+                <article className={styles.moduleCard} key={module.id}>
+                  <div className={styles.moduleTop}>
+                    <div>
+                      <h3>{module.name}</h3>
+                      <code>{module.id}</code>
+                    </div>
+                    <span className={styles.legacyStatus}>
+                      {lifecycleLabels[module.lifecycle]}
+                    </span>
+                  </div>
+                  <p className={styles.description}>{module.description}</p>
+                  <div className={styles.moduleProgress}>
+                    <div className={styles.progressTrack}>
+                      <span style={{ width: `${module.modularizationProgress}%` }} />
+                    </div>
+                    <strong>{module.modularizationProgress}%</strong>
+                  </div>
+                  <div className={styles.details}>
+                    <div>
+                      <b>Titik masuk</b>
+                      {module.entryPoints.length ? module.entryPoints.map((item) => <code key={item}>{item}</code>) : <span>Belum ditentukan</span>}
+                    </div>
+                    <div>
+                      <b>API terkait</b>
+                      {module.apiRoutes.length ? module.apiRoutes.map((item) => <code key={item}>{item}</code>) : <span>Tidak ada API khusus</span>}
+                    </div>
+                    <div>
+                      <b>Dependensi</b>
+                      {module.dependencies.length ? module.dependencies.map((item) => <code key={item}>{item}</code>) : <span>Tidak ada</span>}
+                    </div>
+                    <div>
+                      <b>Pengujian</b>
+                      {module.tests.map((test) => (
+                        <span className={styles.testItem} key={test.id}>
+                          <i aria-hidden="true" /> {test.name}
+                          <small>Belum dijalankan</small>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+
+      <section className={styles.rules}>
+        <h2>Aturan kelulusan modul</h2>
+        <ul>
+          <li>Modul memiliki batas kode, konfigurasi, UI, API, hak akses, dan dependensi yang terdokumentasi.</li>
+          <li>Penonaktifan modul harus memutus akses melalui UI dan server/API, bukan hanya menyembunyikan menu.</li>
+          <li>Penghapusan permanen hanya boleh dilakukan setelah audit seluruh dependensi dan data.</li>
+          <li>Status 100% hanya diberikan jika implementasi selesai, semua tes wajib lulus, dan tidak ada regresi atau risiko kritis terbuka.</li>
+        </ul>
+      </section>
+    </div>
+  );
+}
