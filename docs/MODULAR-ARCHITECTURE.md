@@ -101,3 +101,19 @@ Fondasi pengaturan runtime telah ditambahkan:
 Seluruh 105 file API saat ini telah memiliki pemilik pada registry, kecuali dua endpoint pengelolaan manifest modul yang memang menjadi endpoint sistem. Pola route duplikat ditolak oleh pemeriksaan registry.
 
 **Status keamanan saat ini:** guard API dan UI sudah memiliki kerangka pusat, tetapi `dataOwned` belum disetujui untuk modul mana pun. Karena itu belum ada modul yang boleh dinonaktifkan. Ini disengaja agar tabel database bersama atau dependensi lintas modul tidak rusak.
+
+
+## Pemisahan layanan server
+
+Layanan bersama yang sebelumnya berada di `src/lib` telah dipindahkan ke kepemilikan modul:
+
+- Authentication: auth, member access, OAuth, OTP, dan email.
+- AI Provider: client provider dan enkripsi kredensial.
+- AI Ide Generator: worker/job analisis bisnis.
+- Agent Referral: pengaturan bonus dan entitlement referral.
+- Ebook: pembersihan aset storage.
+- Customer Support: layanan jawaban knowledge base berbantuan AI.
+- Admin Console: content moderation/filter.
+- Database: Prisma client dan Supabase admin client.
+
+File lama di `src/lib` sekarang menjadi compatibility re-export agar API route dan halaman lama tidak perlu diubah sekaligus. Ini menjaga migrasi bertahap tanpa memutus impor yang sudah berjalan. Setiap modul memiliki `server/index.ts` sebagai entry point layanan server; registry checker memastikan seluruh entry point yang terdaftar benar-benar ada.
