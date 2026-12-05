@@ -5,6 +5,7 @@
         enabledModuleIds: null,
         loading: null,
         viewModules: {
+            home: "public-site",
             dashboard: "member-dashboard",
             library: "member-library",
             marketing: "marketing-kit",
