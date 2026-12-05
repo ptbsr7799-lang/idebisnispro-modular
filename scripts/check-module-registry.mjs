@@ -395,9 +395,43 @@ for (const method of ["GET", "POST", "PATCH", "DELETE"]) {
   assert.ok(newsAdminAdapter.includes(method), `News admin route adapter missing ${method}`);
 }
 assert.ok(newsPublicAdapter.includes("@/modules/news-publishing/server/news-api"));
+assert.ok(newsDetailAdapter.includes("@/modules/news-publishing/server/news-detail-api"));
 assert.ok(newsAdminAdapter.includes("@/modules/news-publishing/server/admin-news-api"));
 assert.ok(middlewareSource.includes('"/admin/news"'));
 
+const forumModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "community-forum");
+assert.ok(forumModule, "Community Forum module must exist in the registry");
+assert.ok(forumModule.dependencies.includes("admin-console"));
+for (const [model, owner] of [["ForumThread", "community-forum"], ["ForumPost", "community-forum"]]) {
+  const record = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === model);
+  assert.equal(record?.owner, owner);
+  assert.equal(record?.status, "isolated");
+  assert.deepEqual(record?.consumers, []);
+}
+const forumServerContracts = [
+  ["src/modules/community-forum/server/forum-api.ts", ["GET", "POST"]],
+  ["src/modules/community-forum/server/forum-thread-api.ts", ["GET"]],
+  ["src/modules/community-forum/server/forum-posts-api.ts", ["POST"]],
+  ["src/modules/community-forum/server/admin-forum-api.ts", ["GET", "PATCH"]],
+];
+for (const [path, methods] of forumServerContracts) {
+  const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  for (const method of methods) {
+    assert.ok(source.includes(`export async function ${method}`), `Forum server contract missing ${method}: ${path}`);
+  }
+}
+const forumAdapters = [
+  ["src/app/api/forum/route.ts", "@/modules/community-forum/server/forum-api"],
+  ["src/app/api/forum/[slug]/route.ts", "@/modules/community-forum/server/forum-thread-api"],
+  ["src/app/api/forum/[slug]/posts/route.ts", "@/modules/community-forum/server/forum-posts-api"],
+  ["src/app/api/admin/forum-moderation/route.ts", "@/modules/community-forum/server/admin-forum-api"],
+];
+for (const [path, moduleImport] of forumAdapters) {
+  assert.ok(readFileSync(new URL(`../${path}`, import.meta.url), "utf8").includes(moduleImport),
+    `Forum API route must delegate to its module: ${path}`);
+}
+assert.ok(middlewareSource.includes('"/admin/forum-moderation"'),
+  "Admin forum moderation page must be covered by the module guard");
 
 const compatibilityWrappers = [
   ["src/lib/auth.ts", "@/modules/authentication/server/auth"],
