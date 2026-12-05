@@ -135,6 +135,13 @@ The following route families now have module-owned implementations and thin App 
 A module's route code being moved does not automatically make its data removable or its runtime switch safe. The 100% completion gate now requires all modules modularized, all required tests passed, and no open high risks. The Admin page reflects this gate and cannot show 100% while any condition remains unmet.
 
 
+### Cross-module data coupling found during static review
+
+- Payment order creation, verification, rejection, Midtrans webhook, and expiry handlers access models owned by Agent & Referral, Ebook, AI Ide Generator, and Member Dashboard in addition to Payment-owned Order data.
+- Member Library owns SavedEbook and reading progress, while Ebook and Ebook Reader consume those models; Ebook also owns catalog data consumed by Member Library. These relationships must remain explicit in the ownership map.
+- These are not reasons to force-enable dependencies or mark modules complete. Before independent disable/removal, either extract stable service contracts/orchestration boundaries or prove that the declared model consumers and dependency graph safely block incompatible combinations.
+- The Admin Structure page now exposes each module's model owners and consumers so these relationships can be reviewed before a module is unlocked.
+
 ### Final architecture hardening — 5 Desember 2026
 
 - `member-account.js` was replaced by `member-dashboard.js`; member profile, statistics, transaction history, and withdrawal state now belong to the Member Dashboard factory.
