@@ -186,7 +186,7 @@ Akibatnya, Content Publishing tidak dapat dinonaktifkan selama News masih aktif.
 
 The central route policy is now isolated in `src/modules/route-policy.ts` and covered by executable checks for exact routes, wildcard roots, nested paths, sibling-prefix rejection, template views, legacy-module bypass, and multiple guarded modules.
 
-The middleware queries only disabled module settings and selects both `id` and `enabled`. This is required because the guard must identify which matched module is disabled. A missing environment configuration, missing settings table, or unavailable status endpoint remains fail-closed for every route belonging to a module already declared `modularized`.
+The middleware queries only disabled module settings and selects both `id` and `enabled`. This is required because the guard must identify which matched module is disabled. A missing environment configuration, missing settings table, or unavailable status endpoint remains fail-closed for every route belonging to a module already declared `modularized`. The browser runtime also uses a deliberately restricted fallback: the public entry point and infrastructure needed for recovery remain available, while member dashboard and feature modules are hidden until the server manifest can be verified. This avoids treating a network failure as permission to expose a feature whose runtime status is unknown.
 
 ## AI Provider module
 
