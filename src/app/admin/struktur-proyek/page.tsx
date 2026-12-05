@@ -65,11 +65,12 @@ export default async function ProjectStructurePage() {
       </div>
 
       <div className={styles.notice}>
-        <strong>Baseline awal — belum dimodularisasi.</strong>
+        <strong>Migrasi bertahap — belum ada modul yang disahkan modular sepenuhnya.</strong>
         <span>
-          Registry ini mencatat kondisi awal repository. Fitur lama tetap
-          dipertahankan; status modular baru dapat dinaikkan setelah pemisahan
-          kode, kontrak dependensi, dan pengujian terkait selesai.
+          Sejumlah frontend factory dan layanan server sudah dipisahkan, tetapi
+          integrasi kompatibilitas, batas API, kepemilikan data, serta pengujian
+          keamanan dan regresi masih harus divalidasi. Status modul tidak akan
+          dinaikkan hanya karena file sudah dipindahkan.
         </span>
       </div>
 
