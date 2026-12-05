@@ -100,12 +100,19 @@ function appData() {
             flushAll();
             return output.join('') || '<p class="text-sm leading-7 text-slate-500">Belum ada deskripsi ebook.</p>';
         },
-        currentView: ['dashboard', 'ebook'].includes(new URLSearchParams(window.location.search).get('view')) ? new URLSearchParams(window.location.search).get('view') : 'home',
+        currentView: new URLSearchParams(window.location.search).get('view') === 'ebook' ? 'ebook' : 'home',
 		// Navigasi halaman sekaligus membersihkan URL detail artikel.
 		// Membuka checkout dari halaman landing ebook.
         
 		
 navigateToView(view) {
+    // Dashboard member tidak boleh dipilih dari URL atau navigasi sebelum sesi terverifikasi.
+    if (view === 'dashboard' && !this.isLoggedIn) {
+        this.currentView = 'home';
+        this.showLoginModal = true;
+        return;
+    }
+
     const runtime = window.IdeBisnisProModuleRuntime;
     const moduleId = runtime?.viewModules?.[view];
     if (moduleId && !runtime.isEnabled(moduleId)) return;
@@ -560,6 +567,10 @@ async init() {
     if (this.isLoggedIn) {
         this.currentView = 'dashboard';
         this.dashView = 'overview';
+    } else if (urlParams.get('view') === 'dashboard') {
+        // Query string bukan bukti autentikasi; kembalikan ke halaman publik.
+        this.currentView = 'home';
+        this.showLoginModal = true;
     }
 },
 
