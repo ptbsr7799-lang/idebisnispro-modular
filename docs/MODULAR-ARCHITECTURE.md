@@ -65,3 +65,17 @@ Perubahan lifecycle harus memiliki catatan perubahan. `disabled` tidak sama deng
 ## Progres dan kualitas
 
 Progress pada Admin adalah progres **modularisasi**, bukan persentase fitur bisnis yang sudah tersedia. Status pengujian awal adalah `not-run`; tidak boleh ditampilkan sebagai lulus sebelum benar-benar dieksekusi.
+
+
+## Snapshot implementasi — 5 Desember 2026
+
+Pemisahan runtime frontend tahap awal telah diterapkan pada:
+
+- `ebook-reader`: state pembaca PDF/HTML, progres baca, rendering PDF, dan text-to-audio.
+- `community-forum`: state dan interaksi thread, komentar, serta balasan forum.
+- `news`: daftar berita, detail, berbagi, dan konten terkait.
+- `content-publishing`: daftar artikel, detail, TOC, komentar, like, dan berbagi.
+
+Setiap modul mendaftarkan factory pada `window.IdeBisnisProModules`. `public/js/app.js` menyusun state dan method Alpine dengan object spread, sedangkan `public/template.html` memuat setiap modul sebelum aplikasi utama.
+
+**Batas status:** modul-modul tersebut masih berstatus `legacy-integrated`. Pemisahan file dan pemeriksaan kontrak factory belum membuktikan isolasi penuh, keamanan API, perilaku nonaktif, atau regresi browser. Status hanya boleh dinaikkan setelah pengujian integrasi, keamanan, dan regresi yang diwajibkan benar-benar lulus. File `app.js` masih memuat autentikasi, etalase ebook, pembayaran, marketing kit, referral, dan dashboard member yang belum dipisahkan.
