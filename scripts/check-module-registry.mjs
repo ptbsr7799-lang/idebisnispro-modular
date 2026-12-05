@@ -100,6 +100,12 @@ const browserModuleSpecs = [
     methods: ["login", "requestPasswordReset", "captureReferralCode", "getReferralLink", "copyReferralLink", "register", "verifyRegistrationOtp", "resendRegistrationOtp", "finishVerifiedRegistration", "logout"],
     state: ["loginEmail", "loginPassword", "registrationOtpRequired", "registrationOtp", "registrationPendingEmail", "showForgotPasswordForm", "forgotPasswordEmail", "currentUser", "referralLinkCopied", "showRegisterForm", "registerName", "registerEmail", "registerPassword", "referralCodeInput"],
   },
+  {
+    path: "ebook-catalog.js",
+    factory: "ebookCatalog",
+    methods: ["trackEbookEvent", "openEbookDetail", "shareEbookDetail", "closeEbookDetail", "loadEbookReviews", "submitEbookReview", "buyEbookFromDetail", "openHomeEbookShelf", "homeShelfBooks", "closeHomeEbookShelf", "openHomeShelfDetail", "openHomeShelfCheckout", "storefrontSubcategories", "storefrontEbooks", "businessEbooks", "generalEbooks", "loadEbooks"],
+    state: ["ebooks", "ebooksLoading", "ebooksError", "ebooksLoaded", "ebookCategories", "selectedEbookCategory", "storefrontCategories", "storefrontFilters", "storefrontPages", "showHomeEbookShelf", "homeShelfMode", "homeShelfTitle", "homeShelfCategoryId", "showEbookDetailModal", "ebookDetailItem", "ebookReviews", "ebookReviewRating"],
+  },
 ];
 const browserWindow = {};
 for (const spec of browserModuleSpecs) {
