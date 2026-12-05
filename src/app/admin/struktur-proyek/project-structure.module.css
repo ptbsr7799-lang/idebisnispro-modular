@@ -60,3 +60,24 @@
 .history p { margin: 0; color: #64748b; font-size: 12px; }
 .history a { border-radius: 9px; padding: 9px 12px; background: #2563eb; color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 @media (max-width: 700px) { .riskList { grid-template-columns: 1fr; } .history { align-items: flex-start; flex-direction: column; } }
+
+
+.runtimePanel { display: grid; gap: 14px; border: 1px solid #dbeafe; border-radius: 14px; padding: 18px; background: #fff; }
+.runtimeHeading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.runtimeHeading h2 { margin: 0 0 5px; color: #0f172a; font-size: 16px; font-weight: 800; }
+.runtimeHeading p { max-width: 720px; margin: 0; color: #64748b; font-size: 12px; line-height: 1.6; }
+.runtimeHeading > span { border-radius: 999px; padding: 5px 9px; background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.runtimeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.runtimeItem { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; border: 1px solid #e2e8f0; border-radius: 10px; padding: 11px; }
+.runtimeItem > div:first-child { display: grid; gap: 3px; min-width: 0; }
+.runtimeItem strong { color: #1e293b; font-size: 12px; }
+.runtimeItem code { color: #64748b; font-size: 10px; overflow-wrap: anywhere; }
+.runtimeItem small { color: #92400e; font-size: 10px; line-height: 1.45; }
+.runtimeAction { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+.runtimeAction button { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 8px; background: #fff; color: #334155; font-size: 10px; font-weight: 700; cursor: pointer; }
+.runtimeAction button:disabled { cursor: not-allowed; opacity: .45; }
+.runtimeOn, .runtimeOff { border-radius: 999px; padding: 4px 7px; font-size: 9px; font-weight: 800; }
+.runtimeOn { background: #dcfce7; color: #166534; }
+.runtimeOff { background: #fee2e2; color: #991b1b; }
+.runtimeMessage { margin: 0; color: #1d4ed8; font-size: 12px; }
+@media (max-width: 700px) { .runtimeList { grid-template-columns: 1fr; } .runtimeHeading { display: grid; } }
