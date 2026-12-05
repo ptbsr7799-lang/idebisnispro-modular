@@ -35,7 +35,7 @@ const menuGroups: AdminMenuGroup[] = [
     { label: "Pengaturan Bonus & Komisi", href: "/admin/bonus-settings", icon: "09", moduleId: "agent-referral" },
     { label: "Pembagian Hasil Agen", href: "/admin/yearly-royalty", icon: "10", moduleId: "agent-referral" },
     { label: "Penarikan Saldo", href: "/admin/withdrawals", icon: "11", moduleId: "member-dashboard" },
-    { label: "Laporan Keuangan", href: "/admin/financial-reports", icon: "12", moduleId: "admin-console", core: true },
+    { label: "Laporan Keuangan", href: "/admin/financial-reports", icon: "12", moduleId: "financial-reporting" },
   ]},
   { label: "ADMIN PRODUK & EBOOK", items: [
     { label: "Manajemen Ebook", href: "/admin/ebooks", icon: "13", moduleId: "ebook" },
