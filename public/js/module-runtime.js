@@ -1,8 +1,10 @@
 (function (window) {
     "use strict";
 
+    const SAFE_FALLBACK_MODULE_IDS = ["public-site", "member-dashboard", "authentication", "database", "core-platform", "admin-console"];
+
     const runtime = {
-        enabledModuleIds: null,
+        enabledModuleIds: new Set(SAFE_FALLBACK_MODULE_IDS),
         loading: null,
         viewModules: {
             home: "public-site",
@@ -36,16 +38,16 @@
                     return this.enabledModuleIds;
                 })
                 .catch((error) => {
-                    // Fail-open sementara: API guard tetap menjadi pengaman final.
-                    console.warn("Konfigurasi modul tidak dapat dimuat; UI memakai default aktif.", error);
-                    this.enabledModuleIds = null;
-                    return null;
+                    // Fail-closed: tampilkan hanya fondasi platform jika status modul tidak dapat diverifikasi.
+                    console.warn("Konfigurasi modul tidak dapat dimuat; UI menyembunyikan modul fitur.", error);
+                    this.enabledModuleIds = new Set(SAFE_FALLBACK_MODULE_IDS);
+                    return this.enabledModuleIds;
                 });
             return this.loading;
         },
 
         isEnabled(moduleId) {
-            if (!moduleId || !this.enabledModuleIds) return true;
+            if (!moduleId) return true;
             return this.enabledModuleIds.has(moduleId);
         }
     };
