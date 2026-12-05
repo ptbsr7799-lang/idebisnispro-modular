@@ -162,5 +162,8 @@ export const config = {
     "/admin/autopilot",
     "/admin/content-filter",
     "/admin/financial-reports",
+    "/admin/database/:path*",
+    "/admin/login",
+    "/reset-password",
   ],
 };
