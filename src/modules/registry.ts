@@ -357,7 +357,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     apiGuarded: true,
     dataOwned: true,
     modularizationProgress: 100,
-    entryPoints: ["src/lib/support-chat-ai.ts", "public/js/support-chat.js", "src/modules/customer-support/server/index.ts"],
+    entryPoints: ["src/lib/support-chat-ai.ts", "public/js/modules/customer-support.js", "src/modules/customer-support/server/index.ts"],
     apiRoutes: ["/api/support/*", "/api/admin/support/*"],
     pageRoutes: ["/admin/customer-support", "/admin/help-center"],
     dependencies: ["authentication", "database", "ai-provider", "admin-console"],
