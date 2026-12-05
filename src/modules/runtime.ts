@@ -52,7 +52,7 @@ export async function listProjectModuleRuntimeStatus(): Promise<ProjectModuleRun
       id: module.id,
       name: module.name,
       enabled,
-      canDisable: !enabled || lockReason === null,
+      canDisable: enabled && lockReason === null,
       lockReason,
       updatedAt: settingsById.get(module.id)?.updatedAt ?? null,
     };
@@ -94,6 +94,13 @@ export async function setProjectModuleEnabled(
       );
     }
   } else {
+    const current = await prisma.projectModuleSetting.findUnique({
+      where: { id: moduleId },
+      select: { enabled: true },
+    });
+    if (current?.enabled === false) {
+      return prisma.projectModuleSetting.findUniqueOrThrow({ where: { id: moduleId } });
+    }
     const statuses = await listProjectModuleRuntimeStatus();
     const status = statuses.find((item) => item.id === moduleId);
     if (!status?.canDisable) {
