@@ -1178,7 +1178,7 @@ for (const [path, moduleImport] of [
   assert.ok(readFileSync(new URL(`../${path}`, import.meta.url), "utf8").includes(moduleImport),
     `Customer Support route must delegate to its module: ${path}`);
 }
-const supportWidgetSource = readFileSync(new URL("../public/js/support-chat.js", import.meta.url), "utf8");
+const supportWidgetSource = readFileSync(new URL("../public/js/modules/customer-support.js", import.meta.url), "utf8");
 assert.ok(supportWidgetSource.includes('/api/public/project-modules'));
 assert.ok(supportWidgetSource.includes('"customer-support"'),
   "Floating support widget must obey the module enablement manifest");
