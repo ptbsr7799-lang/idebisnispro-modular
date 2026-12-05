@@ -1397,6 +1397,23 @@ for (const moduleId of new Set(adminMenuModuleIds)) {
 }
 
 
+const moduleRuntimeSource = readFileSync(new URL("../public/js/module-runtime.js", import.meta.url), "utf8");
+const articleModuleSource = readFileSync(new URL("../public/js/modules/content-publishing.js", import.meta.url), "utf8");
+const newsModuleSource = readFileSync(new URL("../public/js/modules/news.js", import.meta.url), "utf8");
+const readerModuleSource = readFileSync(new URL("../public/js/modules/ebook-reader.js", import.meta.url), "utf8");
+assert.ok(moduleRuntimeSource.includes('"artikel-detail": "content-publishing"') &&
+  moduleRuntimeSource.includes('"berita-detail": "news-publishing"') &&
+  moduleRuntimeSource.includes('pdfviewer: "ebook-reader"'),
+  "Internal article, news, and PDF reader views must map to their owning modules");
+assert.ok(articleModuleSource.includes('runtime.isEnabled("content-publishing")') &&
+  newsModuleSource.includes('runtime.isEnabled("news-publishing")') &&
+  readerModuleSource.includes('runtime.isEnabled("ebook-reader")'),
+  "Direct detail/reader methods must enforce module runtime status");
+assert.ok(middlewareSource.includes('"artikel-detail": "content-publishing"') &&
+  middlewareSource.includes('"berita-detail": "news-publishing"') &&
+  middlewareSource.includes('pdfviewer: "ebook-reader"'),
+  "Direct template views must be mapped to module ownership in middleware");
+
 const appShell = readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../public/template.html", import.meta.url), "utf8");
 assert.ok(appShell.includes("currentView: new URLSearchParams(window.location.search).get('view') === 'ebook' ? 'ebook' : 'home'"),
