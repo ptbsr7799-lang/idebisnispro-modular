@@ -50,7 +50,7 @@
             audioCurrentText: "",
             audioCharOffset: 0,
             audioRewindAnchorChunkIndex: null,
-            audioRewindDepth: 0,,
+            audioRewindDepth: 0,
             // ================= EBOOK VIEWER =================
             
             async openPdfViewer(book) {
