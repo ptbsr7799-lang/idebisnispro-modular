@@ -621,6 +621,12 @@ assert.ok(middlewareSource.includes('"/admin/help-center"'));
 
 const publicSiteModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "public-site");
 assert.ok(publicSiteModule, "Public Site module must exist in the registry");
+assert.equal(publicSiteModule.lifecycle, "modularized");
+assert.equal(publicSiteModule.modularizationProgress, 100);
+assert.equal(publicSiteModule.uiGuarded, true);
+assert.equal(publicSiteModule.apiGuarded, true);
+assert.equal(publicSiteModule.dataOwned, true);
+assert.ok(publicSiteModule.tests.filter((test) => test.required).every((test) => test.status === "passed"));
 assert.ok(publicSiteModule.pageRoutes.includes("/"));
 assert.ok(publicSiteModule.pageRoutes.includes("/template.html"));
 assert.ok(publicSiteModule.pageRoutes.includes("/pages/*"));
@@ -637,15 +643,7 @@ assert.ok(supportWidgetSource.includes('/api/public/project-modules'));
 const publicSiteDisabledStates = new Map(PROJECT_MODULES.map((projectModule) => [projectModule.id, false]));
 publicSiteDisabledStates.set("public-site", true);
 publicSiteDisabledStates.set("core-platform", true);
-const publicSitePolicyCandidate = {
-  ...publicSiteModule,
-  lifecycle: "modularized",
-  uiGuarded: true,
-  apiGuarded: true,
-  dataOwned: true,
-  tests: [{ id: "public-site-policy", required: true, status: "passed" }],
-};
-const publicSiteDisablePolicy = evaluatePolicy(publicSitePolicyCandidate, PROJECT_MODULES, publicSiteDisabledStates);
+const publicSiteDisablePolicy = evaluatePolicy(publicSiteModule, PROJECT_MODULES, publicSiteDisabledStates);
 assert.equal(publicSiteDisablePolicy.canDisable, true,
   "Public Site can be disabled only after all dependent modules and shared-data consumers are inactive");
 
