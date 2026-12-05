@@ -297,7 +297,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     modularizationProgress: 30,
     entryPoints: ["src/app/admin/marketing-kit", "public/js/modules/marketing-kit.js"],
     apiRoutes: ["/api/admin/marketing-kit", "/api/member/marketing-kit"],
-    pageRoutes: ["/template.html"],
+    pageRoutes: [],
     dependencies: ["authentication", "database", "ebook"],
     tests: baselineTests("marketing", ["Asset management flow", "Member asset access authorization", "Marketing kit regression"]),
   },
