@@ -347,7 +347,7 @@ async init() {
         });
     }
     this.captureReferralCode();
-    await this.loadBusinessMode();
+    if (moduleIsEnabled('agent-referral')) await this.loadBusinessMode();
 	
     // Baca parameter URL.
     const urlParams = new URLSearchParams(window.location.search);
@@ -355,6 +355,9 @@ async init() {
     const newsSlug = urlParams.get('news');
     const ebookSlug = urlParams.get('ebook');
     const action = urlParams.get('action');
+    const moduleRuntime = window.IdeBisnisProModuleRuntime;
+    const moduleIsEnabled = (moduleId) => Boolean(moduleRuntime && moduleRuntime.isEnabled(moduleId));
+
 
     try {
         const response = await fetch('/api/auth/me', {
@@ -381,13 +384,17 @@ async init() {
                     : 'free';
 
                 // Muat data dashboard.
-                await Promise.all([
-                    this.loadMyBooks(),
-                    this.loadMemberStats(),
-					this.loadAgentStatus(),
-                    this.loadMemberCommission(),
-                    this.loadCommissionHistory()
-                ]);
+                const memberModuleTasks = [];
+                if (moduleIsEnabled("member-library")) memberModuleTasks.push(this.loadMyBooks());
+                if (moduleIsEnabled("member-dashboard")) memberModuleTasks.push(this.loadMemberStats());
+                if (moduleIsEnabled("agent-referral")) {
+                    memberModuleTasks.push(
+                        this.loadAgentStatus(),
+                        this.loadMemberCommission(),
+                        this.loadCommissionHistory()
+                    );
+                }
+                await Promise.all(memberModuleTasks);
 				
 			
             } else {
@@ -436,6 +443,10 @@ async init() {
 
     // PRIORITAS 1: Pulihkan detail berita secara mandiri.
     if (newsSlug) {
+        if (!moduleIsEnabled("news-publishing")) {
+            this.currentView = "home";
+            return;
+        }
         this.currentView = 'berita-detail';
         await this.$nextTick();
         await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -445,6 +456,10 @@ async init() {
 
     // PRIORITAS 2: Pulihkan halaman artikel.
     if (articleSlug) {
+        if (!moduleIsEnabled("content-publishing")) {
+            this.currentView = "home";
+            return;
+        }
         this.currentView = 'artikel-detail';
 
         await this.$nextTick();
@@ -459,6 +474,10 @@ async init() {
 
     // PRIORITAS 3: Buka checkout dari landing page ebook.
     if (ebookSlug && action === 'buy') {
+        if (!moduleIsEnabled("ebook") || !moduleIsEnabled("payments")) {
+            this.currentView = "home";
+            return;
+        }
         this.currentView = 'ebook';
 
         try {
@@ -538,6 +557,10 @@ async init() {
     // PRIORITAS 4: Pulihkan etalase ebook yang diminta dari URL checkout.
     // Harus diperiksa sebelum dashboard agar sesi member tidak menimpa view=ebook.
     if (urlParams.get('view') === 'ebook') {
+        if (!moduleIsEnabled("ebook")) {
+            this.currentView = "home";
+            return;
+        }
         this.currentView = 'ebook';
         await this.$nextTick();
         await this.loadEbooks();
@@ -545,10 +568,10 @@ async init() {
     }
 
     // PRIORITAS 5: Dashboard member.
-    if (this.isLoggedIn) {
+    if (this.isLoggedIn && moduleIsEnabled("member-dashboard")) {
         this.currentView = 'dashboard';
         this.dashView = 'overview';
-    } else if (urlParams.get('view') === 'dashboard') {
+    } else if (this.isLoggedIn || urlParams.get('view') === 'dashboard') {
         // Query string bukan bukti autentikasi; kembalikan ke halaman publik.
         this.currentView = 'home';
         this.showLoginModal = true;
