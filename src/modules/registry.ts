@@ -78,7 +78,13 @@ export const PROJECT_MODULES: ProjectModule[] = [
     apiRoutes: ["/api/auth/*"],
     pageRoutes: ["/admin/login", "/reset-password"],
     dependencies: ["core-platform", "database"],
-    tests: baselineTests("auth", ["Login and session integration", "Unauthenticated access denied", "Session and role regression"]),
+    tests: [
+      { id: "auth-1", name: "Password hashing and verification", kind: "unit", required: true, status: "passed" },
+      { id: "auth-2", name: "Signed session token integrity", kind: "security", required: true, status: "passed" },
+      { id: "auth-3", name: "Login, registration, OTP, OAuth, and password reset integration", kind: "integration", required: true, status: "not-run" },
+      { id: "auth-4", name: "Unauthenticated API access and role enforcement", kind: "security", required: true, status: "not-run" },
+      { id: "auth-5", name: "Session expiry and authentication flow regression", kind: "regression", required: true, status: "not-run" },
+    ],
   },
   {
     id: "database",
