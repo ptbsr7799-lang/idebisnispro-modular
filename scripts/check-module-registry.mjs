@@ -639,9 +639,9 @@ for (const item of ebookAdminRouteMappings) {
   assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
     `Ebook admin App Router adapter contains business logic: ${item.route}`);
 }
-const ebookRouteIndex = readFileSync(new URL("../src/modules/ebook/server/routes/index.ts", import.meta.url), "utf8");
+const ebookAdminRouteIndex = readFileSync(new URL("../src/modules/ebook/server/routes/index.ts", import.meta.url), "utf8");
 assert.ok(ebookAdminRouteMappings.every((item) => {
-  return ebookRouteIndex.includes(`from "./${item.module}"`);
+  return ebookAdminRouteIndex.includes(`from "./${item.module}"`);
 }), "Ebook module route index must expose every owned admin route");
 
 const ebookRouteMappings = [
