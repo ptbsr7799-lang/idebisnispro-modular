@@ -75,6 +75,7 @@ Implemented:
 - Registry check now requires explicit ownership for every API route file and exactly one module owner for every Next.js `page.tsx` (55 pages audited); the two module-manifest endpoints and dedicated recovery page are intentionally exempt.
 - Every registered page route must also appear in the middleware matcher.
 - The Admin navigation module IDs and URLs are checked against the registry.
+- A static scan now checks Prisma model access in every module server file against the database owner/consumer map; cross-module reads and writes must be declared explicitly.
 - Module removal checks include transitive active dependents and active consumers of owned models.
 - `npm run modules:check` runs before both `npm run dev` and `npm run build`.
 - CI also verifies that real `.env` files are not tracked and `.env.example` contains placeholders only.
