@@ -1,4 +1,4 @@
-name: Module Registry Validation
+name: Module Registry and Application Validation
 
 on:
   push:
@@ -10,8 +10,13 @@ on:
       - main
 
 jobs:
-  validate-module-registry:
+  validate:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/idebisnispro
+      DIRECT_URL: postgresql://ci:ci@127.0.0.1:5432/idebisnispro
+      AUTH_SECRET: ci-only-secret-value-that-is-not-used-in-production-123456
+      OTP_HASH_SECRET: ci-only-otp-secret-value-not-used-in-production-123456
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,3 +29,9 @@ jobs:
         run: npm ci
       - name: Validate module registry
         run: npm run modules:check
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: ESLint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
