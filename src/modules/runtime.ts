@@ -1,1 +1,1 @@
-export * from "./core-platform/server/runtime";
+export * from "./core-platform/server/runtime.ts";
