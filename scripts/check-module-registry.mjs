@@ -562,6 +562,39 @@ for (const filePath of appPageFiles) {
     `App Router page must have exactly one module owner: ${relativePath} (${routePath})`);
 }
 
+function collectTypeScriptFiles(directory) {
+  return readdirSync(directory).flatMap((entry) => {
+    const fullPath = join(directory, entry);
+    return statSync(fullPath).isDirectory()
+      ? collectTypeScriptFiles(fullPath)
+      : /\.tsx?$/.test(entry) ? [fullPath] : [];
+  });
+}
+const modulesRoot = fileURLToPath(new URL("../src/modules", import.meta.url));
+const moduleServerFiles = collectTypeScriptFiles(modulesRoot).filter((filePath) =>
+  relative(modulesRoot, filePath).replaceAll("\\", "/").includes("/server/")
+);
+const modelOwnershipIssues = [];
+for (const filePath of moduleServerFiles) {
+  const relativePath = relative(modulesRoot, filePath).replaceAll("\\", "/");
+  const moduleId = relativePath.split("/")[0];
+  const source = readFileSync(filePath, "utf8");
+  const modelAccesses = new Set(
+    [...source.matchAll(/\b(?:prisma|tx|transaction)\.([a-z][A-Za-z0-9]*)\./g)]
+      .map((match) => match[1][0].toUpperCase() + match[1].slice(1))
+  );
+  for (const modelName of modelAccesses) {
+    const ownership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === modelName);
+    if (!ownership) {
+      modelOwnershipIssues.push({ model: modelName, module: moduleId, issue: "missing-owner-map" });
+    } else if (ownership.owner !== moduleId && !ownership.consumers.includes(moduleId)) {
+      modelOwnershipIssues.push({ model: modelName, module: moduleId, owner: ownership.owner, issue: "missing-consumer" });
+    }
+  }
+}
+assert.deepEqual(modelOwnershipIssues, [],
+  `Cross-module Prisma accesses must be declared in model ownership: ${JSON.stringify(modelOwnershipIssues)}`);
+
 const middlewareSource = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
 assert.ok(middlewareSource.includes('matcher: ['));
 assert.ok(middlewareSource.includes('"/api/:path*"'));
@@ -686,6 +719,10 @@ for (const ownership of DATABASE_MODEL_OWNERSHIP) {
     assert.equal(ownership.consumers.length, 0,
       `An isolated model cannot have cross-module consumers: ${ownership.model}`);
   }
+  if (ownership.status === "shared-legacy") {
+    assert.ok(ownership.consumers.length > 0,
+      `A shared-legacy model must list every known consumer: ${ownership.model}`);
+  }
 }
 for (const projectModule of PROJECT_MODULES) {
   if (projectModule.dataOwned === true) {
@@ -706,10 +743,22 @@ const adminConsoleRouteMappings = [
   { route: "admin/positions", module: "positions" },
   { route: "admin/database/tables", module: "database/tables" },
   { route: "admin/database/[tableName]", module: "database/[tableName]" },
-  { route: "admin/financial-reports", module: "financial-reports" },
   { route: "admin/content-filter-words", module: "content-filter-words" },
   { route: "admin/content-filter-words/[id]", module: "content-filter-words/[id]" },
 ];
+const financialReportingPageAdapterPath = new URL("../src/app/admin/financial-reports/page.tsx", import.meta.url);
+const financialReportingPageAdapter = readFileSync(financialReportingPageAdapterPath, "utf8").trim();
+assert.equal(financialReportingPageAdapter,
+  'export { default } from "@/modules/financial-reporting/client/admin-page";',
+  "Financial Reporting App Router page must be a thin module adapter");
+const financialReportingAdapterPath = new URL("../src/app/api/admin/financial-reports/route.ts", import.meta.url);
+const financialReportingModulePath = new URL("../src/modules/financial-reporting/server/routes/financial-reports.ts", import.meta.url);
+assert.ok(existsSync(financialReportingModulePath), "Financial Reporting route implementation must be module-owned");
+const financialReportingAdapterSource = readFileSync(financialReportingAdapterPath, "utf8");
+assert.ok(financialReportingAdapterSource.includes("@/modules/financial-reporting/server/routes/financial-reports") &&
+  financialReportingAdapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+  "Financial Reporting App Router API file must be a thin module adapter");
+
 for (const item of adminConsoleRouteMappings) {
   const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
   const modulePath = new URL(`../src/modules/admin-console/server/routes/${item.module}.ts`, import.meta.url);
@@ -989,7 +1038,7 @@ assert.ok(aiProviderModule.pageRoutes?.includes("/admin/ai-providers"));
 assert.ok(aiProviderModule.tests.filter((test) => test.required).every((test) => test.status === "passed"));
 const providerDataOwner = DATABASE_MODEL_OWNERSHIP.find((ownership) => ownership.model === "AIProviderConfig");
 assert.equal(providerDataOwner?.owner, "ai-provider");
-assert.deepEqual(providerDataOwner?.consumers, ["ai-ide-generator", "customer-support"]);
+assert.deepEqual(providerDataOwner?.consumers, ["ai-ide-generator", "customer-support", "business-tools"]);
 assert.ok(providerDataOwner?.consumers.every((consumerId) =>
   PROJECT_MODULES.find((consumerModule) => consumerModule.id === consumerId)?.dependencies.includes("ai-provider")
 ));

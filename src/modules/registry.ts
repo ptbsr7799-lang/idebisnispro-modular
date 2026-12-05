@@ -257,7 +257,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     entryPoints: ["public/pages/agen.html", "public/js/modules/agent-referral.js", "src/modules/agent-referral/server/index.ts", "src/modules/agent-referral/server/routes/index.ts"],
     apiRoutes: ["/api/agent/*", "/api/referrals/*", "/api/member/commission/*", "/api/member/bonus-vouchers", "/api/admin/bonus-settings", "/api/admin/yearly-royalty", "/api/member/commission", "/api/referrals"],
     pageRoutes: ["/agen", "/agen/*", "/admin/bonus-settings", "/admin/yearly-royalty"],
-    dependencies: ["authentication", "database", "payments"],
+    dependencies: ["authentication", "database", "payments", "ebook"],
     tests: baselineTests("agent", ["Referral and commission calculation", "Role and entitlement authorization", "Commission regression"]),
   },
   {
@@ -328,7 +328,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     entryPoints: ["src/app/tools-bisnis", "public/js/modules/business-tools.js", "src/modules/business-tools/server/index.ts", "src/modules/business-tools/server/routes/index.ts"],
     apiRoutes: ["/api/member/tools-bisnis/*", "/api/admin/tools-business/*", "/api/member/feature-access", "/api/admin/autopilot/overview", "/api/member/tools-bisnis", "/api/admin/tools-business"],
     pageRoutes: ["/tools-bisnis/*", "/admin/tools-business", "/admin/tools-business/lokasi-bisnis"],
-    dependencies: ["authentication", "database", "ai-ide-generator"],
+    dependencies: ["authentication", "database", "ai-ide-generator", "ai-provider", "payments", "member-dashboard"],
     tests: baselineTests("business-tools", ["Tool catalog and entitlement flow", "Per-tool server authorization", "Existing tools regression"]),
   },
   {
@@ -378,15 +378,36 @@ export const PROJECT_MODULES: ProjectModule[] = [
     name: "Admin Console",
     disablePolicy: "never",
     area: "Administrasi",
-    description: "Panel admin, navigasi, pengelolaan pengguna, konfigurasi, dan laporan.",
+    description: "Panel admin, navigasi, pengelolaan pengguna, dan konfigurasi platform.",
     lifecycle: "legacy-integrated",
     apiGuarded: true,
     modularizationProgress: 65,
     entryPoints: ["src/app/admin/layout.tsx", "src/app/admin/admin-shell.tsx", "src/modules/admin-console/server/index.ts"],
-    apiRoutes: ["/api/admin/financial-reports", "/api/admin/positions", "/api/admin/content-filter-words/*", "/api/admin/content-filter-words"],
-    pageRoutes: ["/admin", "/admin/struktur-proyek", "/admin/admin-positions", "/admin/autopilot", "/admin/content-filter", "/admin/financial-reports"],
+    apiRoutes: ["/api/admin/positions", "/api/admin/content-filter-words/*", "/api/admin/content-filter-words"],
+    pageRoutes: ["/admin", "/admin/struktur-proyek", "/admin/admin-positions", "/admin/autopilot", "/admin/content-filter"],
     dependencies: ["authentication", "database", "core-platform"],
     tests: baselineTests("admin", ["Admin navigation and page access", "Admin API role enforcement", "Admin console regression"]),
+  },
+  {
+    id: "financial-reporting",
+    name: "Laporan Keuangan",
+    area: "Keuangan",
+    description: "Laporan kas masuk, komisi, penarikan, laba bersih, dan biaya operasional.",
+    lifecycle: "legacy-integrated",
+    disablePolicy: "when-safe",
+    uiGuarded: true,
+    apiGuarded: true,
+    dataOwned: true,
+    modularizationProgress: 75,
+    entryPoints: ["src/app/admin/financial-reports/page.tsx", "src/app/api/admin/financial-reports/route.ts", "src/modules/financial-reporting/client/admin-page.tsx", "src/modules/financial-reporting/server/index.ts"],
+    apiRoutes: ["/api/admin/financial-reports"],
+    pageRoutes: ["/admin/financial-reports"],
+    dependencies: ["authentication", "database", "payments", "agent-referral", "member-dashboard"],
+    tests: baselineTests("financial-reporting", [
+      "Administrator authorization for financial report endpoints",
+      "Monthly and annual financial calculations using Asia/Jakarta boundaries",
+      "Operating expense create, update, delete, and report regression",
+    ]),
   },
 ];
 
@@ -510,4 +531,5 @@ export const PROJECT_RISKS: ProjectRisk[] = [
     mitigation: "Perbarui cross-spawn dan Next.js ke patch aman yang kompatibel. Prisma 6.19.0 saat ini hanya menawarkan fix audit melalui Prisma 7.10.1 (major); lakukan kajian migrasi Prisma 7, validasi schema/client, dan uji seluruh transaksi sebelum upgrade. Jalankan ulang audit penuh dan production-only, TypeScript, Prisma validate, ESLint, dan production build.",
     status: "open",
   },
+
 ];
