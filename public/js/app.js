@@ -114,8 +114,11 @@ navigateToView(view) {
     }
 
     const runtime = window.IdeBisnisProModuleRuntime;
-    const moduleId = runtime?.viewModules?.[view];
-    if (moduleId && !runtime.isEnabled(moduleId)) return;
+    if (view !== "home") {
+        if (!runtime) return;
+        const moduleId = runtime.viewModules?.[view];
+        if (!moduleId || !runtime.isEnabled(moduleId)) return;
+    }
     if (view === 'agen' && !this.agentProgramEnabled) {
         return;
     }
@@ -330,9 +333,10 @@ async init() {
         if (viewModule && !runtime.isEnabled(viewModule)) this.currentView = 'home';
         this.menuItems = this.menuItems.filter((item) => {
             const moduleByView = runtime.viewModules[item.id];
-            return !moduleByView || runtime.isEnabled(moduleByView);
+            return Boolean(moduleByView && runtime.isEnabled(moduleByView));
         });
         const dashboardModules = {
+            overview: "member-dashboard",
             library: "member-library",
             marketing: "marketing-kit",
             referral: "agent-referral",
@@ -343,8 +347,13 @@ async init() {
         };
         this.dashMenus = this.dashMenus.filter((item) => {
             const moduleId = dashboardModules[item.id];
-            return !moduleId || runtime.isEnabled(moduleId);
+            return Boolean(moduleId && runtime.isEnabled(moduleId));
         });
+    } else {
+        // Jika runtime modul gagal dimuat, hanya halaman publik utama yang tetap dapat dibuka.
+        this.currentView = "home";
+        this.menuItems = this.menuItems.filter((item) => item.id === "home");
+        this.dashMenus = [];
     }
     const moduleRuntime = window.IdeBisnisProModuleRuntime;
     const moduleIsEnabled = (moduleId) => Boolean(moduleRuntime && moduleRuntime.isEnabled(moduleId));
