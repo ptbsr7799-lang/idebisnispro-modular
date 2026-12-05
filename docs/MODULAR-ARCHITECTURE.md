@@ -266,3 +266,7 @@ Before removing an existing module, run `npm run module:remove:check -- <module-
 ## Frontend runtime fail-closed behavior
 
 The browser module runtime now starts with only the recovery-critical shell modules enabled. If the public module manifest cannot be loaded or validated, feature menus and views are hidden instead of assuming every module is enabled. Server middleware and API authorization remain the final enforcement layer. CI includes an offline simulation to verify this fallback.
+
+## Guard fallback and redirect-loop prevention
+
+Disabled or unverifiable modular pages now redirect to `/module-unavailable`, a dedicated page deliberately excluded from the middleware matcher. They no longer redirect to `/`, which is itself a guarded Public Site route and could create a redirect loop if the Public Site module or status service were unavailable. API requests continue to receive explicit 404/503 JSON responses.
