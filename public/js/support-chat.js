@@ -1,5 +1,24 @@
-(function () {
-  if (window.__idebisnisproSupportChatLoaded) return;
+(async function () {
+  if (window.__idebisnisproSupportChatLoaded || window.__idebisnisproSupportChatPending) return;
+  window.__idebisnisproSupportChatPending = true;
+  try {
+    const moduleResponse = await fetch("/api/public/project-modules", { cache: "no-store" });
+    if (!moduleResponse.ok) {
+      window.__idebisnisproSupportChatPending = false;
+      return;
+    }
+    const modulePayload = await moduleResponse.json();
+    if (modulePayload.success !== true ||
+        !Array.isArray(modulePayload.enabledModuleIds) ||
+        !modulePayload.enabledModuleIds.includes("customer-support")) {
+      window.__idebisnisproSupportChatPending = false;
+      return;
+    }
+  } catch (_) {
+    window.__idebisnisproSupportChatPending = false;
+    return;
+  }
+  window.__idebisnisproSupportChatPending = false;
   window.__idebisnisproSupportChatLoaded = true;
   const WA_NUMBER = "6285163617149";
   const visitorKey = "idebisnispro_support_visitor";
