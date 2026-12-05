@@ -17,6 +17,8 @@ jobs:
       DIRECT_URL: postgresql://ci:ci@127.0.0.1:5432/idebisnispro
       AUTH_SECRET: ci-only-secret-value-that-is-not-used-in-production-123456
       OTP_HASH_SECRET: ci-only-otp-secret-value-not-used-in-production-123456
+      SUPABASE_URL: https://example.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ci-only-placeholder-service-role-key-not-valid-for-production
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
