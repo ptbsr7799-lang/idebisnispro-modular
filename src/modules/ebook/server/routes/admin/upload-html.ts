@@ -1,14 +1,14 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 import {
   SESSION_COOKIE,
   verifySessionToken,
-} from "@/lib/auth";
+} from "@/modules/authentication/server/auth";
 import {
   supabaseAdmin,
   EBOOKS_HTML_BUCKET,
-} from "@/lib/supabase-admin";
+} from "@/modules/database/server/supabase-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
