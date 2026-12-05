@@ -67,7 +67,7 @@ export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
   { model: "AIProviderConfig", owner: "ai-provider", consumers: ["ai-ide-generator", "customer-support"], status: "shared-legacy" },
   { model: "BusinessLocationToolSettings", owner: "business-tools", consumers: [], status: "mapped-legacy" },
   { model: "BusinessLocationToolUsage", owner: "business-tools", consumers: [], status: "mapped-legacy" },
-  { model: "MarketingAsset", owner: "marketing-kit", consumers: [], status: "mapped-legacy" },
+  { model: "MarketingAsset", owner: "marketing-kit", consumers: [], status: "isolated" },
   { model: "SupportKnowledgeArticle", owner: "customer-support", consumers: [], status: "mapped-legacy" },
   { model: "SupportConversation", owner: "customer-support", consumers: [], status: "mapped-legacy" },
   { model: "SupportConversationMessage", owner: "customer-support", consumers: [], status: "mapped-legacy" },
