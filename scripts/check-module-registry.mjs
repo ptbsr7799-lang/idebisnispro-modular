@@ -575,6 +575,13 @@ const modulesRoot = fileURLToPath(new URL("../src/modules", import.meta.url));
 const moduleServerFiles = collectTypeScriptFiles(modulesRoot).filter((filePath) =>
   relative(modulesRoot, filePath).replaceAll("\\", "/").includes("/server/")
 );
+for (const filePath of moduleServerFiles.filter((filePath) =>
+  relative(modulesRoot, filePath).replaceAll("\\\\", "/").startsWith("authentication/server/")
+)) {
+  const source = readFileSync(filePath, "utf8");
+  assert.ok(!source.includes('from "@/lib/'),
+    `Authentication module must use module-owned service imports, not legacy compatibility wrappers: ${relative(modulesRoot, filePath)}`);
+}
 const modelOwnershipIssues = [];
 for (const filePath of moduleServerFiles) {
   const relativePath = relative(modulesRoot, filePath).replaceAll("\\", "/");
