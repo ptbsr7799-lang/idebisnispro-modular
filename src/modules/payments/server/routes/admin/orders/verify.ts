@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/modules/database/server/prisma";
-import { getBonusSettings } from "@/lib/bonus-settings";
+import { getBonusSettings } from "@/modules/agent-referral/server/bonus-settings";
 import {
   SESSION_COOKIE,
   verifySessionToken,
