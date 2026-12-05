@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import sanitizeHtml from "sanitize-html";
-import { prisma } from "@/lib/prisma";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { prisma } from "@/modules/database/server/prisma";
+import { SESSION_COOKIE, verifySessionToken } from "@/modules/authentication/server/auth";
 
 const categories = [
   "PASAR_SAHAM", "HARGA_SEMBAKO", "RESEP_MASAKAN", "EDUKASI", "DUNIA_USAHA",
