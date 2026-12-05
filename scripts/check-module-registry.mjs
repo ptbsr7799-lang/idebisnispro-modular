@@ -296,6 +296,19 @@ for (const consumer of ownershipSource.matchAll(/consumers: \[([^\]]*)\]/g)) {
     assert.ok(registeredModuleIds.has(item[1]), `Unknown database model consumer: ${item[1]}`);
   }
 }
+for (const ownership of DATABASE_MODEL_OWNERSHIP) {
+  if (ownership.status === "isolated") {
+    assert.equal(ownership.consumers.length, 0,
+      `An isolated model cannot have cross-module consumers: ${ownership.model}`);
+  }
+}
+for (const projectModule of PROJECT_MODULES) {
+  if (projectModule.dataOwned === true) {
+    const ownedModels = DATABASE_MODEL_OWNERSHIP.filter((ownership) => ownership.owner === projectModule.id);
+    assert.ok(ownedModels.every((ownership) => ownership.status === "isolated" && ownership.consumers.length === 0),
+      `Module claims data ownership before all its models are isolated: ${projectModule.id}`);
+  }
+}
 
 const compatibilityWrappers = [
   ["src/lib/auth.ts", "@/modules/authentication/server/auth"],
