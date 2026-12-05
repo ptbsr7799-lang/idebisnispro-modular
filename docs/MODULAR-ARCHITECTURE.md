@@ -85,3 +85,19 @@ Pemisahan runtime frontend tahap awal telah diterapkan pada:
 Setiap modul mendaftarkan factory pada `window.IdeBisnisProModules`. `public/js/app.js` menyusun state dan method Alpine dengan object spread, sedangkan `public/template.html` memuat setiap modul sebelum aplikasi utama. File utama sekarang berfungsi terutama sebagai shell/orchestrator dan berkurang dari sekitar 5.590 menjadi sekitar 650 baris.
 
 **Batas status:** seluruh modul hasil ekstraksi masih berstatus `legacy-integrated`. Pemisahan file dan pemeriksaan kontrak factory belum membuktikan isolasi penuh, keamanan API, perilaku nonaktif, atau regresi browser. Status hanya boleh dinaikkan setelah pengujian integrasi, keamanan, dan regresi yang diwajibkan benar-benar lulus. Lapisan server/API dan database masih harus diberi batas kepemilikan serta guard modul sebelum fitur dapat dinonaktifkan atau dihapus dengan aman.
+
+
+## Runtime enablement dan server guard
+
+Fondasi pengaturan runtime telah ditambahkan:
+
+- `ProjectModuleSetting` menyimpan status aktif/nonaktif per ID modul.
+- `src/modules/runtime.ts` menghitung status, memeriksa dependensi aktif, dan menolak penonaktifan sebelum syarat keamanan terpenuhi.
+- `src/middleware.ts` menjadi guard terpusat untuk API dan halaman yang terdaftar. Guard aktif ketika lifecycle modul sudah `modularized`; modul legacy tetap berjalan normal.
+- `/api/admin/project-modules` menyediakan pengelolaan status khusus admin.
+- `/api/public/project-modules` menyajikan manifest aktif untuk frontend.
+- Halaman Admin Struktur & Progres Proyek menampilkan kontrol modul. Tombol nonaktif tetap terkunci sampai UI, API/server, kepemilikan data, dependensi, dan seluruh tes wajib tervalidasi.
+
+Seluruh 105 file API saat ini telah memiliki pemilik pada registry, kecuali dua endpoint pengelolaan manifest modul yang memang menjadi endpoint sistem. Pola route duplikat ditolak oleh pemeriksaan registry.
+
+**Status keamanan saat ini:** guard API dan UI sudah memiliki kerangka pusat, tetapi `dataOwned` belum disetujui untuk modul mana pun. Karena itu belum ada modul yang boleh dinonaktifkan. Ini disengaja agar tabel database bersama atau dependensi lintas modul tidak rusak.
