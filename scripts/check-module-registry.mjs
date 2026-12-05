@@ -129,6 +129,33 @@ const activeDependentResult = evaluateModuleDisableEligibility(
   new Map([["policy-candidate", true], ["policy-dependent", true]])
 );
 assert.equal(activeDependentResult.canDisable, false, "Active dependents must prevent module disable");
+
+const intermediateDependent = {
+  ...eligibleModule,
+  id: "policy-intermediate",
+  name: "Policy Intermediate",
+  dependencies: ["policy-candidate"],
+};
+const transitiveDependent = {
+  ...eligibleModule,
+  id: "policy-transitive-dependent",
+  name: "Policy Transitive Dependent",
+  dependencies: ["policy-intermediate"],
+};
+const transitiveDependentResult = evaluateModuleDisableEligibility(
+  eligibleModule,
+  [eligibleModule, intermediateDependent, transitiveDependent],
+  new Map([
+    ["policy-candidate", true],
+    ["policy-intermediate", true],
+    ["policy-transitive-dependent", true],
+  ])
+);
+assert.equal(transitiveDependentResult.canDisable, false,
+  "Transitive active dependents must also prevent module disable");
+assert.deepEqual(transitiveDependentResult.activeDependents.sort(),
+  ["Policy Intermediate", "Policy Transitive Dependent"].sort());
+
 const inactiveDependentResult = evaluateModuleDisableEligibility(
   eligibleModule,
   [eligibleModule, dependentModule],
