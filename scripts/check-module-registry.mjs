@@ -57,38 +57,54 @@ function visit(id, chain = []) {
 for (const featureModule of PROJECT_MODULES) visit(featureModule.id);
 
 
-const browserModulePath = new URL("../public/js/modules/ebook-reader.js", import.meta.url);
-const browserModuleSource = readFileSync(browserModulePath, "utf8");
+const browserModuleSpecs = [
+  {
+    path: "ebook-reader.js",
+    factory: "ebookReader",
+    methods: ["openPdfViewer", "loadPdfDocument", "renderPdfPage", "previousPdfPage", "nextPdfPage", "zoomInPdf", "zoomOutPdf", "saveReadingProgress", "queueReadingProgressSave", "onHtmlViewerLoad", "startTextToAudio", "highlightAudioChunk", "highlightPdfText", "speakAudioChunk", "stopTextAudio", "closePdfViewer"],
+    state: ["currentPdfTitle", "currentPdfUrl", "isHtmlEbook", "pdfLoading", "pdfError", "pdfPageNumber", "pdfTotalPages", "pdfScale", "pdfRendering", "currentEbookId", "readingProgress", "audioChunks", "audioPlaying", "audioPaused", "audioSpeed"],
+  },
+  {
+    path: "community-forum.js",
+    factory: "forum",
+    methods: ["loadForum", "searchForum", "sortForum", "openForumThread", "startForumThread", "submitForumThread", "submitForumComment", "startForumReply", "cancelForumReply", "getForumReplies", "submitForumReply", "formatForumDate", "backToForumList"],
+    state: ["forumThreads", "forumLoading", "forumError", "forumSearch", "forumSort", "forumPage", "forumSelectedThread", "forumReplyText"],
+  },
+  {
+    path: "news.js",
+    factory: "news",
+    methods: ["loadNews", "getNewsShareUrl", "copyNewsLink", "shareNews", "newsReadingMinutes", "loadNewsRelatedArticles", "newsLatestList", "newsCategoryLabel", "formatNewsDate", "openNews", "backToNews"],
+    state: ["newsList", "featuredNews", "newsLoading", "newsError", "newsDetail", "newsDetailSlug", "newsRelatedArticles"],
+  },
+  {
+    path: "content-publishing.js",
+    factory: "contentPublishing",
+    methods: ["openArticle", "articleCategoryLabel", "formatArticleDate", "articleReadingMinutes", "articleExcerpt", "loadArticleRelated", "buildArticleToc", "jumpToArticleHeading", "getArticleShareUrl", "copyTextToClipboard", "copyArticleLink", "shareArticle", "toggleArticleLike", "submitArticleComment", "backToArticles", "loadArticles", "searchArticles", "filterArticles", "changeArticlePage"],
+    state: ["articleDetail", "articleDetailLoading", "articleDetailSlug", "articles", "articlesLoading", "articleSearchQuery", "articleSelectedCategory", "articlePagination", "articleCategories"],
+  },
+];
 const browserWindow = {};
-runInNewContext(browserModuleSource, { window: browserWindow });
-assert.equal(typeof browserWindow.IdeBisnisProModules?.ebookReader, "function",
-  "Ebook reader module must register its factory");
-const ebookReader = browserWindow.IdeBisnisProModules.ebookReader();
-for (const method of [
-  "openPdfViewer", "loadPdfDocument", "renderPdfPage", "previousPdfPage",
-  "nextPdfPage", "zoomInPdf", "zoomOutPdf", "saveReadingProgress",
-  "queueReadingProgressSave", "onHtmlViewerLoad", "startTextToAudio",
-  "highlightAudioChunk", "highlightPdfText", "speakAudioChunk",
-  "stopTextAudio", "closePdfViewer"
-]) {
-  assert.equal(typeof ebookReader[method], "function",
-    `Ebook reader method is missing: ${method}`);
-}
-for (const stateKey of [
-  "currentPdfTitle", "currentPdfUrl", "isHtmlEbook", "pdfLoading",
-  "pdfError", "pdfPageNumber", "pdfTotalPages", "pdfScale",
-  "pdfRendering", "currentEbookId", "readingProgress", "audioChunks",
-  "audioPlaying", "audioPaused", "audioSpeed"
-]) {
-  assert.ok(Object.hasOwn(ebookReader, stateKey),
-    `Ebook reader state is missing: ${stateKey}`);
+for (const spec of browserModuleSpecs) {
+  const source = readFileSync(new URL(`../public/js/modules/${spec.path}`, import.meta.url), "utf8");
+  runInNewContext(source, { window: browserWindow });
+  const factory = browserWindow.IdeBisnisProModules?.[spec.factory];
+  assert.equal(typeof factory, "function", `Module factory is missing: ${spec.factory}`);
+  const instance = factory();
+  for (const method of spec.methods) {
+    assert.equal(typeof instance[method], "function", `${spec.factory} method is missing: ${method}`);
+  }
+  for (const stateKey of spec.state) {
+    assert.ok(Object.hasOwn(instance, stateKey), `${spec.factory} state is missing: ${stateKey}`);
+  }
 }
 const appShell = readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../public/template.html", import.meta.url), "utf8");
-assert.ok(appShell.includes("...window.IdeBisnisProModules.ebookReader()"),
-  "Main Alpine app must compose the ebook reader module");
-assert.ok(template.indexOf('/js/modules/ebook-reader.js') < template.indexOf('/js/app.js'),
-  "Ebook reader module must load before the main Alpine app");
+for (const spec of browserModuleSpecs) {
+  assert.ok(appShell.includes(`...window.IdeBisnisProModules.${spec.factory}()`),
+    `Main Alpine app must compose module: ${spec.factory}`);
+  assert.ok(template.indexOf(`/js/modules/${spec.path}`) < template.indexOf("/js/app.js"),
+    `Module must load before main Alpine app: ${spec.path}`);
+}
 
 console.log(
   `Module registry valid: ${PROJECT_MODULES.length} modules, ${PROJECT_MODULES.reduce((sum, featureModule) => sum + featureModule.tests.length, 0)} test cases, no unknown dependencies or cycles.`
