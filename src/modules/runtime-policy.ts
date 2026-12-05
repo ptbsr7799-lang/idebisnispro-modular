@@ -65,9 +65,13 @@ export function evaluateModuleDisableEligibility(
     (test) => !test.required || test.status === "passed"
   );
   const ownedModels = databaseOwnership.filter((item) => item.owner === projectModule.id);
-  const hasIsolatedData = ownedModels.every(
-    (item) => item.status === "isolated" && item.consumers.length === 0
-  );
+  const hasIsolatedData = ownedModels.every((item) => {
+    if (item.status === "isolated") return item.consumers.length === 0;
+    if (item.status === "shared-legacy") {
+      return item.consumers.every((consumerId) => enabledById.get(consumerId) === false);
+    }
+    return false;
+  });
   const hasCompleteBoundaries =
     projectModule.uiGuarded === true &&
     projectModule.apiGuarded === true &&
