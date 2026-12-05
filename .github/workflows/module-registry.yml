@@ -33,6 +33,8 @@ jobs:
         run: npm run modules:check
       - name: TypeScript check
         run: npx tsc --noEmit
+      - name: Validate Prisma schema
+        run: npx prisma validate
       - name: ESLint
         run: npm run lint
       - name: Production build
