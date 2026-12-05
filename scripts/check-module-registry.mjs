@@ -1341,6 +1341,12 @@ assert.ok(adminShell.includes("item.core === true"),
   "Admin navigation must retain recovery-critical core links when the manifest is unavailable");
 assert.ok(adminShell.includes("enabledModuleIds.includes(item.moduleId!)"),
   "Admin feature links must only appear when their owning module is enabled");
+const adminMenuModuleIds = [...adminShell.matchAll(/moduleId: "([^"]+)"/g)].map((match) => match[1]);
+for (const moduleId of new Set(adminMenuModuleIds)) {
+  assert.ok(PROJECT_MODULES.some((projectModule) => projectModule.id === moduleId),
+    `Admin navigation references an unknown module: ${moduleId}`);
+}
+
 
 const appShell = readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../public/template.html", import.meta.url), "utf8");
