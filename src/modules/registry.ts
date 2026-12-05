@@ -501,7 +501,7 @@ export const PROJECT_RISKS: ProjectRisk[] = [
     impact: "Pemisahan modul berisiko membuat tampilan dan navigasi tidak konsisten.",
     mitigation: "Pertahankan homepage sebagai design master dan dokumentasikan kontrak design system bersama.",
     status: "open",
-  },,
+  },
   {
     id: "R-006",
     level: "high",
