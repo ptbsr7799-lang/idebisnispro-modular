@@ -623,8 +623,16 @@ const publicSiteModule = PROJECT_MODULES.find((projectModule) => projectModule.i
 assert.ok(publicSiteModule, "Public Site module must exist in the registry");
 assert.ok(publicSiteModule.pageRoutes.includes("/"));
 assert.ok(publicSiteModule.pageRoutes.includes("/template.html"));
+assert.ok(publicSiteModule.pageRoutes.includes("/pages/*"));
 assert.ok(middlewareSource.includes('request.nextUrl.searchParams.get("view") ?? "home"'));
 assert.ok(middlewareSource.includes('home: "public-site"'));
+assert.ok(middlewareSource.includes('"/pages/:path*"'));
+assert.ok(runtimeSource.includes('home: "public-site"'));
+assert.ok(readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8").includes("/template.html"));
+const publicCategoryOwnership = DATABASE_MODEL_OWNERSHIP.find((ownership) => ownership.model === "Category");
+assert.equal(publicCategoryOwnership?.owner, "public-site");
+assert.equal(publicCategoryOwnership?.status, "shared-legacy");
+assert.deepEqual(publicCategoryOwnership?.consumers, ["content-publishing", "news-publishing"]);
 assert.ok(supportWidgetSource.includes('/api/public/project-modules'));
 const publicSiteDisabledStates = new Map(PROJECT_MODULES.map((projectModule) => [projectModule.id, false]));
 publicSiteDisabledStates.set("public-site", true);
