@@ -139,6 +139,20 @@ assert.ok(readFileSync(new URL("../src/app/api/admin/project-modules/route.ts", 
 assert.ok(readFileSync(new URL("../src/app/api/public/project-modules/route.ts", import.meta.url), "utf8").includes("enabledModuleIds"));
 assert.ok(readFileSync(new URL("../src/modules/runtime.ts", import.meta.url), "utf8").includes("dataOwned === true"));
 assert.ok(readFileSync(new URL("../prisma/schema.prisma", import.meta.url), "utf8").includes("model ProjectModuleSetting"));
+const schemaSource = readFileSync(new URL("../prisma/schema.prisma", import.meta.url), "utf8");
+const ownershipSource = readFileSync(new URL("../src/modules/database/model-ownership.ts", import.meta.url), "utf8");
+const schemaModels = [...schemaSource.matchAll(/^model\\s+(\\w+)\\s*\\{/gm)].map((match) => match[1]).sort();
+const ownershipModels = [...ownershipSource.matchAll(/model: "([^"]+)"/g)].map((match) => match[1]).sort();
+assert.deepEqual(ownershipModels, schemaModels, "Every Prisma model must have exactly one logical module owner");
+const registeredModuleIds = new Set(PROJECT_MODULES.map((projectModule) => projectModule.id));
+for (const owner of ownershipSource.matchAll(/owner: "([^"]+)"/g)) {
+  assert.ok(registeredModuleIds.has(owner[1]), `Unknown database model owner: ${owner[1]}`);
+}
+for (const consumer of ownershipSource.matchAll(/consumers: [([^]]*)]/g)) {
+  for (const item of consumer[1].matchAll(/"([^"]+)"/g)) {
+    assert.ok(registeredModuleIds.has(item[1]), `Unknown database model consumer: ${item[1]}`);
+  }
+}
 
 const browserModuleSpecs = [
   {
