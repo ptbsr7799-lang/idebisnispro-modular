@@ -123,6 +123,8 @@ export const config = {
     "/forum/:path*",
     "/admin/forum-moderation",
     "/admin/marketing-kit",
+    "/admin/customer-support",
+    "/admin/help-center",
     "/ebook",
     "/ebook/:path*",
     "/checkout/ebook",
