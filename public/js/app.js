@@ -572,7 +572,10 @@ async init() {
     if (this.isLoggedIn && moduleIsEnabled("member-dashboard")) {
         this.currentView = 'dashboard';
         this.dashView = 'overview';
-    } else if (this.isLoggedIn || urlParams.get('view') === 'dashboard') {
+    } else if (this.isLoggedIn) {
+        // Akun tetap terautentikasi; jangan tampilkan modal login jika dashboard dinonaktifkan.
+        this.currentView = 'home';
+    } else if (urlParams.get('view') === 'dashboard') {
         // Query string bukan bukti autentikasi; kembalikan ke halaman publik.
         this.currentView = 'home';
         this.showLoginModal = true;
