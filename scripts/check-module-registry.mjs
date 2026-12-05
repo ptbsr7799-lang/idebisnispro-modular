@@ -118,6 +118,12 @@ const browserModuleSpecs = [
     methods: ["loadReferralLevels", "loadBonusVouchers", "createBonusVoucher", "deactivateBonusVoucher", "copyBonusVoucher", "loadSettings", "saveSettings", "loadMemberStats", "loadBusinessMode", "loadAgentStatus", "loadMemberCommission", "openTransactionHistory", "closeTransactionHistory", "loadTransactionHistory", "previousTransactionPage", "nextTransactionPage", "loadCommissionHistory", "openWithdrawalModal", "closeWithdrawalModal", "loadWithdrawalData", "submitWithdrawal", "formatWithdrawalCurrency"],
     state: ["totalDownline", "statsLoading", "statsError", "referralLevels", "referralMembers", "referralPosition", "referralLoading", "referralError", "totalReferralMembers", "activeReferralMembers", "retailReferralBonus", "agentReferralBonus", "totalBonus", "totalKomisi", "totalMonthlyPersonalBonus", "bonusVoucherWallet", "bonusVouchers", "bonusVoucherLoading", "bonusVoucherSubmitting", "bonusVoucherForm", "commissionLoading", "commissionError", "saldoAkhir", "totalCashOut", "transactionHistory", "transactionHistoryPage", "commissionHistory", "withdrawalModalOpen", "withdrawalBalance", "withdrawalHistory"],
   },
+  {
+    path: "business-tools.js",
+    factory: "businessTools",
+    methods: ["loadAiIdeGeneratorStatus", "loadBusinessTools", "hasBusinessToolAccess", "openBusinessTool"],
+    state: ["businessToolsLoading", "businessToolsLoaded", "businessToolsError", "businessToolEntitlements", "aiIdeGeneratorEnabled", "businessToolStages"],
+  },
 ];
 const browserWindow = {};
 for (const spec of browserModuleSpecs) {
