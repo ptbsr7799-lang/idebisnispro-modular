@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
 import { PROJECT_MODULES } from "../src/modules/registry.ts";
-import { evaluateModuleDisableEligibility } from "../src/modules/runtime-policy.ts";
+import { evaluateModuleDisableEligibility, getTransitiveModuleDependencies } from "../src/modules/runtime-policy.ts";
 import { DATABASE_MODEL_OWNERSHIP } from "../src/modules/database/model-ownership.ts";
 
 const ids = new Set();
@@ -105,6 +105,30 @@ const eligibleResult = evaluatePolicy(
   new Map([["policy-candidate", true]])
 );
 assert.equal(eligibleResult.canDisable, true, "A fully verified isolated module can be disabled");
+
+const dependencyCore = {
+  ...eligibleModule,
+  id: "policy-core",
+  name: "Policy Core",
+  dependencies: [],
+};
+const dependencyMiddle = {
+  ...eligibleModule,
+  id: "policy-middle",
+  name: "Policy Middle",
+  dependencies: ["policy-core"],
+};
+const dependencyLeaf = {
+  ...eligibleModule,
+  id: "policy-leaf",
+  name: "Policy Leaf",
+  dependencies: ["policy-middle"],
+};
+assert.deepEqual(
+  getTransitiveModuleDependencies(dependencyLeaf, [dependencyCore, dependencyMiddle, dependencyLeaf]),
+  ["policy-middle", "policy-core"],
+  "Module activation must inspect every transitive dependency"
+);
 
 const legacyResult = evaluatePolicy(
   { ...eligibleModule, lifecycle: "legacy-integrated" },
