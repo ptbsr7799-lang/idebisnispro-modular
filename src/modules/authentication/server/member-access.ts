@@ -1,10 +1,10 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 import {
   SESSION_COOKIE,
   verifySessionToken,
-} from "@/lib/auth";
+} from "@/modules/authentication/server/auth";
 
 export async function requireMemberAccess(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
