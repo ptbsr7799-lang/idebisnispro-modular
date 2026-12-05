@@ -559,6 +559,50 @@ assert.ok(marketingMemberAdapter.includes("@/modules/marketing-kit/server/member
 assert.ok(middlewareSource.includes('"/admin/marketing-kit"'),
   "Marketing Kit admin page must be covered by the module guard");
 
+const supportModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "customer-support");
+assert.ok(supportModule, "Customer Support module must exist in the registry");
+assert.ok(supportModule.dependencies.includes("ai-provider"));
+assert.ok(supportModule.dependencies.includes("admin-console"));
+for (const model of ["SupportKnowledgeArticle", "SupportConversation", "SupportConversationMessage"]) {
+  const ownership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === model);
+  assert.equal(ownership?.owner, "customer-support");
+  assert.equal(ownership?.status, "isolated");
+  assert.deepEqual(ownership?.consumers, []);
+}
+const supportServerContracts = [
+  ["src/modules/customer-support/server/support-chat-api.ts", ["GET", "DELETE", "POST"]],
+  ["src/modules/customer-support/server/admin-conversations-api.ts", ["GET", "PATCH"]],
+  ["src/modules/customer-support/server/admin-knowledge-api.ts", ["GET", "POST", "PUT", "DELETE"]],
+];
+for (const [path, methods] of supportServerContracts) {
+  const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  for (const method of methods) {
+    assert.ok(source.includes(`export async function ${method}`),
+      `Customer Support server contract missing ${method}: ${path}`);
+  }
+}
+const supportChatServer = readFileSync(new URL("../src/modules/customer-support/server/support-chat-api.ts", import.meta.url), "utf8");
+const supportConversationsServer = readFileSync(new URL("../src/modules/customer-support/server/admin-conversations-api.ts", import.meta.url), "utf8");
+const supportKnowledgeServer = readFileSync(new URL("../src/modules/customer-support/server/admin-knowledge-api.ts", import.meta.url), "utf8");
+assert.ok(supportChatServer.includes("verifySessionToken"));
+assert.ok(supportChatServer.includes("answerFromKnowledge"));
+assert.ok(supportConversationsServer.includes("CUSTOMER_SERVICE"));
+assert.ok(supportKnowledgeServer.includes("SUPER_ADMIN"));
+for (const [path, moduleImport] of [
+  ["src/app/api/support/chat/route.ts", "@/modules/customer-support/server/support-chat-api"],
+  ["src/app/api/admin/support/conversations/route.ts", "@/modules/customer-support/server/admin-conversations-api"],
+  ["src/app/api/admin/support/knowledge/route.ts", "@/modules/customer-support/server/admin-knowledge-api"],
+]) {
+  assert.ok(readFileSync(new URL(`../${path}`, import.meta.url), "utf8").includes(moduleImport),
+    `Customer Support route must delegate to its module: ${path}`);
+}
+const supportWidgetSource = readFileSync(new URL("../public/js/support-chat.js", import.meta.url), "utf8");
+assert.ok(supportWidgetSource.includes('/api/public/project-modules'));
+assert.ok(supportWidgetSource.includes('"customer-support"'),
+  "Floating support widget must obey the module enablement manifest");
+assert.ok(middlewareSource.includes('"/admin/customer-support"'));
+assert.ok(middlewareSource.includes('"/admin/help-center"'));
+
 const compatibilityWrappers = [
   ["src/lib/auth.ts", "@/modules/authentication/server/auth"],
   ["src/lib/member-access.ts", "@/modules/authentication/server/member-access"],
