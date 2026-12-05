@@ -292,7 +292,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     uiGuarded: true,
     apiGuarded: true,
     modularizationProgress: 65,
-    entryPoints: ["src/app/ai-ide-generator", "src/lib/ai-provider-client.ts", "src/modules/ai-ide-generator/server/index.ts", "src/modules/ai-ide-generator/server/routes/index.ts"],
+    entryPoints: ["src/app/ai-ide-generator", "src/modules/ai-ide-generator/server/analysis-jobs.ts", "src/modules/ai-ide-generator/server/index.ts", "src/modules/ai-ide-generator/server/routes/index.ts"],
     apiRoutes: ["/api/public/ai-ide-generator", "/api/admin/ai-ide-generator", "/api/internal/ai-analysis/*", "/api/member/points/*", "/api/admin/points", "/api/member/points"],
     pageRoutes: ["/ai-ide-generator", "/admin/points", "/admin/ai-ide-generator"],
     dependencies: ["authentication", "database", "ai-provider"],
