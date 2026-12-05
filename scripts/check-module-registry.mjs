@@ -14,6 +14,14 @@ import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } f
 import { generateProviderJson, AIProviderError } from "../src/modules/ai-provider/server/client.ts";
 import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src/modules/ai-provider/server/credentials.ts";
 import { hashPassword, verifyPassword, createSessionToken, verifySessionToken } from "../src/modules/authentication/server/auth.ts";
+import { DEFAULT_BONUS_SETTINGS, validateBonusSettings } from "../src/modules/referral-policy/server/bonus-settings.ts";
+
+assert.equal(validateBonusSettings(DEFAULT_BONUS_SETTINGS), true,
+  "Referral Policy must accept its complete default bonus settings");
+const invalidBonusSettings = JSON.parse(JSON.stringify(DEFAULT_BONUS_SETTINGS));
+invalidBonusSettings.retail.freeRate = 101;
+assert.equal(validateBonusSettings(invalidBonusSettings), false,
+  "Referral Policy must reject bonus percentages outside the allowed range");
 
 const previousAuthSecret = process.env.AUTH_SECRET;
 process.env.AUTH_SECRET = "module-test-secret-that-is-not-used-in-production-123456";
@@ -612,7 +620,7 @@ for (const filePath of paymentModuleServerFiles) {
     `Payments module must use module-owned imports, not legacy compatibility wrappers: ${relative(modulesRoot, filePath)}`);
 }
 assert.ok(paymentModuleServerFiles.some((filePath) =>
-  readFileSync(filePath, "utf8").includes('@/modules/agent-referral/server/bonus-settings')
+  readFileSync(filePath, "utf8").includes('@/modules/referral-policy/server/bonus-settings')
 ), "Payments must consume the BonusSetting service through the Agent & Referral owner module");
 for (const filePath of moduleServerFiles.filter((filePath) =>
   relative(modulesRoot, filePath).replaceAll("\\", "/").startsWith("ai-ide-generator/server/")
@@ -689,9 +697,12 @@ for (const moduleId of ["community-forum", "customer-support", "marketing-kit"])
   }
 }
 const bonusSettingOwnership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === "BonusSetting");
-assert.equal(bonusSettingOwnership?.owner, "agent-referral");
-assert.ok(bonusSettingOwnership?.consumers.includes("payments"),
-  "Payments must be recorded as a consumer of referral bonus settings so the owner module cannot be disabled while payment flows still use it");
+assert.equal(bonusSettingOwnership?.owner, "referral-policy");
+assert.ok(["agent-referral", "member-dashboard", "payments"].every((consumer) => bonusSettingOwnership?.consumers.includes(consumer)),
+  "All active bonus policy consumers must be recorded so the owner module cannot be disabled while they still use it");
+assert.ok(["agent-referral", "payments", "member-dashboard"].every((id) =>
+  PROJECT_MODULES.find((projectModule) => projectModule.id === id)?.dependencies.includes("referral-policy")
+), "Every bonus policy consumer must depend on the shared Referral Policy module");
 
 for (const filePath of moduleServerFiles) {
   const source = readFileSync(filePath, "utf8");
