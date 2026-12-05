@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PROJECT_MODULES } from "@/modules/registry";
-
-function matchesRoute(pathname: string, pattern: string): boolean {
-  if (pattern.endsWith("/*")) return pathname.startsWith(pattern.slice(0, -1));
-  return pathname === pattern;
-}
+import { findDisabledModule, getGuardedModulesForRequest } from "@/modules/route-policy";
 
 const templateViewModules: Record<string, string> = {
   home: "public-site",
@@ -33,18 +29,12 @@ export async function middleware(request: NextRequest) {
     ? PROJECT_MODULES.find((projectModule) => projectModule.id === viewModuleId)
     : undefined;
 
-  const routeMatches = PROJECT_MODULES.flatMap((projectModule) =>
-    (isApiRequest ? projectModule.apiRoutes ?? [] : projectModule.pageRoutes ?? [])
-      .map((pattern) => ({ projectModule, pattern }))
-  )
-    .filter(({ pattern }) => matchesRoute(pathname, pattern))
-    .sort((a, b) => b.pattern.length - a.pattern.length);
-
-  const matchedModules = new Map<string, (typeof PROJECT_MODULES)[number]>();
-  if (viewModule) matchedModules.set(viewModule.id, viewModule);
-  for (const match of routeMatches) matchedModules.set(match.projectModule.id, match.projectModule);
-  const guardedModules = [...matchedModules.values()].filter(
-    (projectModule) => projectModule.lifecycle === "modularized"
+  const guardedModules = getGuardedModulesForRequest(
+    pathname,
+    queryView,
+    isApiRequest,
+    PROJECT_MODULES,
+    templateViewModules
   );
   if (guardedModules.length === 0) return NextResponse.next();
 
@@ -63,7 +53,8 @@ export async function middleware(request: NextRequest) {
   try {
     const endpoint = new URL("/rest/v1/ProjectModuleSetting", supabaseUrl);
     endpoint.searchParams.set("id", `in.(${guardedModules.map((projectModule) => projectModule.id).join(",")})`);
-    endpoint.searchParams.set("select", "enabled");
+    endpoint.searchParams.set("select", "id,enabled");
+    endpoint.searchParams.set("enabled", "eq.false");
     endpoint.searchParams.set("limit", "1");
 
     const response = await fetch(endpoint, {
@@ -95,9 +86,7 @@ export async function middleware(request: NextRequest) {
     }
 
     const rows = (await response.json()) as Array<{ id?: string; enabled?: boolean }>;
-    const disabledModule = guardedModules.find((projectModule) =>
-      rows.some((row) => row.id === projectModule.id && row.enabled === false)
-    );
+    const disabledModule = findDisabledModule(guardedModules, rows);
     if (disabledModule) {
       return isApiRequest
         ? NextResponse.json(
