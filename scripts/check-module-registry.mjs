@@ -1516,7 +1516,7 @@ const compatibilityWrappers = [
   ["src/lib/ai-provider-client.ts", "@/modules/ai-provider/server/client"],
   ["src/lib/ai-provider-credentials.ts", "@/modules/ai-provider/server/credentials"],
   ["src/lib/business-tool-analysis-jobs.ts", "@/modules/ai-ide-generator/server/analysis-jobs"],
-  ["src/lib/bonus-settings.ts", "@/modules/agent-referral/server/bonus-settings"],
+  ["src/lib/bonus-settings.ts", "@/modules/referral-policy/server/bonus-settings"],
   ["src/lib/retail-referral-entitlement.ts", "@/modules/agent-referral/server/retail-referral-entitlement"],
   ["src/lib/ebook-storage-cleanup.ts", "@/modules/ebook/server/storage-cleanup"],
   ["src/lib/support-chat-ai.ts", "@/modules/customer-support/server/chat-ai"],
