@@ -221,6 +221,10 @@ assert.equal(
   "Enabled modules must not be blocked by the runtime guard"
 );
 
+for (const projectModule of PROJECT_MODULES) {
+  assert.ok(existsSync(new URL(`../src/modules/${projectModule.id}/`, import.meta.url)),
+    `Every registered module must have a stable module directory: ${projectModule.id}`);
+}
 const ids = new Set();
 
 for (const featureModule of PROJECT_MODULES) {
