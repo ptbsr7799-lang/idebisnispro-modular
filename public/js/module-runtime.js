@@ -1,7 +1,7 @@
 (function (window) {
     "use strict";
 
-    const SAFE_FALLBACK_MODULE_IDS = ["public-site", "member-dashboard", "authentication", "database", "core-platform", "admin-console"];
+    const SAFE_FALLBACK_MODULE_IDS = ["public-site", "authentication", "database", "core-platform", "admin-console"];
 
     const runtime = {
         enabledModuleIds: new Set(SAFE_FALLBACK_MODULE_IDS),
