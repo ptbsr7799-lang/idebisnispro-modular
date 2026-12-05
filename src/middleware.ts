@@ -40,7 +40,7 @@ export async function middleware(request: NextRequest) {
     .sort((a, b) => b.pattern.length - a.pattern.length);
 
   const matchedModule = viewModule ?? routeMatches[0]?.projectModule;
-  if (!matchedModule) return NextResponse.next();
+  if (!matchedModule || matchedModule.lifecycle !== "modularized") return NextResponse.next();
 
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
