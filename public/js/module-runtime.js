@@ -50,7 +50,7 @@
         },
 
         isEnabled(moduleId) {
-            if (!moduleId) return true;
+            if (typeof moduleId !== "string" || !moduleId.trim()) return false;
             return this.enabledModuleIds.has(moduleId);
         }
     };
