@@ -74,7 +74,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     lifecycle: "legacy-integrated",
     apiGuarded: true,
     modularizationProgress: 75,
-    entryPoints: ["src/lib/auth.ts", "public/js/modules/authentication.js", "src/modules/authentication/server/index.ts", "src/modules/authentication/server/routes/index.ts"],
+    entryPoints: ["src/lib/auth.ts", "public/js/modules/authentication.js", "src/modules/authentication/server/auth.ts", "src/modules/authentication/server/member-access.ts", "src/modules/authentication/server/mail.ts", "src/modules/authentication/server/oauth.ts", "src/modules/authentication/server/otp.ts", "src/modules/authentication/server/index.ts", "src/modules/authentication/server/routes/index.ts"],
     apiRoutes: ["/api/auth/*"],
     pageRoutes: ["/admin/login", "/reset-password"],
     dependencies: ["core-platform", "database"],
