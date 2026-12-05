@@ -298,7 +298,12 @@ export const PROJECT_MODULES: ProjectModule[] = [
     apiRoutes: ["/api/orders/*", "/api/webhooks/*", "/api/member/transactions", "/api/admin/orders/*", "/api/admin/transactions", "/api/cron/expire-orders", "/api/orders", "/api/admin/orders"],
     pageRoutes: ["/checkout/ebook/*", "/admin/transactions"],
     dependencies: ["authentication", "database", "referral-policy"],
-    tests: baselineTests("payments", ["Payment lifecycle integration", "Webhook signature and authorization", "Duplicate payment and transaction regression"]),
+    tests: [
+      { id: "payments-1", name: "Payment API adapters and module route ownership", kind: "unit", required: true, status: "passed" },
+      { id: "payments-2", name: "Checkout, QRIS/manual payment, and Midtrans lifecycle integration", kind: "integration", required: true, status: "not-run" },
+      { id: "payments-3", name: "Webhook signature, callback authorization, and replay protection", kind: "security", required: true, status: "not-run" },
+      { id: "payments-4", name: "Duplicate callback, idempotency, refund/rejection, and transaction regression", kind: "regression", required: true, status: "not-run" },
+    ],
   },
   {
     id: "ai-ide-generator",
