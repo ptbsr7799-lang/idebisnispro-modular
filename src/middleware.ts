@@ -7,6 +7,7 @@ function matchesRoute(pathname: string, pattern: string): boolean {
 }
 
 const templateViewModules: Record<string, string> = {
+  home: "public-site",
   dashboard: "member-dashboard",
   library: "member-library",
   ebook: "ebook",
@@ -24,7 +25,7 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isApiRequest = pathname.startsWith("/api/");
   const queryView = pathname === "/template.html"
-    ? request.nextUrl.searchParams.get("view") ?? ""
+    ? request.nextUrl.searchParams.get("view") ?? "home"
     : "";
 
   const viewModuleId = templateViewModules[queryView];
@@ -112,7 +113,11 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/api/:path*",
+    "/",
     "/template.html",
+    "/privacy-policy.html",
+    "/terms.html",
+    "/data-deletion.html",
     "/artikel",
     "/artikel/:path*",
     "/admin/articles",
