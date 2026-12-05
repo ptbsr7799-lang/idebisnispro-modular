@@ -282,7 +282,7 @@ for (const spec of browserModuleSpecs) {
 }
 const appShell = readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../public/template.html", import.meta.url), "utf8");
-assert.match(appShell, /currentView:\s*new URLSearchParams\\(window\\.location\\.search\\)\\.get\\('view'\\) === 'ebook'/,
+assert.ok(appShell.includes("currentView: new URLSearchParams(window.location.search).get('view') === 'ebook' ? 'ebook' : 'home'"),
   "Unverified query parameters must not initialize the member dashboard");
 assert.ok(appShell.includes("view === 'dashboard' && !this.isLoggedIn"),
   "Direct dashboard navigation must require a verified member session");
