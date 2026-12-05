@@ -603,15 +603,17 @@ for (const filePath of moduleServerFiles.filter((filePath) =>
   assert.ok(!source.includes('from "@/lib/'),
     `Authentication module must use module-owned service imports, not legacy compatibility wrappers: ${relative(modulesRoot, filePath)}`);
 }
-for (const filePath of moduleServerFiles.filter((filePath) =>
+const paymentModuleServerFiles = moduleServerFiles.filter((filePath) =>
   relative(modulesRoot, filePath).replaceAll("\\", "/").startsWith("payments/server/")
-)) {
+);
+for (const filePath of paymentModuleServerFiles) {
   const source = readFileSync(filePath, "utf8");
-  for (const legacyPath of ["@/lib/prisma", "@/lib/auth", "@/lib/member-access", "@/lib/supabase-admin"]) {
-    assert.ok(!source.includes(`from "${legacyPath}"`),
-      `Payments module must import infrastructure through module boundaries: ${relative(modulesRoot, filePath)} -> ${legacyPath}`);
-  }
+  assert.ok(!source.includes('from "@/lib/'),
+    `Payments module must use module-owned imports, not legacy compatibility wrappers: ${relative(modulesRoot, filePath)}`);
 }
+assert.ok(paymentModuleServerFiles.some((filePath) =>
+  readFileSync(filePath, "utf8").includes('@/modules/agent-referral/server/bonus-settings')
+), "Payments must consume the BonusSetting service through the Agent & Referral owner module");
 for (const filePath of moduleServerFiles.filter((filePath) =>
   relative(modulesRoot, filePath).replaceAll("\\", "/").startsWith("ai-ide-generator/server/")
 )) {
