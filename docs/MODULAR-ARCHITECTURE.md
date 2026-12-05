@@ -224,3 +224,7 @@ Ebook remains `legacy-integrated`: purchases, entitlements, saved-library record
 ## Core module protection
 
 The registry now supports an explicit `disablePolicy`. Core Platform, Authentication, Database & Storage, and Admin Console are marked `never` and cannot be disabled even if their dependency/test checks would otherwise allow it. This prevents an administrator from disabling the identity, persistence, or governance foundation required to recover and manage the platform. The policy is enforced in the server-side runtime eligibility function and covered by CI checks.
+
+### Ebook administration API ownership
+
+The admin ebook catalog CRUD, category management, review moderation, analytics, cover upload, and HTML upload handlers have also moved into `src/modules/ebook/server/routes/admin/`. Their original App Router endpoints now only re-export the module-owned handlers and route configuration. CI checks all public and admin Ebook route adapters. The Admin page URLs remain part of the existing Admin shell; the feature's server APIs stay owned by Ebook.
