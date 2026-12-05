@@ -347,11 +347,11 @@ async init() {
         const dashboardModules = {
             library: "member-library",
             marketing: "marketing-kit",
-            referral: "member-account",
-            agent: "member-account",
+            referral: "agent-referral",
+            agent: "agent-referral",
             tools: "business-tools",
-            vouchers: "member-account",
-            settings: "member-account",
+            vouchers: "member-dashboard",
+            settings: "member-dashboard",
         };
         this.dashMenus = this.dashMenus.filter((item) => {
             const moduleId = dashboardModules[item.id];
