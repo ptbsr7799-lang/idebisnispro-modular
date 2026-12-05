@@ -252,3 +252,7 @@ Agent & Referral remains `legacy-integrated` because commission, voucher, order,
 The public AI Ide Generator configuration endpoint, Admin provider/settings management endpoint, member AI-point wallet/purchase endpoints, Admin point-package management endpoint, and internal analysis worker now live under `src/modules/ai-ide-generator/server/routes/`. The App Router endpoints are adapters; the existing staged analysis job service remains under the same module. Business Tools calls the job service through the module's compatibility export and declares the dependency explicitly.
 
 AI Ide Generator remains `legacy-integrated` because AI point wallets, purchases, provider settings, and tool analysis jobs are shared with other domains. Its live generation, debit/refund, worker-secret, and provider-failure paths still require integration tests before runtime disablement.
+
+## Admin Console route ownership — 5 Desember 2026
+
+Admin positions, database table listing/detail, financial reports, and content-filter word management handlers now live under `src/modules/admin-console/server/routes/`. Their App Router endpoints are thin adapters. Admin Console remains a protected core module and is marked non-disableable; this migration only establishes code ownership and does not change permissions or database access.
