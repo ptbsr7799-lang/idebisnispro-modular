@@ -1,14 +1,74 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, mkdtempSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
+import { tmpdir } from "node:os";
 import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
 import { PROJECT_MODULES } from "../src/modules/registry.ts";
 import { evaluateModuleDisableEligibility, getTransitiveModuleDependencies } from "../src/modules/runtime-policy.ts";
 import { DATABASE_MODEL_OWNERSHIP } from "../src/modules/database/model-ownership.ts";
+import { evaluateModuleRemovalEligibility } from "../src/modules/removal-policy.ts";
+import { createModuleScaffold } from "./create-module.mjs";
 import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } from "../src/modules/route-policy.ts";
 import { generateProviderJson, AIProviderError } from "../src/modules/ai-provider/server/client.ts";
 import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src/modules/ai-provider/server/credentials.ts";
+
+const scaffoldRoot = mkdtempSync(join(tmpdir(), "idebisnispro-module-scaffold-"));
+try {
+  const generatedFiles = createModuleScaffold({
+    rootDir: scaffoldRoot,
+    id: "sample-feature",
+    name: "Sample Feature",
+    area: "Testing",
+    description: "Module scaffold automated test",
+  });
+  assert.equal(generatedFiles.length, 4);
+  assert.ok(existsSync(join(scaffoldRoot, "src/modules/sample-feature/server/index.ts")));
+  assert.ok(existsSync(join(scaffoldRoot, "src/modules/sample-feature/client/index.ts")));
+  assert.ok(existsSync(join(scaffoldRoot, "public/js/modules/sample-feature.js")));
+  assert.throws(() => createModuleScaffold({
+    rootDir: scaffoldRoot, id: "sample-feature", name: "Duplicate", area: "Testing", description: "duplicate",
+  }), /Folder modul sudah ada/);
+  assert.throws(() => createModuleScaffold({
+    rootDir: scaffoldRoot, id: "Bad_ID", name: "Invalid", area: "Testing", description: "invalid",
+  }), /kebab-case/);
+} finally {
+  rmSync(scaffoldRoot, { recursive: true, force: true });
+}
+
+const removableModule = {
+  id: "removable-feature",
+  lifecycle: "modularized",
+  dependencies: [],
+  tests: [{ required: true, status: "passed" }],
+};
+const isolatedOwnership = [{ model: "RemovableFeatureData", owner: "removable-feature", status: "isolated", consumers: [] }];
+const disabledFeatureState = new Map([["removable-feature", false]]);
+assert.equal(
+  evaluateModuleRemovalEligibility("removable-feature", [removableModule], isolatedOwnership, disabledFeatureState).canRemove,
+  true,
+  "A disabled, tested, isolated module with no active dependents can pass the removal gate"
+);
+const activeDependent = { id: "active-dependent", lifecycle: "modularized", dependencies: ["removable-feature"], tests: [] };
+const blockedRemoval = evaluateModuleRemovalEligibility(
+  "removable-feature", [removableModule, activeDependent], isolatedOwnership,
+  new Map([["removable-feature", false], ["active-dependent", true]])
+);
+assert.equal(blockedRemoval.canRemove, false);
+assert.match(blockedRemoval.blockers.join(" "), /bergantung/);
+assert.equal(
+  evaluateModuleRemovalEligibility("removable-feature", [removableModule], isolatedOwnership,
+    new Map([["removable-feature", true]])).canRemove,
+  false,
+  "A module must be disabled before it can be removed"
+);
+assert.equal(
+  evaluateModuleRemovalEligibility("removable-feature", [removableModule],
+    [{ model: "SharedData", owner: "removable-feature", status: "shared-legacy", consumers: ["other"] }],
+    disabledFeatureState).canRemove,
+  false,
+  "Shared database models must block code removal"
+);
 
 const previousEncryptionKey = process.env.AI_CREDENTIALS_ENCRYPTION_KEY;
 process.env.AI_CREDENTIALS_ENCRYPTION_KEY = "a".repeat(64);
