@@ -117,3 +117,10 @@ Layanan bersama yang sebelumnya berada di `src/lib` telah dipindahkan ke kepemil
 - Database: Prisma client dan Supabase admin client.
 
 File lama di `src/lib` sekarang menjadi compatibility re-export agar API route dan halaman lama tidak perlu diubah sekaligus. Ini menjaga migrasi bertahap tanpa memutus impor yang sudah berjalan. Setiap modul memiliki `server/index.ts` sebagai entry point layanan server; registry checker memastikan seluruh entry point yang terdaftar benar-benar ada.
+
+
+## Kepemilikan model database
+
+Seluruh 56 model Prisma sekarang dipetakan ke satu pemilik logis melalui `src/modules/database/model-ownership.ts`. Peta juga mencatat konsumen lintas modul dan membedakan model yang masih shared dengan model yang sudah memiliki calon pemilik tetapi belum diisolasi.
+
+Pemetaan ini **bukan** klaim bahwa tabel sudah terpisah. Pemeriksaan otomatis membandingkan semua deklarasi model pada `schema.prisma` dengan peta kepemilikan; model baru tidak boleh ditambahkan tanpa menentukan pemilik dan konsumennya. Nilai `dataOwned` tetap false sampai migrasi skema, hak akses, dan uji isolasi selesai.
