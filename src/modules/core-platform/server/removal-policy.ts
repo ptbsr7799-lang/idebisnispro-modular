@@ -38,13 +38,27 @@ export function evaluateModuleRemovalEligibility(
     blockers.push("Modul harus dinonaktifkan terlebih dahulu melalui Admin.");
   }
 
+  const dependsOnTarget = (candidateId: string, visited = new Set<string>()): boolean => {
+    if (visited.has(candidateId)) return false;
+    visited.add(candidateId);
+    const candidate = modules.find((item) => item.id === candidateId);
+    if (!candidate) return false;
+
+    return (candidate.dependencies ?? []).some((dependencyId) =>
+      dependencyId === moduleId || dependsOnTarget(dependencyId, visited)
+    );
+  };
+
   const activeDependents = modules.filter((item) =>
     item.id !== moduleId &&
-    (item.dependencies ?? []).includes(moduleId) &&
-    enabledById.get(item.id) !== false
+    enabledById.get(item.id) !== false &&
+    dependsOnTarget(item.id)
   );
   if (activeDependents.length) {
-    blockers.push("Masih ada modul aktif yang bergantung: " + activeDependents.map((item) => item.id).join(", "));
+    blockers.push(
+      "Masih ada modul aktif yang bergantung langsung atau tidak langsung: " +
+      activeDependents.map((item) => item.id).join(", ")
+    );
   }
 
   const pendingTests = (target.tests ?? []).filter((test) => test.required && test.status !== "passed");
@@ -59,6 +73,15 @@ export function evaluateModuleRemovalEligibility(
       "Model database belum terisolasi: " +
       nonIsolatedModels.map((item) => item.model + " (" + item.status + ")").join(", ")
     );
+  }
+
+  const activeModelConsumers = ownedModels.flatMap((item) =>
+    (item.consumers ?? [])
+      .filter((consumerId) => enabledById.get(consumerId) !== false)
+      .map((consumerId) => `${item.model} → ${consumerId}`)
+  );
+  if (activeModelConsumers.length) {
+    blockers.push("Model masih digunakan modul aktif: " + activeModelConsumers.join(", "));
   }
 
   return { canRemove: blockers.length === 0, blockers };
