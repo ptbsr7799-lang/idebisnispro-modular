@@ -104,6 +104,42 @@ assert.equal(
   "Shared database models must block code removal"
 );
 
+const intermediateDependent = {
+  id: "disabled-intermediate",
+  lifecycle: "modularized",
+  dependencies: ["removable-feature"],
+  tests: [],
+};
+const transitiveActiveDependent = {
+  id: "active-transitive-dependent",
+  lifecycle: "modularized",
+  dependencies: ["disabled-intermediate"],
+  tests: [],
+};
+const transitiveRemoval = evaluateModuleRemovalEligibility(
+  "removable-feature",
+  [removableModule, intermediateDependent, transitiveActiveDependent],
+  isolatedOwnership,
+  new Map([
+    ["removable-feature", false],
+    ["disabled-intermediate", false],
+    ["active-transitive-dependent", true],
+  ])
+);
+assert.equal(transitiveRemoval.canRemove, false,
+  "A transitive active dependent must block removal even if an intermediate module is disabled");
+assert.match(transitiveRemoval.blockers.join(" "), /active-transitive-dependent/);
+
+const activeConsumerRemoval = evaluateModuleRemovalEligibility(
+  "removable-feature",
+  [removableModule],
+  [{ model: "InconsistentIsolatedData", owner: "removable-feature", status: "isolated", consumers: ["active-consumer"] }],
+  new Map([["removable-feature", false], ["active-consumer", true]])
+);
+assert.equal(activeConsumerRemoval.canRemove, false,
+  "An active declared model consumer must block removal even if ownership metadata says isolated");
+
+
 const previousEncryptionKey = process.env.AI_CREDENTIALS_ENCRYPTION_KEY;
 process.env.AI_CREDENTIALS_ENCRYPTION_KEY = "a".repeat(64);
 const encryptedProviderKey = encryptProviderApiKey("provider-secret-test-key");
