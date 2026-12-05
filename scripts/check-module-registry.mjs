@@ -510,7 +510,8 @@ assert.ok(!middlewareSource.includes('new URL("/", request.url)'),
   "Unavailable guarded pages must not redirect back into the guarded home route");
 assert.ok(existsSync(new URL("../src/app/module-unavailable/page.tsx", import.meta.url)),
   "A non-guarded fallback page must exist for disabled or unverifiable modules");
-assert.ok(!middlewareSource.includes('"/module-unavailable"'),
+const middlewareMatcherSource = middlewareSource.slice(middlewareSource.indexOf("export const config"));
+assert.ok(!middlewareMatcherSource.includes('"/module-unavailable"'),
   "The fallback page itself must stay outside the module guard matcher");
 assert.ok(middlewareSource.includes("getGuardedModulesForRequest"));
 assert.ok(middlewareSource.includes("findDisabledModule"));
