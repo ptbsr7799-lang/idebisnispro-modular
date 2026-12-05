@@ -102,7 +102,7 @@ Fondasi pengaturan runtime telah ditambahkan:
 
 Seluruh 105 file API saat ini telah memiliki pemilik pada registry, kecuali dua endpoint pengelolaan manifest modul yang memang menjadi endpoint sistem. Pola route duplikat ditolak oleh pemeriksaan registry.
 
-**Status keamanan saat ini:** 7 dari 19 modul telah mencapai lifecycle `modularized` dan memiliki pemetaan data yang disetujui. Modul lain tetap berjalan sebagai legacy dan kontrol penonaktifannya terkunci. Status aktif/nonaktif aktual tetap dihitung dari dependensi, status konsumen model, dan tes wajib; jangan menyimpulkan bahwa semua modul modular otomatis dapat dinonaktifkan.
+**Status keamanan saat ini:** 7 dari 20 modul telah mencapai lifecycle `modularized` dan memiliki pemetaan data yang disetujui. Modul lain tetap berjalan sebagai legacy dan kontrol penonaktifannya terkunci. Status aktif/nonaktif aktual tetap dihitung dari dependensi, status konsumen model, dan tes wajib; jangan menyimpulkan bahwa semua modul modular otomatis dapat dinonaktifkan.
 
 
 ## Pemisahan layanan server
