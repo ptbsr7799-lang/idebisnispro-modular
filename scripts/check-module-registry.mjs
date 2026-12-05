@@ -1383,6 +1383,14 @@ assert.ok(adminShell.includes("item.core === true"),
 assert.ok(adminShell.includes("enabledModuleIds.includes(item.moduleId!)"),
   "Admin feature links must only appear when their owning module is enabled");
 const adminMenuModuleIds = [...adminShell.matchAll(/moduleId: "([^"]+)"/g)].map((match) => match[1]);
+const adminMenuRoutes = [...adminShell.matchAll(/href: "(\/admin[^"]*)", icon: "[^"]+", moduleId: "([^"]+)"/g)]
+  .map((match) => ({ href: match[1], moduleId: match[2] }));
+for (const item of adminMenuRoutes) {
+  const owner = PROJECT_MODULES.find((projectModule) => projectModule.id === item.moduleId);
+  assert.ok(owner, `Admin route has unknown module owner: ${item.moduleId}`);
+  assert.ok((owner.pageRoutes ?? []).some((route) => matchesModuleRoute(item.href, route)),
+    `Admin route ${item.href} is missing from the page-route registry for ${item.moduleId}`);
+}
 for (const moduleId of new Set(adminMenuModuleIds)) {
   assert.ok(PROJECT_MODULES.some((projectModule) => projectModule.id === moduleId),
     `Admin navigation references an unknown module: ${moduleId}`);
