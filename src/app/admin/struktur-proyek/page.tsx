@@ -21,6 +21,12 @@ const lifecycleLabels: Record<ModuleLifecycle, string> = {
   planned: "Dalam rencana",
 };
 
+const dataStatusLabels: Record<string, string> = {
+  isolated: "Terisolasi",
+  "shared-legacy": "Dipakai lintas modul",
+  "mapped-legacy": "Pemetaan perlu diverifikasi",
+};
+
 export default async function ProjectStructurePage() {
   const cookieStore = await cookies();
   const session = verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
@@ -130,7 +136,9 @@ export default async function ProjectStructurePage() {
               <span>{modules.length} modul</span>
             </div>
             <div className={styles.moduleList}>
-              {modules.map((module) => (
+              {modules.map((module) => {
+                const ownedModels = DATABASE_MODEL_OWNERSHIP.filter((item) => item.owner === module.id);
+                return (
                 <article className={styles.moduleCard} key={module.id}>
                   <div className={styles.moduleTop}>
                     <div>
@@ -149,6 +157,15 @@ export default async function ProjectStructurePage() {
                     <strong>{module.modularizationProgress}%</strong>
                   </div>
                   <div className={styles.details}>
+                    <div>
+                      <b>Model database ({ownedModels.length})</b>
+                      {ownedModels.length ? ownedModels.map((item) => (
+                        <span className={styles.modelItem} key={item.model}>
+                          <code>{item.model}</code>
+                          <small>{dataStatusLabels[item.status]} · Konsumen: {item.consumers.length ? item.consumers.join(", ") : "Tidak ada"}</small>
+                        </span>
+                      )) : <span>Tidak memiliki model database langsung</span>}
+                    </div>
                     <div>
                       <b>Titik masuk</b>
                       {module.entryPoints.length ? module.entryPoints.map((item) => <code key={item}>{item}</code>) : <span>Belum ditentukan</span>}
@@ -172,7 +189,8 @@ export default async function ProjectStructurePage() {
                     </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </section>
         );
