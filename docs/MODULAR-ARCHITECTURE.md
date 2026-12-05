@@ -1,0 +1,67 @@
+# IdeBisnisPro Modular Architecture
+
+## Tujuan
+
+Mengubah IdeBisnisPro menjadi platform berbasis modul yang dapat dikembangkan, diuji, diaktifkan, dinonaktifkan, dan pada akhirnya dilepas tanpa merusak fitur lain.
+
+## Kondisi baseline
+
+Repository awal masih menggunakan:
+- Frontend publik/member berupa HTML, CSS, JavaScript, dan Alpine.js di `public/`.
+- Halaman Admin dan API berbasis Next.js di `src/app/`.
+- Logika frontend lintas fitur masih terkumpul di `public/js/app.js`.
+- Autentikasi, akses data, dan layanan bersama berada di `src/lib/`.
+- Skema data dan migrasi berada di `prisma/`.
+
+Registry awal berada di `src/modules/registry.ts`. Status `legacy-integrated` berarti metadata modul sudah dicatat, tetapi implementasi belum dipisahkan dan tidak boleh dinonaktifkan atau dihapus melalui registry.
+
+## Lapisan arsitektur target
+
+1. **Core Platform** — konfigurasi, autentikasi, session, logging, error handling, navigasi, design system, dan kontrak lintas modul.
+2. **Module Registry** — metadata modul, lifecycle, dependensi, entry point, API, permission, dan test suite.
+3. **Feature Modules** — setiap modul memiliki UI, style, logic, konfigurasi, API/service, permission, dependensi, serta pengujian yang dimiliki modul.
+4. **Adapters** — integrasi ke database, storage, payment gateway, email, dan AI provider melalui kontrak yang stabil.
+5. **Admin Governance** — pengelolaan status modul, dependensi, versi, progres, risiko, dan hasil pengujian.
+
+## Aturan wajib
+
+- Modul tidak boleh mengimpor implementasi internal modul lain secara langsung; gunakan kontrak publik atau service interface.
+- Core tidak boleh berisi logika bisnis spesifik fitur.
+- Menyembunyikan menu bukan mekanisme keamanan. API dan server action harus memeriksa autentikasi, role, entitlement, dan status modul.
+- Modul yang dinonaktifkan harus menolak akses UI dan API terkait, tetapi data tidak boleh dihapus.
+- Penghapusan permanen memerlukan audit dependensi, migrasi data, backup, dan persetujuan owner.
+- Perubahan schema harus melalui migrasi Prisma yang dapat ditinjau; jangan mengubah database produksi otomatis.
+- Desain frontend tetap mengikuti homepage IdeBisnisPro sebagai design master: biru-putih, logo roket, tipografi, navigasi, tombol, kartu, formulir, tabel, jarak, dan responsivitas.
+- Halaman member tetap berada di dalam dashboard frame yang sudah ada; jangan membuat shell duplikat.
+- Admin dapat tetap menggunakan Next.js. Pemisahan modul tidak mewajibkan penggantian framework.
+
+## Siklus lifecycle modul
+
+`planned` → `legacy-integrated` → `modularized` → `disabled` → `removed`
+
+Perubahan lifecycle harus memiliki catatan perubahan. `disabled` tidak sama dengan `removed`. Modul tidak boleh mencapai status `modularized` hanya karena foldernya sudah dipindah.
+
+## Kriteria modul dinyatakan modular
+
+- Batas file dan tanggung jawab jelas.
+- Tidak ada ketergantungan ke state global internal modul lain.
+- Kontrak UI, service/API, data, dan permission terdokumentasi.
+- Dependensi terdaftar dan tidak membentuk siklus.
+- Tes unit/integrasi/keamanan/regresi yang diwajibkan lulus.
+- Toggle nonaktif diuji pada navigasi, route langsung, API, dan proses latar belakang.
+- Tidak ada regresi kritis atau masalah keamanan/data terbuka.
+
+## Tahapan migrasi
+
+1. Inventarisasi dan baseline tes.
+2. Bangun Core Platform dan kontrak module registry.
+3. Pisahkan layanan bersama dari logika fitur.
+4. Migrasikan modul dengan risiko rendah terlebih dahulu.
+5. Migrasikan modul yang terkait pembayaran, autentikasi, AI, dan hak akses setelah kontraknya stabil.
+6. Terapkan enable/disable yang ditegakkan di server.
+7. Audit dan aktifkan prosedur penghapusan modul.
+8. Jalankan tes regresi penuh sebelum rilis.
+
+## Progres dan kualitas
+
+Progress pada Admin adalah progres **modularisasi**, bukan persentase fitur bisnis yang sudah tersedia. Status pengujian awal adalah `not-run`; tidak boleh ditampilkan sebagai lulus sebelum benar-benar dieksekusi.
