@@ -1443,6 +1443,21 @@ for (const spec of browserModuleSpecs) {
     assert.ok(Object.hasOwn(instance, stateKey), `${spec.factory} state is missing: ${stateKey}`);
   }
 }
+const readerModule = browserWindow.IdeBisnisProModules.ebookReader();
+browserWindow.IdeBisnisProModuleRuntime = { isEnabled: (moduleId) => moduleId !== "ebook-reader" };
+const blockedReaderContext = { pdfError: "" };
+await readerModule.openPdfViewer.call(blockedReaderContext, { id: "disabled-reader-test" });
+assert.equal(
+  blockedReaderContext.pdfError,
+  "Modul pembaca ebook sedang dinonaktifkan.",
+  "Ebook Reader must stop before opening a document when its module is disabled"
+);
+browserWindow.IdeBisnisProModuleRuntime = { isEnabled: () => true };
+const readerMarkup = readFileSync(new URL("../public/pages/pdfviewer.html", import.meta.url), "utf8");
+for (const control of ["closePdfViewer()", "startTextToAudio()", "toggleTextAudio()", "stopTextAudio()", "previousPdfPage()", "nextPdfPage()"]) {
+  assert.ok(readerMarkup.includes(control), `Ebook Reader markup is missing its owned control: ${control}`);
+}
+
 const projectStructurePage = readFileSync(new URL("../src/app/admin/struktur-proyek/page.tsx", import.meta.url), "utf8");
 assert.ok(projectStructurePage.includes('test.status === "passed"') &&
   projectStructurePage.includes('test.status === "failed"'),
