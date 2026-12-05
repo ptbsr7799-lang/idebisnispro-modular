@@ -82,7 +82,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     lifecycle: "legacy-integrated",
     apiGuarded: true,
     modularizationProgress: 25,
-    entryPoints: ["prisma/schema.prisma", "src/lib/prisma.ts", "src/lib/supabase-admin.ts", "src/modules/database/server/index.ts"],
+    entryPoints: ["prisma/schema.prisma", "src/lib/prisma.ts", "src/lib/supabase-admin.ts", "src/modules/database/server/index.ts", "src/modules/database/index.ts"],
     apiRoutes: ["/api/admin/database/*", "/api/health/db"],
     dependencies: ["core-platform"],
     tests: baselineTests("data", ["Database connection and schema", "Server-only credentials boundary", "Migration compatibility"]),
