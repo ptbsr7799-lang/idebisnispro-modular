@@ -7,6 +7,70 @@ import { PROJECT_MODULES } from "../src/modules/registry.ts";
 import { evaluateModuleDisableEligibility, getTransitiveModuleDependencies } from "../src/modules/runtime-policy.ts";
 import { DATABASE_MODEL_OWNERSHIP } from "../src/modules/database/model-ownership.ts";
 import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } from "../src/modules/route-policy.ts";
+import { generateProviderJson, AIProviderError } from "../src/modules/ai-provider/server/client.ts";
+import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src/modules/ai-provider/server/credentials.ts";
+
+const previousEncryptionKey = process.env.AI_CREDENTIALS_ENCRYPTION_KEY;
+process.env.AI_CREDENTIALS_ENCRYPTION_KEY = "a".repeat(64);
+const encryptedProviderKey = encryptProviderApiKey("provider-secret-test-key");
+assert.notEqual(encryptedProviderKey, "provider-secret-test-key");
+assert.ok(!encryptedProviderKey.includes("provider-secret-test-key"));
+assert.equal(decryptProviderApiKey(encryptedProviderKey), "provider-secret-test-key",
+  "AI provider credentials must round-trip through authenticated encryption");
+assert.equal(maskApiKey("sk-test-123456"), "sk-t••••••••3456",
+  "AI provider API keys must be masked before display");
+if (previousEncryptionKey === undefined) delete process.env.AI_CREDENTIALS_ENCRYPTION_KEY;
+else process.env.AI_CREDENTIALS_ENCRYPTION_KEY = previousEncryptionKey;
+
+const originalFetch = globalThis.fetch;
+try {
+  let capturedRequest;
+  globalThis.fetch = async (url, init) => {
+    capturedRequest = { url: String(url), headers: init?.headers, body: JSON.parse(String(init?.body || "{}")) };
+    return new Response(JSON.stringify({
+      choices: [{ message: { content: '{"connection":"ok"}' }, finish_reason: "stop" }],
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  const providerResult = await generateProviderJson({
+    id: "ci-provider", name: "CI Provider", provider: "OPENAI_COMPATIBLE",
+    baseUrl: "https://provider.example.test/v1", model: "ci-model", apiKey: "ci-only-key",
+  }, "Return JSON");
+  assert.deepEqual(providerResult, { connection: "ok" });
+  assert.equal(capturedRequest.url, "https://provider.example.test/v1/chat/completions");
+  assert.equal(capturedRequest.headers.Authorization, "Bearer ci-only-key");
+
+  const requestBodies = [];
+  globalThis.fetch = async (_url, init) => {
+    requestBodies.push(JSON.parse(String(init?.body || "{}")));
+    if (requestBodies.length === 1) {
+      return new Response("response_format is not supported", { status: 400 });
+    }
+    return new Response(JSON.stringify({
+      choices: [{ message: { content: '{"retry":"ok"}' }, finish_reason: "stop" }],
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  const retryResult = await generateProviderJson({
+    id: "ci-provider", name: "CI Provider", provider: "OPENAI_COMPATIBLE",
+    baseUrl: "https://provider.example.test/v1", model: "ci-model", apiKey: "ci-only-key",
+  }, "Return JSON");
+  assert.deepEqual(retryResult, { retry: "ok" });
+  assert.ok(Object.hasOwn(requestBodies[0], "response_format"));
+  assert.ok(!Object.hasOwn(requestBodies[1], "response_format"),
+    "OpenAI-compatible provider must retry without unsupported JSON mode");
+
+  globalThis.fetch = async () => new Response("quota exceeded", {
+    status: 429, headers: { "Retry-After": "30" },
+  });
+  await assert.rejects(
+    generateProviderJson({
+      id: "ci-provider", name: "CI Provider", provider: "OPENAI",
+      baseUrl: "https://api.example.test/v1", model: "ci-model", apiKey: "ci-only-key",
+    }, "Return JSON"),
+    (error) => error instanceof AIProviderError && error.status === 429 && error.retryAfterMs === 30000
+  );
+} finally {
+  globalThis.fetch = originalFetch;
+}
 
 const routeTestModules = [
   { id: "news-publishing", lifecycle: "modularized", apiRoutes: ["/api/news/*", "/api/news"], pageRoutes: ["/berita", "/berita/*"] },
