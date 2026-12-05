@@ -62,7 +62,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     modularizationProgress: 55,
     entryPoints: ["prisma/schema.prisma", "prisma/migrations/20261205120000_project_module_settings/migration.sql", "src/app/api/public/project-modules/route.ts", "src/modules/core-platform/server/routes/public-project-modules.ts", "src/modules/core-platform/server/routes/index.ts", "src/app/layout.tsx", "src/app/globals.css", "src/modules/registry.ts", "src/modules/runtime.ts", "src/modules/runtime-policy.ts", "src/modules/removal-policy.ts", "src/modules/route-policy.ts", "src/modules/core-platform/server/index.ts", "src/modules/core-platform/server/runtime.ts", "src/modules/core-platform/server/runtime-policy.ts", "src/modules/core-platform/server/route-policy.ts", "src/modules/core-platform/server/removal-policy.ts", "src/middleware.ts", "public/js/module-runtime.js"],
     apiRoutes: ["/api/public/project-modules"],
-    dependencies: [],
+    dependencies: ["database"],
     tests: baselineTests("core", ["Core boots and renders", "Shared boundaries and configuration", "Existing public routes regression"]),
   },
   {
@@ -92,7 +92,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     entryPoints: ["prisma/schema.prisma", "src/lib/prisma.ts", "src/lib/supabase-admin.ts", "src/modules/database/server/index.ts", "src/modules/database/index.ts"],
     apiRoutes: ["/api/admin/database/*", "/api/health/db"],
     pageRoutes: ["/admin/database", "/admin/database/*"],
-    dependencies: ["core-platform"],
+    dependencies: [],
     tests: baselineTests("data", ["Database connection and schema", "Server-only credentials boundary", "Migration compatibility"]),
   },
   {
