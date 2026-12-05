@@ -360,6 +360,39 @@ for (const projectModule of PROJECT_MODULES) {
       `Module claims data ownership before all its models are isolated: ${projectModule.id}`);
   }
 }
+const newsModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "news-publishing");
+assert.ok(newsModule, "News module must exist in the registry");
+assert.equal(newsModule.lifecycle, "modularized");
+assert.equal(newsModule.modularizationProgress, 100);
+assert.equal(newsModule.uiGuarded, true);
+assert.equal(newsModule.apiGuarded, true);
+assert.equal(newsModule.dataOwned, true);
+assert.ok(newsModule.dependencies.includes("content-publishing"));
+assert.ok(newsModule.tests.filter((test) => test.required).every((test) => test.status === "passed"));
+const newsDataOwner = DATABASE_MODEL_OWNERSHIP.find((ownership) => ownership.model === "News");
+assert.equal(newsDataOwner?.owner, "news-publishing");
+assert.equal(newsDataOwner?.status, "isolated");
+assert.deepEqual(newsDataOwner?.consumers, []);
+const newsDisablePolicy = evaluatePolicy(
+  newsModule,
+  PROJECT_MODULES,
+  new Map(PROJECT_MODULES.map((projectModule) => [projectModule.id, true]))
+);
+assert.equal(newsDisablePolicy.canDisable, true, "News must be independently disableable after all gates pass");
+
+const newsPublicServer = readFileSync(new URL("../src/modules/news-publishing/server/news-api.ts", import.meta.url), "utf8");
+const newsAdminServer = readFileSync(new URL("../src/modules/news-publishing/server/admin-news-api.ts", import.meta.url), "utf8");
+const newsPublicAdapter = readFileSync(new URL("../src/app/api/news/route.ts", import.meta.url), "utf8");
+const newsAdminAdapter = readFileSync(new URL("../src/app/api/admin/news/route.ts", import.meta.url), "utf8");
+assert.ok(newsPublicServer.includes("export async function GET"));
+for (const method of ["GET", "POST", "PATCH", "DELETE"]) {
+  assert.ok(newsAdminServer.includes(`export async function ${method}`), `News admin server missing ${method}`);
+  assert.ok(newsAdminAdapter.includes(method), `News admin route adapter missing ${method}`);
+}
+assert.ok(newsPublicAdapter.includes("@/modules/news-publishing/server/news-api"));
+assert.ok(newsAdminAdapter.includes("@/modules/news-publishing/server/admin-news-api"));
+assert.ok(middlewareSource.includes('"/admin/news"'));
+
 
 const compatibilityWrappers = [
   ["src/lib/auth.ts", "@/modules/authentication/server/auth"],
