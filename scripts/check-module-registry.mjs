@@ -533,6 +533,22 @@ assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.isEnabled("community-forum"
 assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.viewModules.dashboard, "member-dashboard",
   "Dashboard view must map to its owning module");
 
+const offlineRuntimeWindow = {};
+runInNewContext(runtimeSource, {
+  window: offlineRuntimeWindow,
+  fetch: async () => { throw new Error("simulated network failure"); },
+  console: { warn() {} },
+});
+await offlineRuntimeWindow.IdeBisnisProModuleRuntime.load();
+assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("public-site"), true,
+  "The public shell must remain available when module status cannot be loaded");
+assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("admin-console"), true,
+  "The protected Admin shell must remain available for recovery");
+assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("business-tools"), false,
+  "Feature modules must be hidden when runtime status cannot be verified");
+assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("ai-ide-generator"), false,
+  "AI modules must fail closed when runtime status cannot be verified");
+
 const migrationSource = readFileSync(new URL("../prisma/migrations/20261205120000_project_module_settings/migration.sql", import.meta.url), "utf8");
 assert.ok(migrationSource.includes('CREATE TABLE IF NOT EXISTS "ProjectModuleSetting"'));
 assert.ok(migrationSource.includes('ALTER TABLE "ProjectModuleSetting" ENABLE ROW LEVEL SECURITY'));
