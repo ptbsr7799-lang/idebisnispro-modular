@@ -9,11 +9,13 @@ export interface DatabaseModelOwnership {
 
 /**
  * Logical ownership map for the current shared Prisma schema.
- * "mapped-legacy" means an owner is assigned but the table is not isolated.
- * "shared-legacy" means the model is intentionally consumed across modules.
+ * "mapped-legacy" means an owner is assigned, but cross-module usage has not
+ * been verified enough for safe module disable/removal.
+ * "shared-legacy" means all cross-module consumers are explicitly listed. Runtime
+ * disable is allowed only after every listed consumer is disabled.
  * "isolated" may be used only after the model has no cross-module consumers and
- * its access boundary is verified. Legacy statuses are never sufficient to
- * set a module's dataOwned flag to true.
+ * its access boundary is verified. A module's dataOwned flag confirms complete
+ * ownership mapping; it does not bypass these per-model runtime checks.
  */
 export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
   { model: "User", owner: "authentication", consumers: ["member-dashboard", "agent-referral", "payments", "ebook", "member-library", "business-tools", "community-forum", "content-publishing", "news-publishing", "marketing-kit", "admin-console", "customer-support", "ai-provider"], status: "shared-legacy" },
