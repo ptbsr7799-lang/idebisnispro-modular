@@ -511,6 +511,31 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const adminConsoleRouteMappings = [
+  { route: "admin/positions", module: "positions" },
+  { route: "admin/database/tables", module: "database/tables" },
+  { route: "admin/database/[tableName]", module: "database/[tableName]" },
+  { route: "admin/financial-reports", module: "financial-reports" },
+  { route: "admin/content-filter-words", module: "content-filter-words" },
+  { route: "admin/content-filter-words/[id]", module: "content-filter-words/[id]" },
+];
+for (const item of adminConsoleRouteMappings) {
+  const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/admin-console/server/routes/${item.module}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `Admin Console route implementation is not module-owned: ${item.route}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/admin-console/server/routes/${item.module}`),
+    `Admin Console App Router file must be a thin module adapter: ${item.route}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+    `Admin Console App Router adapter contains business logic: ${item.route}`);
+  const moduleSource = readFileSync(modulePath, "utf8");
+  assert.ok(!moduleSource.includes("@/app/api/"),
+    `Admin Console module implementation must not import App Router adapters: ${item.module}`);
+}
+const adminConsoleRouteIndex = readFileSync(new URL("../src/modules/admin-console/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(adminConsoleRouteMappings.every((item) => adminConsoleRouteIndex.includes(`from "./${item.module}"`)),
+  "Admin Console module route index must expose every owned route");
+
 const aiIdeRouteMappings = [
   { route: "public/ai-ide-generator", module: "public/generator" },
   { route: "admin/ai-ide-generator", module: "admin/generator" },
