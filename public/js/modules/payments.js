@@ -7,6 +7,17 @@
             showAlreadyOwnedModal: false,
             checkoutItem: null,
             qrisImageUrl: 'https://oueeehmoihvdlijfhpdg.supabase.co/storage/v1/object/public/ptbsr-QR/ptbsr-qris.svg',
+            paymentStatus: 'IDLE',
+            currentOrder: null,
+            orderLoading: false,
+            orderError: '',
+            paymentStep: 'CHOICE',
+            manualProofFile: null,
+            orders: [],
+            ordersLoading: false,
+            ordersError: '',
+            paymentNow: Date.now(),
+            ordersPage: 1,
             
             async loadOrders() {
                         if (!this.isLoggedIn || this.ordersLoading) return;
