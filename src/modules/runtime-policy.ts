@@ -1,4 +1,5 @@
 import type { ProjectModule } from "@/modules/registry";
+import { DATABASE_MODEL_OWNERSHIP } from "@/modules/database/model-ownership";
 
 export interface ModuleDisableEligibility {
   canDisable: boolean;
@@ -37,16 +38,21 @@ export function evaluateModuleDisableEligibility(
   const requiredTestsPassed = projectModule.tests.every(
     (test) => !test.required || test.status === "passed"
   );
+  const ownedModels = DATABASE_MODEL_OWNERSHIP.filter((item) => item.owner === projectModule.id);
+  const hasIsolatedData = ownedModels.every(
+    (item) => item.status === "isolated" && item.consumers.length === 0
+  );
   const hasCompleteBoundaries =
     projectModule.uiGuarded === true &&
     projectModule.apiGuarded === true &&
-    projectModule.dataOwned === true;
+    projectModule.dataOwned === true &&
+    hasIsolatedData;
 
   let lockReason: string | null = null;
   if (projectModule.lifecycle !== "modularized") {
     lockReason = "Modularisasi dan migrasi modul belum dinyatakan selesai.";
   } else if (!hasCompleteBoundaries) {
-    lockReason = "Batas UI, API/server, dan kepemilikan data belum tervalidasi.";
+    lockReason = "Batas UI, API/server, dan isolasi seluruh model data milik modul belum tervalidasi.";
   } else if (!requiredTestsPassed) {
     lockReason = "Masih ada pengujian wajib yang belum lulus.";
   } else if (activeDependents.length > 0) {
