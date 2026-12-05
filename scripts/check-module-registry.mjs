@@ -82,7 +82,7 @@ for (const item of registeredApiPatterns) {
   apiPatternOwners.set(item.pattern, item.moduleId);
 }
 for (const filePath of apiRouteFiles) {
-  const relativePath = relative(apiRoot.pathname, filePath).replaceAll("\\", "/").replace(/\\/route\\.ts$/, "");
+  const relativePath = relative(apiRoot.pathname, filePath).replaceAll("\\", "/").replaceAll("/route.ts", "");
   const routePath = `/api/${relativePath}`;
   const isOwned = registeredApiPatterns.some(({ pattern }) =>
     pattern.endsWith("/*")
