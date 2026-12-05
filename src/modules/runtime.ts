@@ -94,6 +94,9 @@ export async function setProjectModuleEnabled(
       );
     }
   } else {
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      throw new Error("Module API guard belum dikonfigurasi di environment server.");
+    }
     const current = await prisma.projectModuleSetting.findUnique({
       where: { id: moduleId },
       select: { enabled: true },
