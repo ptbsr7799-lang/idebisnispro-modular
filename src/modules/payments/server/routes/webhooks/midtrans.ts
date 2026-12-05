@@ -1,7 +1,7 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { POST as verifyOrderPayment } from "@/app/api/admin/orders/verify/route";
+import { POST as verifyOrderPayment } from "@/modules/payments/server/routes/admin/orders/verify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
