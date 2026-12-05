@@ -74,9 +74,9 @@ Implemented:
 - Registry check now requires explicit ownership for every API route file; the two module-manifest endpoints are intentionally exempt.
 
 Still locked:
-- All current modules remain `legacy-integrated`.
-- `dataOwned` remains false because database tables and records are still shared across legacy features.
-- No module can currently be disabled from Admin. This is intentional until its own data boundary, migration/rollback, UI route, API route, and regression tests are proven.
+- `news-publishing` is the first module marked `modularized` at 100%; its API logic is module-owned, its UI/API routes are guarded, and the `News` model has exclusive logical ownership.
+- The other 18 modules remain `legacy-integrated` and locked. Their models still have shared or legacy ownership status.
+- The News toggle requires the `ProjectModuleSetting` migration and both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The table has RLS enabled and no client-facing policies.
 
 
 ### Server service ownership — 5 Desember 2026
@@ -93,3 +93,10 @@ The following service files now live under their owning module's `server/` direc
 - Database: `prisma`, `supabase-admin`.
 
 This establishes service ownership without forcing simultaneous rewrites of every route handler. The next backend step is to move route-specific business logic into these module services and leave App Router files as thin adapters.
+
+
+### First completed module: News
+
+The public and admin News API handlers were moved into `src/modules/news-publishing/server/`; the Next.js route files now only re-export the module handlers. The News page paths and shared template view are covered by the central middleware. The News model is the first record marked `isolated` in the logical ownership manifest. Its dependency on Content Publishing is explicit for related-article rendering.
+
+The automated CI checks validate its factory contract, API adapters, route ownership, middleware mapping, model ownership, and disable eligibility. Real browser flows and laptop regression still remain a release gate before production use.
