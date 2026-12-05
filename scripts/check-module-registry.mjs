@@ -746,6 +746,11 @@ const adminConsoleRouteMappings = [
   { route: "admin/content-filter-words", module: "content-filter-words" },
   { route: "admin/content-filter-words/[id]", module: "content-filter-words/[id]" },
 ];
+const financialReportingPageAdapterPath = new URL("../src/app/admin/financial-reports/page.tsx", import.meta.url);
+const financialReportingPageAdapter = readFileSync(financialReportingPageAdapterPath, "utf8").trim();
+assert.equal(financialReportingPageAdapter,
+  'export { default } from "@/modules/financial-reporting/client/admin-page";',
+  "Financial Reporting App Router page must be a thin module adapter");
 const financialReportingAdapterPath = new URL("../src/app/api/admin/financial-reports/route.ts", import.meta.url);
 const financialReportingModulePath = new URL("../src/modules/financial-reporting/server/routes/financial-reports.ts", import.meta.url);
 assert.ok(existsSync(financialReportingModulePath), "Financial Reporting route implementation must be module-owned");
