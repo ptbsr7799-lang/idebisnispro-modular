@@ -376,7 +376,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     description: "Panel admin, navigasi, pengelolaan pengguna, konfigurasi, dan laporan.",
     lifecycle: "legacy-integrated",
     apiGuarded: true,
-    modularizationProgress: 40,
+    modularizationProgress: 65,
     entryPoints: ["src/app/admin/layout.tsx", "src/app/admin/admin-shell.tsx", "src/modules/admin-console/server/index.ts"],
     apiRoutes: ["/api/admin/financial-reports", "/api/admin/positions", "/api/admin/content-filter-words/*", "/api/admin/content-filter-words"],
     dependencies: ["authentication", "database", "core-platform"],
