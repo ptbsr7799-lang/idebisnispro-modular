@@ -488,6 +488,8 @@ const browserWindow = {};
 const browserStateOwners = new Map();
 for (const spec of browserModuleSpecs) {
   const source = readFileSync(new URL(`../public/js/modules/${spec.path}`, import.meta.url), "utf8");
+  assert.ok(!source.includes("...window.IdeBisnisProModules."),
+    `Feature module must not compose another feature module: ${spec.path}`);
   runInNewContext(source, { window: browserWindow });
   const factory = browserWindow.IdeBisnisProModules?.[spec.factory];
   assert.equal(typeof factory, "function", `Module factory is missing: ${spec.factory}`);
