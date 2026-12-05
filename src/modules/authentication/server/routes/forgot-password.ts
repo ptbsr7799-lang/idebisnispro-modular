@@ -5,8 +5,8 @@ import {
   randomBytes,
   randomUUID,
 } from "node:crypto";
-import { prisma } from "@/lib/prisma";
-import { sendPasswordResetEmail } from "@/lib/mail";
+import { prisma } from "@/modules/database/server/prisma";
+import { sendPasswordResetEmail } from "@/modules/authentication/server/mail";
 
 export const runtime = "nodejs";
 
