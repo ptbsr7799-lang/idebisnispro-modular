@@ -599,7 +599,7 @@ assert.ok(moduleSettingsRlsMigration.includes('ALTER TABLE "ProjectModuleSetting
   "Project module settings must not be exposed through Supabase REST without an explicit policy");
 assert.ok(readFileSync(new URL("../src/app/api/admin/project-modules/route.ts", import.meta.url), "utf8").includes("setProjectModuleEnabled"));
 assert.ok(readFileSync(new URL("../src/app/api/public/project-modules/route.ts", import.meta.url), "utf8").includes("enabledModuleIds"));
-assert.ok(readFileSync(new URL("../src/modules/runtime-policy.ts", import.meta.url), "utf8").includes("dataOwned === true"));
+assert.ok(readFileSync(new URL("../src/modules/core-platform/server/runtime-policy.ts", import.meta.url), "utf8").includes("dataOwned === true"));
 assert.ok(readFileSync(new URL("../prisma/schema.prisma", import.meta.url), "utf8").includes("model ProjectModuleSetting"));
 const schemaSource = readFileSync(new URL("../prisma/schema.prisma", import.meta.url), "utf8");
 const ownershipSource = readFileSync(new URL("../src/modules/database/model-ownership.ts", import.meta.url), "utf8");
