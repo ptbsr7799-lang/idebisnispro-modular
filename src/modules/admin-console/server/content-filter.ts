@@ -1,5 +1,5 @@
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 
 export type ContentModerationResult = {
   needsReview: boolean;
