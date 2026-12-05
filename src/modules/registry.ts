@@ -36,7 +36,7 @@ export interface ProjectModule {
 }
 
 const baselineTests = (prefix: string, names: string[]): ModuleTest[] =>
-  names.map((name, index) => ({
+  names.map((name, index): ModuleTest => ({
     id: `${prefix}-${index + 1}`,
     name,
     kind: index === 0 ? "integration" : index === 1 ? "security" : "regression",
