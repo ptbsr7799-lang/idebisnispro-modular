@@ -69,7 +69,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     lifecycle: "legacy-integrated",
     apiGuarded: true,
     modularizationProgress: 50,
-    entryPoints: ["src/lib/auth.ts", "public/js/modules/authentication.js", "src/modules/authentication/server/index.ts"],
+    entryPoints: ["src/lib/auth.ts", "public/js/modules/authentication.js", "src/modules/authentication/server/index.ts", "src/modules/authentication/server/routes/index.ts"],
     apiRoutes: ["/api/auth/*"],
     dependencies: ["core-platform", "database"],
     tests: baselineTests("auth", ["Login and session integration", "Unauthenticated access denied", "Session and role regression"]),
