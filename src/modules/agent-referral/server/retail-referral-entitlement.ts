@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import type { BonusSettings } from "@/lib/bonus-settings";
+import type { BonusSettings } from "@/modules/agent-referral/server/bonus-settings";
 
 const CATEGORY_KEYS: Record<
   string,
