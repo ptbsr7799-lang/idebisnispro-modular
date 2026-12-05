@@ -15,8 +15,11 @@
             "tools-bisnis": "business-tools",
             "ai-ide-generator": "ai-ide-generator",
             ebook: "ebook",
+            pdfviewer: "ebook-reader",
             artikel: "content-publishing",
+            "artikel-detail": "content-publishing",
             berita: "news-publishing",
+            "berita-detail": "news-publishing",
             forum: "community-forum",
             agen: "agent-referral"
         },
