@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { requireMemberAccess } from "@/lib/member-access";
+import { prisma } from "@/modules/database/server/prisma";
+import { requireMemberAccess } from "@/modules/authentication/server/member-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
