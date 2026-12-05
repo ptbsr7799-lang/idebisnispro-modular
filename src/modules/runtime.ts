@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { PROJECT_MODULES, getProjectModule } from "@/modules/registry";
-import { evaluateModuleDisableEligibility } from "@/modules/runtime-policy";
+import { evaluateModuleDisableEligibility, getTransitiveModuleDependencies } from "@/modules/runtime-policy";
 import { DATABASE_MODEL_OWNERSHIP } from "@/modules/database/model-ownership";
 
 export interface ProjectModuleRuntimeStatus {
@@ -60,8 +60,9 @@ export async function setProjectModuleEnabled(
   }
 
   if (enabled) {
+    const dependencyIds = getTransitiveModuleDependencies(projectModule, PROJECT_MODULES);
     const dependencyStates = await Promise.all(
-      projectModule.dependencies.map(async (dependencyId) => ({
+      dependencyIds.map(async (dependencyId) => ({
         dependencyId,
         enabled: await isProjectModuleEnabled(dependencyId),
       }))
