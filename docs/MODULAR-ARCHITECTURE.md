@@ -256,3 +256,9 @@ AI Ide Generator remains `legacy-integrated` because AI point wallets, purchases
 ## Admin Console route ownership — 5 Desember 2026
 
 Admin positions, database table listing/detail, financial reports, and content-filter word management handlers now live under `src/modules/admin-console/server/routes/`. Their App Router endpoints are thin adapters. Admin Console remains a protected core module and is marked non-disableable; this migration only establishes code ownership and does not change permissions or database access.
+
+## Module addition and removal workflow
+
+New modules can be scaffolded consistently with `npm run module:create -- <id> "<Nama>" "<Area>" "<Deskripsi>"`. The generator creates the module README, server entry point, and optional client factory. It refuses duplicate IDs and refuses to overwrite existing files. It deliberately does not register the module automatically: the owner must review its dependencies, route ownership, data models, runtime guard, and required tests before adding it to `PROJECT_MODULES`.
+
+Before removing an existing module, run `npm run module:remove:check -- <module-id>`. This read-only gate checks the live `ProjectModuleSetting`, module lifecycle, required tests, active dependents, protected-core policy, and whether every owned database model is isolated. A passing result is only permission to prepare a reviewed Pull Request; it does not delete files or database records. Applied Prisma migrations must never be deleted from history. Any data archive/transfer and foreign-key review must be handled explicitly in the removal PR.
