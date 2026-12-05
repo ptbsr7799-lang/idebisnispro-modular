@@ -120,6 +120,7 @@ export const config = {
     "/admin/news",
     "/forum",
     "/forum/:path*",
+    "/admin/forum-moderation",
     "/ebook",
     "/ebook/:path*",
     "/checkout/ebook",
