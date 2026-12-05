@@ -10,16 +10,6 @@
             		
             		
             		// Statistik komisi member
-            		retailReferralBonus: 0,
-            		agentReferralBonus: 0,
-            		totalBonus: 0,
-            		totalKomisi: 0,
-                    totalMonthlyPersonalBonus: 0,
-            		commissionLoading: false,
-            		commissionError: '',
-            
-                            saldoAkhir: 0,
-                            totalCashOut: 0,
             
                             transactionHistoryOpen: false,
                             transactionHistory: [],
@@ -29,10 +19,6 @@
                             transactionHistoryPageSize: 10,
                             transactionHistoryTotal: 0,
                             transactionHistoryTotalPages: 1,
-            		
-            		commissionHistory: [],
-            		historyLoading: false,
-            		historyError: '',
             		
             		// Penarikan saldo member
                     withdrawalModalOpen: false,
@@ -180,114 +166,6 @@
             },
             
             
-            async loadBusinessMode() {
-                try {
-                    const response = await fetch('/api/agent/packages', {
-                        method: 'GET',
-                        credentials: 'same-origin',
-                        cache: 'no-store'
-                    });
-                    const result = await response.json();
-            
-                    if (!response.ok || !result.success) {
-                        throw new Error(result.message || 'Mode bisnis gagal dimuat.');
-                    }
-            
-                    this.businessMode = result.activeReferralMode === 'LEVEL_4'
-                        ? 'LEVEL_4'
-                        : 'LEVEL_1';
-                    this.agentProgramEnabled = result.agentProgramEnabled === true;
-                } catch (error) {
-                    console.warn('Mode bisnis belum dapat dimuat:', error);
-                    this.businessMode = 'LEVEL_1';
-                    this.agentProgramEnabled = false;
-                }
-            },
-            
-            
-            async loadAgentStatus() {
-                this.agentStatusLoading = true;
-                this.agentStatusError = '';
-            
-                try {
-                    const response = await fetch('/api/agent/status', {
-                        method: 'GET',
-                        credentials: 'same-origin',
-                        cache: 'no-store'
-                    });
-            
-                    const result = await response.json();
-            
-                    if (!response.ok || !result.success) {
-                        throw new Error(
-                            result.message || 'Status kemitraan gagal dimuat.'
-                        );
-                    }
-            
-                    this.agentStatus = result;
-            
-                    await this.loadBusinessMode();
-            
-                    // Perbarui role tampilan berdasarkan kontrak aktif.
-                    if (result.hasActiveContract && result.currentContract) {
-                        const level = String(
-                            result.currentContract.packageLevel || ''
-                        ).toLowerCase();
-            
-                        this.userRole = `agent-${level}`;
-                    } else {
-                        this.userRole =
-                            this.currentUser?.memberStatus === 'AKTIF'
-                                ? 'active'
-                                : 'free';
-                    }
-            
-                } catch (error) {
-                    console.error('Gagal memuat status agen:', error);
-            
-                    this.agentStatus = null;
-                    this.agentStatusError =
-                        error.message || 'Status kemitraan gagal dimuat.';
-                } finally {
-                    this.agentStatusLoading = false;
-                }
-            },
-            
-            
-            async loadMemberCommission() {
-                this.commissionLoading = true;
-                this.commissionError = '';
-            
-                try {
-                    const response = await fetch('/api/member/commission', {
-                        method: 'GET',
-                        credentials: 'same-origin',
-                        cache: 'no-store'
-                    });
-            
-                    const result = await response.json();
-            
-                    if (!response.ok || !result.success) {
-                        throw new Error(
-                            result.message || 'Saldo bonus gagal dimuat.'
-                        );
-                    }
-            
-                    this.totalBonus = result.data.totalBonus ?? 0;
-                    this.totalKomisi = result.data.totalKomisi ?? 0;
-                    this.totalMonthlyPersonalBonus = result.data.totalMonthlyPersonalBonus ?? 0;
-                    this.saldoAkhir = result.data.saldoAkhir ?? 0;
-                    this.totalCashOut = result.data.totalCashOut ?? 0;
-                } catch (error) {
-                    console.error('Gagal memuat saldo bonus:', error);
-                    this.commissionError =
-                        error.message || 'Saldo bonus gagal dimuat.';
-                } finally {
-                    this.commissionLoading = false;
-                }
-            },
-            
-            
             openTransactionHistory() {
                 this.transactionHistoryOpen = true;
                 this.loadTransactionHistory(1);
@@ -356,40 +234,6 @@
                     this.loadTransactionHistory(
                         this.transactionHistoryPage + 1
                     );
-                }
-            },
-            
-            async loadCommissionHistory() {
-                this.historyLoading = true;
-                this.historyError = '';
-            
-                try {
-                    const response = await fetch(
-                        '/api/member/commission/history',
-                        {
-                            method: 'GET',
-                            credentials: 'same-origin',
-                            cache: 'no-store'
-                        }
-                    );
-            
-                    const result = await response.json();
-            
-                    if (!response.ok || !result.success) {
-                        throw new Error(
-                            result.message || 'Riwayat komisi gagal dimuat.'
-                        );
-                    }
-            
-                    this.commissionHistory = result.data || [];
-                    this.retailReferralBonus = Number(result.summary?.retailReferralBonus || 0);
-                    this.agentReferralBonus = Number(result.summary?.agentReferralBonus || 0);
-                } catch (error) {
-                    console.error('Gagal memuat riwayat komisi:', error);
-                    this.historyError =
-                        error.message || 'Riwayat komisi gagal dimuat.';
-                } finally {
-                    this.historyLoading = false;
                 }
             },
             
