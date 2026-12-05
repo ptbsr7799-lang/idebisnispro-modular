@@ -135,3 +135,15 @@ The public/member template must not treat a query parameter as proof of authenti
 - The module validation script checks these conditions to prevent the regression from silently returning.
 
 This frontend behavior is a user-interface boundary only. Every member API must continue to verify the session and authorization independently; the frontend and middleware are not substitutes for route-level authorization.
+
+## Module disable safety policy
+
+The runtime policy is deliberately stricter than hiding a menu:
+
+- Enabling a module checks the full transitive dependency chain, not only direct dependencies.
+- Disabling a module is blocked while any enabled direct or transitive dependent still uses it.
+- A module is not considered data-isolated while any owned Prisma model remains `mapped-legacy` or `shared-legacy`, or while the ownership map lists consumers.
+- A module may be marked fully modularized only when its required tests pass, UI/API boundaries are verified, and all owned data models are isolated.
+- The `ProjectModuleSetting` table has Row Level Security enabled and no anonymous/authenticated policy. Runtime access is server-side.
+
+The registry currently contains 48 required test scenarios. These are a verification backlog, not a claim that 48 independent automated tests have already run. CI executes the module registry/contract checks, frontend factory smoke checks, API ownership checks, dependency-policy checks, TypeScript, Prisma schema validation, ESLint, and production build. Browser workflows, real authentication/payment flows, database migration execution, and laptop regression tests remain separate release gates.
