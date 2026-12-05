@@ -9,6 +9,8 @@ import {
   type ModuleLifecycle,
 } from "@/modules/registry";
 import styles from "./project-structure.module.css";
+import ModuleRuntimeControls from "./module-runtime-controls";
+import { listProjectModuleRuntimeStatus } from "@/modules/runtime";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +33,19 @@ export default async function ProjectStructurePage() {
 
   const summary = getModuleRegistrySummary();
   const areas = [...new Set(PROJECT_MODULES.map((module) => module.area))];
+  let runtimeStatuses;
+  try {
+    runtimeStatuses = await listProjectModuleRuntimeStatus();
+  } catch {
+    runtimeStatuses = PROJECT_MODULES.map((module) => ({
+      id: module.id,
+      name: module.name,
+      enabled: true,
+      canDisable: false,
+      lockReason: "Tabel pengaturan modul belum tersedia. Jalankan migrasi database terlebih dahulu.",
+      updatedAt: null,
+    }));
+  }
 
   return (
     <div className={styles.page}>
@@ -54,6 +69,8 @@ export default async function ProjectStructurePage() {
           kode, kontrak dependensi, dan pengujian terkait selesai.
         </span>
       </div>
+
+      <ModuleRuntimeControls initialModules={runtimeStatuses} />
 
       <section className={styles.metrics} aria-label="Ringkasan progres">
         <article className={styles.metric}>
