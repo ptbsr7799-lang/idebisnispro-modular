@@ -202,3 +202,9 @@ The `AIProviderConfig` model is assigned to AI Provider. Its declared consumers 
 All 12 authentication API route implementations (login, logout, current session, registration, OTP verification/resend, password reset, forgot password, Google OAuth start/callback, and Facebook OAuth start/callback) now live under `src/modules/authentication/server/routes/`. The App Router files retain only HTTP-handler re-exports and static route configuration. A module route index exposes unique named operations without colliding HTTP method names.
 
 Authentication remains `legacy-integrated` and cannot be disabled: it owns the shared `User` identity boundary and is a dependency of member, payment, content, and administrative modules. Moving route code into the module does not make the identity database independently removable. Real OAuth-provider callbacks, email delivery, CAPTCHA, and session/browser flows remain release-gate tests.
+
+## Member Library route ownership — 5 Desember 2026
+
+The member library collection, free-ebook claim, authorized HTML/PDF reader delivery, and reading-progress API implementations now live under `src/modules/member-library/server/routes/`. Their App Router files are thin adapters and the module server index exposes unique named operations. The dashboard menu already maps the Library subview to the `member-library` runtime status, while each API route independently checks member access and resource ownership.
+
+Member Library remains `legacy-integrated`: its data models and consumers are still shared with Ebook and Ebook Reader. It must not be disabled until those ownership and dependency boundaries are proven and the reader/purchase flows pass their required integration and security tests.
