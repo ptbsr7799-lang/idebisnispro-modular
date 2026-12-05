@@ -612,6 +612,13 @@ for (const filePath of moduleServerFiles.filter((filePath) =>
       `Payments module must import infrastructure through module boundaries: ${relative(modulesRoot, filePath)} -> ${legacyPath}`);
   }
 }
+for (const filePath of moduleServerFiles.filter((filePath) =>
+  relative(modulesRoot, filePath).replaceAll("\\", "/").startsWith("ai-ide-generator/server/")
+)) {
+  const source = readFileSync(filePath, "utf8");
+  assert.ok(!source.includes('from "@/lib/'),
+    `AI Ide Generator must import owned database, authentication, provider, and worker services through module boundaries: ${relative(modulesRoot, filePath)}`);
+}
 const bonusSettingOwnership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === "BonusSetting");
 assert.equal(bonusSettingOwnership?.owner, "agent-referral");
 assert.ok(bonusSettingOwnership?.consumers.includes("payments"),
