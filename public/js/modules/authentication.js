@@ -414,7 +414,11 @@
             },
             
             async finishVerifiedRegistration(email) {
-                const meResponse = await fetch('/api/auth/me', { method: 'GET', credentials: 'same-origin', cache: 'no-store' });
+                const meResponse = await fetch('/api/auth/me', {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
                 const meResult = await meResponse.json();
                 if (!meResponse.ok || !meResult.success || !meResult.authenticated || !meResult.user) {
                     alert('Email berhasil diverifikasi. Silakan login menggunakan akun yang baru dibuat.');
@@ -422,8 +426,31 @@
                     this.loginPassword = '';
                     this.registerPassword = '';
                     this.showRegisterForm = false;
+                    return;
+                }
+
+                const user = meResult.user;
+                this.currentUser = user;
+                this.isLoggedIn = true;
+                this.userRole = user.memberStatus === 'AKTIF' ? 'active' : 'free';
+                try { localStorage.removeItem('idebisnispro_referral'); }
+                catch (error) { console.error('Gagal menghapus kode referral:', error); }
+
+                this.referralCodeInput = '';
+                this.registerName = '';
+                this.registerEmail = '';
+                this.registerPassword = '';
+                this.loginEmail = email;
+                this.loginPassword = '';
+                this.registrationOtp = '';
+                this.registrationOtpRequired = false;
+                this.registrationPendingEmail = '';
+                this.registrationOtpSource = '';
+                this.showLoginModal = false;
+                this.showRegisterForm = false;
                 this.currentView = isProjectModuleEnabled("member-dashboard") ? "dashboard" : "home";
                 if (this.currentView === "dashboard") this.dashView = "overview";
+
                 const moduleTasks = [];
                 if (isProjectModuleEnabled("member-library")) moduleTasks.push(this.loadMyBooks());
                 if (isProjectModuleEnabled("member-dashboard")) moduleTasks.push(this.loadMemberStats());
@@ -432,6 +459,7 @@
                 }
                 if (isProjectModuleEnabled("payments")) moduleTasks.push(this.loadOrders());
                 await Promise.all(moduleTasks);
+
                 if (this.checkoutItem) {
                     if (!isProjectModuleEnabled("payments")) {
                         this.checkoutItem = null;
@@ -450,7 +478,7 @@
                 }
                 alert('Email berhasil diverifikasi. Selamat datang di IdeBisnisPro!');
             },
-            
+
             async logout() {
                 try {
                     // Hapus sesi login di server.
