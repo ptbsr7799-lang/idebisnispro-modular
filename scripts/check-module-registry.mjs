@@ -312,10 +312,14 @@ for (const featureModule of PROJECT_MODULES) {
   if (featureModule.lifecycle === "modularized") {
     assert.equal(featureModule.modularizationProgress, 100,
       `A modularized module must have 100% progress: ${featureModule.id}`);
-    assert.equal(featureModule.uiGuarded, true,
-      `A modularized module must have a verified UI guard: ${featureModule.id}`);
-    assert.equal(featureModule.apiGuarded, true,
-      `A modularized module must have a verified API/server guard: ${featureModule.id}`);
+    if ((featureModule.pageRoutes ?? []).length > 0) {
+      assert.equal(featureModule.uiGuarded, true,
+        `A modularized module with page routes must have a verified UI guard: ${featureModule.id}`);
+    }
+    if (featureModule.apiRoutes.length > 0) {
+      assert.equal(featureModule.apiGuarded, true,
+        `A modularized module with API routes must have a verified API/server guard: ${featureModule.id}`);
+    }
     assert.equal(featureModule.dataOwned, true,
       `A modularized module must have isolated data ownership: ${featureModule.id}`);
     assert.ok(featureModule.tests.every((test) => !test.required || test.status === "passed"),
