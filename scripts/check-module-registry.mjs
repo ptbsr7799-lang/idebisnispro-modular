@@ -13,6 +13,26 @@ import { createModuleScaffold } from "./create-module.mjs";
 import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } from "../src/modules/core-platform/server/route-policy.ts";
 import { generateProviderJson, AIProviderError } from "../src/modules/ai-provider/server/client.ts";
 import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src/modules/ai-provider/server/credentials.ts";
+import { hashPassword, verifyPassword, createSessionToken, verifySessionToken } from "../src/modules/authentication/server/auth.ts";
+
+const previousAuthSecret = process.env.AUTH_SECRET;
+process.env.AUTH_SECRET = "module-test-secret-that-is-not-used-in-production-123456";
+try {
+  const passwordHash = await hashPassword("module-test-password");
+  assert.equal(await verifyPassword("module-test-password", passwordHash), true,
+    "Authentication must verify a valid password hash");
+  assert.equal(await verifyPassword("wrong-module-test-password", passwordHash), false,
+    "Authentication must reject an incorrect password");
+  const sessionToken = createSessionToken("module-test-user");
+  assert.deepEqual(verifySessionToken(sessionToken), { userId: "module-test-user" },
+    "Authentication must verify a correctly signed session token");
+  const [sessionPayload, sessionSignature] = sessionToken.split(".");
+  assert.equal(verifySessionToken(`${sessionPayload}.${sessionSignature.slice(0, -1)}x`), null,
+    "Authentication must reject a tampered session signature");
+} finally {
+  if (previousAuthSecret === undefined) delete process.env.AUTH_SECRET;
+  else process.env.AUTH_SECRET = previousAuthSecret;
+}
 
 const fullyTestedModule = {
   lifecycle: "modularized",
