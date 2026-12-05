@@ -123,6 +123,7 @@ export const config = {
     "/admin/marketing-kit",
     "/admin/customer-support",
     "/admin/help-center",
+    "/admin/ai-providers",
     "/ebook",
     "/ebook/:path*",
     "/checkout/ebook",
