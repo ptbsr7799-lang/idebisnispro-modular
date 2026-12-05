@@ -26,12 +26,12 @@ assert.ok(databaseStorageSource.includes("SUPABASE_SERVICE_ROLE_KEY") &&
   !databaseStorageSource.includes("NEXT_PUBLIC_"),
   "Supabase service-role credentials must remain server-only");
 const ownedDatabaseModels = new Set();
-const registeredModuleIds = new Set(PROJECT_MODULES.map((projectModule) => projectModule.id));
+const databaseRegisteredModuleIds = new Set(PROJECT_MODULES.map((projectModule) => projectModule.id));
 for (const model of DATABASE_MODEL_OWNERSHIP) {
   assert.ok(!ownedDatabaseModels.has(model.model), `Duplicate database model ownership: ${model.model}`);
   ownedDatabaseModels.add(model.model);
-  assert.ok(registeredModuleIds.has(model.owner), `Database model has unknown owner: ${model.model}`);
-  assert.ok(model.consumers.every((consumer) => registeredModuleIds.has(consumer) && consumer !== model.owner),
+  assert.ok(databaseRegisteredModuleIds.has(model.owner), `Database model has unknown owner: ${model.model}`);
+  assert.ok(model.consumers.every((consumer) => databaseRegisteredModuleIds.has(consumer) && consumer !== model.owner),
     `Database model has an invalid consumer mapping: ${model.model}`);
 }
 
