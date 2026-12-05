@@ -228,6 +228,20 @@ for (const item of registeredApiPatterns) {
     `API route pattern is assigned to multiple modules: ${item.pattern}`);
   apiPatternOwners.set(item.pattern, item.moduleId);
 }
+for (let leftIndex = 0; leftIndex < registeredApiPatterns.length; leftIndex += 1) {
+  for (let rightIndex = leftIndex + 1; rightIndex < registeredApiPatterns.length; rightIndex += 1) {
+    const left = registeredApiPatterns[leftIndex];
+    const right = registeredApiPatterns[rightIndex];
+    const leftPrefix = left.pattern.endsWith("/*") ? left.pattern.slice(0, -1) : null;
+    const rightPrefix = right.pattern.endsWith("/*") ? right.pattern.slice(0, -1) : null;
+    const overlaps =
+      (leftPrefix && right.pattern.startsWith(leftPrefix)) ||
+      (rightPrefix && left.pattern.startsWith(rightPrefix));
+    if (overlaps && left.moduleId !== right.moduleId) {
+      assert.fail(`Overlapping API patterns have different owners: ${left.pattern} (${left.moduleId}) and ${right.pattern} (${right.moduleId})`);
+    }
+  }
+}
 for (const filePath of apiRouteFiles) {
   const relativePath = relative(apiRoot, filePath).replaceAll("\\", "/").replaceAll("/route.ts", "");
   const routePath = `/api/${relativePath}`;
