@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import styles from "./project-structure.projectModule.css";
+import styles from "./project-structure.module.css";
 
 type RuntimeModule = {
   id: string;
