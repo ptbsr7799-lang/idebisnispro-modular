@@ -401,7 +401,20 @@ assert.ok(middlewareSource.includes('"/admin/news"'));
 
 const forumModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "community-forum");
 assert.ok(forumModule, "Community Forum module must exist in the registry");
+assert.equal(forumModule.lifecycle, "modularized");
+assert.equal(forumModule.modularizationProgress, 100);
+assert.equal(forumModule.uiGuarded, true);
+assert.equal(forumModule.apiGuarded, true);
+assert.equal(forumModule.dataOwned, true);
+assert.ok(forumModule.tests.filter((test) => test.required).every((test) => test.status === "passed"));
 assert.ok(forumModule.dependencies.includes("admin-console"));
+const forumDisablePolicy = evaluatePolicy(
+  forumModule,
+  PROJECT_MODULES,
+  new Map(PROJECT_MODULES.map((projectModule) => [projectModule.id, true]))
+);
+assert.equal(forumDisablePolicy.canDisable, true,
+  "Community Forum must be independently disableable after all gates pass");
 for (const [model, owner] of [["ForumThread", "community-forum"], ["ForumPost", "community-forum"]]) {
   const record = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === model);
   assert.equal(record?.owner, owner);
