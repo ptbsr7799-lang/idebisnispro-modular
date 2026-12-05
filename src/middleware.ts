@@ -117,6 +117,7 @@ export const config = {
     "/artikel/:path*",
     "/berita",
     "/berita/:path*",
+    "/admin/news",
     "/forum",
     "/forum/:path*",
     "/ebook",
