@@ -501,5 +501,13 @@ export const PROJECT_RISKS: ProjectRisk[] = [
     impact: "Pemisahan modul berisiko membuat tampilan dan navigasi tidak konsisten.",
     mitigation: "Pertahankan homepage sebagai design master dan dokumentasikan kontrak design system bersama.",
     status: "open",
+  },,
+  {
+    id: "R-006",
+    level: "high",
+    title: "Audit keamanan dependensi npm belum dituntaskan",
+    impact: "CI melaporkan 12 kerentanan dependensi, termasuk 1 critical dan 4 high; dependensi rentan dapat memengaruhi keamanan aplikasi.",
+    mitigation: "Audit detail paket langsung/transitif, perbarui versi yang kompatibel tanpa upgrade paksa, lalu jalankan ulang seluruh pemeriksaan dan production build.",
+    status: "open",
   },
 ];
