@@ -188,11 +188,6 @@ navigateToView(view) {
 
 		
 		// Status kemitraan agen
-		agentStatus: null,
-		agentStatusLoading: false,
-		agentProgramEnabled: false,
-		businessMode: 'LEVEL_1',
-		agentStatusError: '',
 		
 		// Pengaturan profil member
 		settingsLoading: false,
