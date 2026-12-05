@@ -2,12 +2,12 @@
 import { randomBytes, randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { OAuth2Client } from "google-auth-library";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 import {
   getOAuthStateCookieName,
   verifyOAuthState,
-} from "@/lib/oauth";
-import { setSessionCookie } from "@/lib/auth";
+} from "@/modules/authentication/server/oauth";
+import { setSessionCookie } from "@/modules/authentication/server/auth";
 
 export const runtime = "nodejs";
 
