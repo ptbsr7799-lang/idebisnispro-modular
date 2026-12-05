@@ -5,14 +5,14 @@ import {
   randomUUID,
 } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 import {
   getOAuthStateCookieName,
   verifyOAuthState,
-} from "@/lib/oauth";
-import { setSessionCookie } from "@/lib/auth";
-import { hashEmailOtp } from "@/lib/otp";
-import { sendVerificationOtp } from "@/lib/mail";
+} from "@/modules/authentication/server/oauth";
+import { setSessionCookie } from "@/modules/authentication/server/auth";
+import { hashEmailOtp } from "@/modules/authentication/server/otp";
+import { sendVerificationOtp } from "@/modules/authentication/server/mail";
 
 export const runtime = "nodejs";
 
