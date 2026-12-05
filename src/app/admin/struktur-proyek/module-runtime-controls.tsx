@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import styles from "./project-structure.module.css";
+import styles from "./project-structure.projectModule.css";
 
 type RuntimeModule = {
   id: string;
@@ -20,18 +20,18 @@ export default function ModuleRuntimeControls({
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
-  async function toggleModule(module: RuntimeModule) {
-    const nextEnabled = !module.enabled;
-    if (module.enabled && !module.canDisable) return;
+  async function toggleModule(projectModule: RuntimeModule) {
+    const nextEnabled = !projectModule.enabled;
+    if (projectModule.enabled && !projectModule.canDisable) return;
 
-    setPendingId(module.id);
+    setPendingId(projectModule.id);
     setMessage("");
     try {
       const response = await fetch("/api/admin/project-modules", {
         method: "PATCH",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ moduleId: module.id, enabled: nextEnabled }),
+        body: JSON.stringify({ moduleId: projectModule.id, enabled: nextEnabled }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) {
@@ -39,10 +39,10 @@ export default function ModuleRuntimeControls({
       }
       setModules((current) =>
         current.map((item) =>
-          item.id === module.id ? { ...item, enabled: nextEnabled } : item
+          item.id === projectModule.id ? { ...item, enabled: nextEnabled } : item
         )
       );
-      setMessage(nextEnabled ? module.name + " berhasil diaktifkan." : module.name + " berhasil dinonaktifkan.");
+      setMessage(nextEnabled ? projectModule.name + " berhasil diaktifkan." : projectModule.name + " berhasil dinonaktifkan.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Status modul gagal diperbarui.");
     } finally {
@@ -61,26 +61,26 @@ export default function ModuleRuntimeControls({
       </div>
       {message ? <p className={styles.runtimeMessage} role="status">{message}</p> : null}
       <div className={styles.runtimeList}>
-        {modules.map((module) => (
-          <div className={styles.runtimeItem} key={module.id}>
+        {modules.map((projectModule) => (
+          <div className={styles.runtimeItem} key={projectModule.id}>
             <div>
-              <strong>{module.name}</strong>
-              <code>{module.id}</code>
-              {module.enabled && !module.canDisable && module.lockReason ? (
-                <small>{module.lockReason}</small>
+              <strong>{projectModule.name}</strong>
+              <code>{projectModule.id}</code>
+              {projectModule.enabled && !projectModule.canDisable && projectModule.lockReason ? (
+                <small>{projectModule.lockReason}</small>
               ) : null}
             </div>
             <div className={styles.runtimeAction}>
-              <span className={module.enabled ? styles.runtimeOn : styles.runtimeOff}>
-                {module.enabled ? "Aktif" : "Nonaktif"}
+              <span className={projectModule.enabled ? styles.runtimeOn : styles.runtimeOff}>
+                {projectModule.enabled ? "Aktif" : "Nonaktif"}
               </span>
               <button
                 type="button"
-                disabled={pendingId !== null || (module.enabled && !module.canDisable)}
-                onClick={() => void toggleModule(module)}
-                title={module.enabled && !module.canDisable ? module.lockReason ?? "Belum aman dinonaktifkan" : undefined}
+                disabled={pendingId !== null || (projectModule.enabled && !projectModule.canDisable)}
+                onClick={() => void toggleModule(projectModule)}
+                title={projectModule.enabled && !projectModule.canDisable ? projectModule.lockReason ?? "Belum aman dinonaktifkan" : undefined}
               >
-                {pendingId === module.id ? "Menyimpan..." : module.enabled ? "Nonaktifkan" : "Aktifkan"}
+                {pendingId === projectModule.id ? "Menyimpan..." : projectModule.enabled ? "Nonaktifkan" : "Aktifkan"}
               </button>
             </div>
           </div>
