@@ -204,7 +204,7 @@ The `AIProviderConfig` model is assigned to AI Provider. Its declared consumers 
 
 All 12 authentication API route implementations (login, logout, current session, registration, OTP verification/resend, password reset, forgot password, Google OAuth start/callback, and Facebook OAuth start/callback) now live under `src/modules/authentication/server/routes/`. The App Router files retain only HTTP-handler re-exports and static route configuration. A module route index exposes unique named operations without colliding HTTP method names.
 
-Authentication remains `legacy-integrated` and cannot be disabled: it owns the shared `User` identity boundary and is a dependency of member, payment, content, and administrative modules. Moving route code into the module does not make the identity database independently removable. Real OAuth-provider callbacks, email delivery, CAPTCHA, and session/browser flows remain release-gate tests.
+Authentication remains `legacy-integrated` and cannot be disabled: it owns the shared `User` identity boundary and is a dependency of member, payment, content, and administrative modules. Moving route code into the module does not make the identity database independently removable. Real OAuth-provider callbacks, email delivery, CAPTCHA, and session/browser flows remain release-gate tests. Internal Authentication services and route handlers now import the Database, session, OAuth, OTP, and mail implementations through module-owned paths rather than `src/lib` compatibility wrappers. Automated checks exercise password hashing/verification and signed-session integrity; end-to-end login, OTP, OAuth, mail delivery, and role-authorization tests remain pending.
 
 ## Member Library route ownership — 5 Desember 2026
 
