@@ -32,7 +32,7 @@ for (const featureModule of PROJECT_MODULES) {
   }
 }
 
-const byId = new Map(PROJECT_MODULES.map((module) => [featureModule.id, module]));
+const byId = new Map(PROJECT_MODULES.map((featureModule) => [featureModule.id, featureModule]));
 const visiting = new Set();
 const visited = new Set();
 
@@ -44,7 +44,8 @@ function visit(id, chain = []) {
 
   visiting.add(id);
   const currentModule = byId.get(id);
-  for (const dependency of featureModule.dependencies) {
+  assert.ok(currentModule, `Unknown module in dependency traversal: ${id}`);
+  for (const dependency of currentModule.dependencies) {
     visit(dependency, [...chain, id]);
   }
   visiting.delete(id);
@@ -54,5 +55,5 @@ function visit(id, chain = []) {
 for (const featureModule of PROJECT_MODULES) visit(featureModule.id);
 
 console.log(
-  `Module registry valid: ${PROJECT_MODULES.length} modules, ${PROJECT_MODULES.reduce((sum, module) => sum + featureModule.tests.length, 0)} test cases, no unknown dependencies or cycles.`
+  `Module registry valid: ${PROJECT_MODULES.length} modules, ${PROJECT_MODULES.reduce((sum, featureModule) => sum + featureModule.tests.length, 0)} test cases, no unknown dependencies or cycles.`
 );
