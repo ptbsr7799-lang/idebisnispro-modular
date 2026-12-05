@@ -291,7 +291,7 @@ for (const projectModule of PROJECT_MODULES) {
   }
 }
 const templateViewIds = [
-  "member-dashboard", "member-library", "ebook", "content-publishing",
+  "public-site", "member-dashboard", "member-library", "ebook", "content-publishing",
   "news-publishing", "community-forum", "agent-referral", "marketing-kit",
   "business-tools", "ai-ide-generator",
 ];
@@ -615,6 +615,20 @@ assert.ok(supportWidgetSource.includes('"customer-support"'),
   "Floating support widget must obey the module enablement manifest");
 assert.ok(middlewareSource.includes('"/admin/customer-support"'));
 assert.ok(middlewareSource.includes('"/admin/help-center"'));
+
+const publicSiteModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "public-site");
+assert.ok(publicSiteModule, "Public Site module must exist in the registry");
+assert.ok(publicSiteModule.pageRoutes.includes("/"));
+assert.ok(publicSiteModule.pageRoutes.includes("/template.html"));
+assert.ok(middlewareSource.includes('request.nextUrl.searchParams.get("view") ?? "home"'));
+assert.ok(middlewareSource.includes('home: "public-site"'));
+assert.ok(supportWidgetSource.includes('/api/public/project-modules'));
+const publicSiteDisabledStates = new Map(PROJECT_MODULES.map((projectModule) => [projectModule.id, false]));
+publicSiteDisabledStates.set("public-site", true);
+publicSiteDisabledStates.set("core-platform", true);
+const publicSiteDisablePolicy = evaluatePolicy(publicSiteModule, PROJECT_MODULES, publicSiteDisabledStates);
+assert.equal(publicSiteDisablePolicy.canDisable, true,
+  "Public Site can be disabled only after all dependent modules and shared-data consumers are inactive");
 
 const compatibilityWrappers = [
   ["src/lib/auth.ts", "@/modules/authentication/server/auth"],
