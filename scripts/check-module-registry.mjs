@@ -1558,6 +1558,12 @@ assert.ok(middlewareSource.includes('"artikel-detail": "content-publishing"') &&
 
 const appShell = readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../public/template.html", import.meta.url), "utf8");
+const mainMenuBlock = appShell.match(/menuItems:\s*\[([\\s\\S]*?)\],\\s*\/\/dash menu/)?.[1] ?? "";
+const mainMenuIds = [...mainMenuBlock.matchAll(/id:\s*'([^']+)'/g)].map((match) => match[1]);
+const runtimeViewBlock = runtimeSource.match(/viewModules:\s*\\{([\\s\\S]*?)\\n        \\},/)?.[1] ?? "";
+const runtimeViewIds = [...runtimeViewBlock.matchAll(/([a-zA-Z0-9_-]+):\\s*"/g)].map((match) => match[1]);
+assert.ok(mainMenuIds.length > 0 && mainMenuIds.every((id) => runtimeViewIds.includes(id)),
+  "Every public navigation item must resolve to an explicitly registered module");
 assert.ok(appShell.indexOf("const moduleIsEnabled =") < appShell.indexOf("if (moduleIsEnabled('agent-referral'))"),
   "Module runtime helper must be initialized before module-gated startup calls");
 assert.ok(appShell.includes("currentView: new URLSearchParams(window.location.search).get('view') === 'ebook' ? 'ebook' : 'home'"),
