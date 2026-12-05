@@ -1,1 +1,1 @@
-export * from "./core-platform/server/removal-policy";
+export * from "./core-platform/server/removal-policy.ts";
