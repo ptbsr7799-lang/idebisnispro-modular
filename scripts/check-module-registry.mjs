@@ -574,6 +574,7 @@ const modulesRoot = fileURLToPath(new URL("../src/modules", import.meta.url));
 const moduleServerFiles = collectTypeScriptFiles(modulesRoot).filter((filePath) =>
   relative(modulesRoot, filePath).replaceAll("\\", "/").includes("/server/")
 );
+const modelOwnershipIssues = [];
 for (const filePath of moduleServerFiles) {
   const relativePath = relative(modulesRoot, filePath).replaceAll("\\", "/");
   const moduleId = relativePath.split("/")[0];
@@ -584,14 +585,15 @@ for (const filePath of moduleServerFiles) {
   );
   for (const modelName of modelAccesses) {
     const ownership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === modelName);
-    assert.ok(ownership,
-      `Prisma model access ${modelName} in ${relativePath} has no database owner mapping`);
-    if (ownership.owner !== moduleId) {
-      assert.ok(ownership.consumers.includes(moduleId),
-        `Cross-module Prisma access ${modelName} by ${moduleId} is missing from its declared consumers`);
+    if (!ownership) {
+      modelOwnershipIssues.push({ model: modelName, module: moduleId, issue: "missing-owner-map" });
+    } else if (ownership.owner !== moduleId && !ownership.consumers.includes(moduleId)) {
+      modelOwnershipIssues.push({ model: modelName, module: moduleId, owner: ownership.owner, issue: "missing-consumer" });
     }
   }
 }
+assert.deepEqual(modelOwnershipIssues, [],
+  `Cross-module Prisma accesses must be declared in model ownership: ${JSON.stringify(modelOwnershipIssues)}`);
 
 const middlewareSource = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
 assert.ok(middlewareSource.includes('matcher: ['));
