@@ -45,8 +45,13 @@ export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceRoleKey) {
-    // Admin API menolak penonaktifan jika guard tidak dikonfigurasi.
-    return NextResponse.next();
+    // Modul yang sudah disahkan modular wajib gagal tertutup jika guard tidak tersedia.
+    return isApiRequest
+      ? NextResponse.json(
+          { success: false, code: "MODULE_GUARD_UNAVAILABLE", message: "Pengaman status modul belum dikonfigurasi." },
+          { status: 503 }
+        )
+      : NextResponse.redirect(new URL("/", request.url));
   }
 
   try {
@@ -65,8 +70,15 @@ export async function middleware(request: NextRequest) {
       cache: "no-store",
     });
 
-    // Tabel belum tersedia berarti seluruh modul masih memakai default aktif.
-    if (response.status === 404) return NextResponse.next();
+    // Modul modular tidak boleh dibuka sebelum tabel pengaturan tersedia.
+    if (response.status === 404) {
+      return isApiRequest
+        ? NextResponse.json(
+            { success: false, code: "MODULE_SETTINGS_NOT_READY", message: "Pengaturan modul belum tersedia." },
+            { status: 503 }
+          )
+        : NextResponse.redirect(new URL("/", request.url));
+    }
     if (!response.ok) {
       return isApiRequest
         ? NextResponse.json(
