@@ -1,1 +1,1 @@
-export * from "./core-platform/server/runtime-policy";
+export * from "./core-platform/server/runtime-policy.ts";
