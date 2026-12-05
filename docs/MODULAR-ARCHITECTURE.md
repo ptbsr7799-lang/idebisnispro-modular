@@ -124,3 +124,14 @@ File lama di `src/lib` sekarang menjadi compatibility re-export agar API route d
 Seluruh 56 model Prisma sekarang dipetakan ke satu pemilik logis melalui `src/modules/database/model-ownership.ts`. Peta juga mencatat konsumen lintas modul dan membedakan model yang masih shared dengan model yang sudah memiliki calon pemilik tetapi belum diisolasi.
 
 Pemetaan ini **bukan** klaim bahwa tabel sudah terpisah. Pemeriksaan otomatis membandingkan semua deklarasi model pada `schema.prisma` dengan peta kepemilikan; model baru tidak boleh ditambahkan tanpa menentukan pemilik dan konsumennya. Nilai `dataOwned` tetap false sampai migrasi skema, hak akses, dan uji isolasi selesai.
+
+## Regression hardening — direct member dashboard access
+
+The public/member template must not treat a query parameter as proof of authentication.
+
+- Initial frontend state accepts only the public ebook view from the query string; `?view=dashboard` starts at the public home view.
+- Navigation to the dashboard checks the already-verified member session and opens the login flow when no session exists.
+- After `/api/auth/me` returns, an unauthenticated dashboard deep link is returned to the public home view.
+- The module validation script checks these conditions to prevent the regression from silently returning.
+
+This frontend behavior is a user-interface boundary only. Every member API must continue to verify the session and authorization independently; the frontend and middleware are not substitutes for route-level authorization.
