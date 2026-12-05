@@ -152,6 +152,15 @@ const mappedLegacyDataResult = evaluatePolicy(
 assert.equal(mappedLegacyDataResult.canDisable, false,
   "Database models still marked legacy must prevent module disable even if a flag is set");
 
+const lingeringConsumerResult = evaluateModuleDisableEligibility(
+  { ...eligibleModule, id: "policy-data-owner" },
+  [{ ...eligibleModule, id: "policy-data-owner" }],
+  new Map([["policy-data-owner", true]]),
+  [{ model: "OwnedRecord", owner: "policy-data-owner", consumers: ["payments"], status: "isolated" }]
+);
+assert.equal(lingeringConsumerResult.canDisable, false,
+  "A model with remaining cross-module consumers must block module disable even when marked isolated");
+
 const pendingTestResult = evaluatePolicy(
   { ...eligibleModule, tests: [{ id: "required", required: true, status: "not-run" }] },
   [eligibleModule],
