@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
 import { PROJECT_MODULES } from "../src/modules/registry.ts";
 
@@ -56,6 +57,41 @@ function visit(id, chain = []) {
 
 for (const featureModule of PROJECT_MODULES) visit(featureModule.id);
 
+
+function collectRouteFiles(directory) {
+  return readdirSync(directory).flatMap((entry) => {
+    const fullPath = join(directory, entry);
+    return statSync(fullPath).isDirectory()
+      ? collectRouteFiles(fullPath)
+      : entry === "route.ts" ? [fullPath] : [];
+  });
+}
+const apiRoot = new URL("../src/app/api", import.meta.url);
+const apiRouteFiles = collectRouteFiles(apiRoot.pathname);
+const explicitlyUnownedRoutes = new Set([
+  "/api/admin/project-modules",
+  "/api/public/project-modules",
+]);
+const registeredApiPatterns = PROJECT_MODULES.flatMap((projectModule) =>
+  (projectModule.apiRoutes ?? []).map((pattern) => ({ pattern, moduleId: projectModule.id }))
+);
+const apiPatternOwners = new Map();
+for (const item of registeredApiPatterns) {
+  assert.ok(!apiPatternOwners.has(item.pattern),
+    `API route pattern is assigned to multiple modules: ${item.pattern}`);
+  apiPatternOwners.set(item.pattern, item.moduleId);
+}
+for (const filePath of apiRouteFiles) {
+  const relativePath = relative(apiRoot.pathname, filePath).replaceAll("\\", "/").replace(/\\/route\\.ts$/, "");
+  const routePath = `/api/${relativePath}`;
+  const isOwned = registeredApiPatterns.some(({ pattern }) =>
+    pattern.endsWith("/*")
+      ? routePath.startsWith(pattern.slice(0, -1))
+      : routePath === pattern
+  );
+  assert.ok(isOwned || explicitlyUnownedRoutes.has(routePath),
+    `API route has no module owner: ${routePath}`);
+}
 
 const browserModuleSpecs = [
   {
