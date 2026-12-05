@@ -146,8 +146,22 @@ The runtime policy is deliberately stricter than hiding a menu:
 - A module may be marked fully modularized only when its required tests pass, UI/API boundaries are verified, and all owned data models are isolated.
 - The `ProjectModuleSetting` table has Row Level Security enabled and no anonymous/authenticated policy. Runtime access is server-side.
 
-The registry currently contains 48 required test scenarios. These are a verification backlog, not a claim that 48 independent automated tests have already run. CI executes the module registry/contract checks, frontend factory smoke checks, API ownership checks, dependency-policy checks, TypeScript, Prisma schema validation, ESLint, and production build. Browser workflows, real authentication/payment flows, database migration execution, and laptop regression tests remain separate release gates.
+The registry tracks required test scenarios per module and shows their status in the Admin project-structure page. A passed status is only assigned when a matching automated contract/guard check is present; it does not replace browser, real-database, or laptop regression tests. CI executes the module registry/contract checks, frontend factory smoke checks, API ownership checks, dependency-policy checks, TypeScript, Prisma schema validation, ESLint, and production build. Browser workflows, real authentication/payment flows, database migration execution, and laptop regression tests remain separate release gates.
 
 ## Frontend composition boundary
 
 The Alpine application shell in `public/js/app.js` is the only composition root. A feature factory must export only its own state and methods; it must not spread another feature factory into itself. This prevents hidden transitive ownership and duplicate state/method overrides. The registry check loads every frontend factory in isolation, rejects duplicate exported keys, and verifies that each factory is composed by the shell exactly once.
+
+
+## Modul pertama yang sudah dimodularisasi: News
+
+Modul `news-publishing` menjadi modul pertama yang memenuhi seluruh gerbang modularisasi:
+
+- Frontend factory `public/js/modules/news.js` tetap berdiri sendiri.
+- Logika API publik dan admin berada di `src/modules/news-publishing/server/`; App Router hanya menjadi adapter.
+- API `/api/news` dan `/api/admin/news`, halaman `/berita`, `/admin/news`, serta view `template.html?view=berita` terdaftar pada guard.
+- Model Prisma `News` mempunyai satu pemilik logis, tanpa konsumen lintas modul.
+- Dependensi ke `content-publishing` dicatat karena tampilan berita dapat memuat artikel terkait.
+- Tes kontrak factory, adapter, route guard, kepemilikan data, dan kebijakan disable terdaftar lulus di pemeriksaan CI.
+
+Status ini adalah isolasi kepemilikan logis pada tabel `News` di schema PostgreSQL yang sama, bukan pemindahan ke schema database terpisah. Modul lain tetap terkunci sampai batas data mereka memenuhi syarat yang sama.
