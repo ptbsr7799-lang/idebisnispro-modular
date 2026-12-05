@@ -262,3 +262,7 @@ Admin positions, database table listing/detail, financial reports, and content-f
 New modules can be scaffolded consistently with `npm run module:create -- <id> "<Nama>" "<Area>" "<Deskripsi>"`. The generator creates the module README, server entry point, and optional client factory. It refuses duplicate IDs and refuses to overwrite existing files. It deliberately does not register the module automatically: the owner must review its dependencies, route ownership, data models, runtime guard, and required tests before adding it to `PROJECT_MODULES`.
 
 Before removing an existing module, run `npm run module:remove:check -- <module-id>`. This read-only gate checks the live `ProjectModuleSetting`, module lifecycle, required tests, active dependents, protected-core policy, and whether every owned database model is isolated. A passing result is only permission to prepare a reviewed Pull Request; it does not delete files or database records. Applied Prisma migrations must never be deleted from history. Any data archive/transfer and foreign-key review must be handled explicitly in the removal PR.
+
+## Frontend runtime fail-closed behavior
+
+The browser module runtime now starts with only the recovery-critical shell modules enabled. If the public module manifest cannot be loaded or validated, feature menus and views are hidden instead of assuming every module is enabled. Server middleware and API authorization remain the final enforcement layer. CI includes an offline simulation to verify this fallback.
