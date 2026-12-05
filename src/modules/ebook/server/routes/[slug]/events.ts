@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
