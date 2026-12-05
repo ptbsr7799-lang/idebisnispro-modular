@@ -18,16 +18,16 @@ type AdminMenuGroup = { label: string; items: AdminMenuItem[] };
 
 const menuGroups: AdminMenuGroup[] = [
   { label: "SUPER ADMIN", items: [
-    { label: "Dashboard Admin", href: "/admin", icon: "01", core: true },
-    { label: "Struktur & Progres Proyek", href: "/admin/struktur-proyek", icon: "25", core: true },
-    { label: "Jabatan & Hak Akses Admin", href: "/admin/admin-positions", icon: "02", core: true },
+    { label: "Dashboard Admin", href: "/admin", icon: "01", moduleId: "admin-console", core: true },
+    { label: "Struktur & Progres Proyek", href: "/admin/struktur-proyek", icon: "25", moduleId: "admin-console", core: true },
+    { label: "Jabatan & Hak Akses Admin", href: "/admin/admin-positions", icon: "02", moduleId: "admin-console", core: true },
     { label: "Penyedia AI", href: "/admin/ai-providers", icon: "03", moduleId: "ai-provider" },
-    { label: "Manajemen Database", href: "/admin/database", icon: "04", core: true },
+    { label: "Manajemen Database", href: "/admin/database", icon: "04", moduleId: "database", core: true },
     { label: "Basis Pengetahuan Chatbot", href: "/admin/help-center", icon: "23", moduleId: "customer-support" },
   ]},
   { label: "ADMIN OPERASIONAL", items: [
-    { label: "Autopilot Operasional", href: "/admin/autopilot", icon: "05", core: true },
-    { label: "Filter Kata & Konten", href: "/admin/content-filter", icon: "06", core: true },
+    { label: "Autopilot Operasional", href: "/admin/autopilot", icon: "05", moduleId: "admin-console", core: true },
+    { label: "Filter Kata & Konten", href: "/admin/content-filter", icon: "06", moduleId: "admin-console", core: true },
   ]},
   { label: "ADMIN KEUANGAN", items: [
     { label: "Transaksi", href: "/admin/transactions", icon: "07", moduleId: "payments" },
@@ -35,7 +35,7 @@ const menuGroups: AdminMenuGroup[] = [
     { label: "Pengaturan Bonus & Komisi", href: "/admin/bonus-settings", icon: "09", moduleId: "agent-referral" },
     { label: "Pembagian Hasil Agen", href: "/admin/yearly-royalty", icon: "10", moduleId: "agent-referral" },
     { label: "Penarikan Saldo", href: "/admin/withdrawals", icon: "11", moduleId: "member-dashboard" },
-    { label: "Laporan Keuangan", href: "/admin/financial-reports", icon: "12", core: true },
+    { label: "Laporan Keuangan", href: "/admin/financial-reports", icon: "12", moduleId: "admin-console", core: true },
   ]},
   { label: "ADMIN PRODUK & EBOOK", items: [
     { label: "Manajemen Ebook", href: "/admin/ebooks", icon: "13", moduleId: "ebook" },
