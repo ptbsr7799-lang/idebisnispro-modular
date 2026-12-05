@@ -13,6 +13,30 @@ export interface ModuleDatabaseOwnership {
   status: "mapped-legacy" | "shared-legacy" | "isolated";
 }
 
+export function getTransitiveModuleDependencies(
+  projectModule: ProjectModule,
+  allModules: readonly ProjectModule[]
+): string[] {
+  const modulesById = new Map(allModules.map((item) => [item.id, item]));
+  const dependencies = new Set<string>();
+  const visited = new Set<string>();
+
+  function visit(moduleId: string) {
+    if (visited.has(moduleId)) return;
+    visited.add(moduleId);
+    const current = modulesById.get(moduleId);
+    if (!current) return;
+    for (const dependencyId of current.dependencies) {
+      dependencies.add(dependencyId);
+      visit(dependencyId);
+    }
+  }
+
+  visit(projectModule.id);
+  dependencies.delete(projectModule.id);
+  return [...dependencies];
+}
+
 export function evaluateModuleDisableEligibility(
   projectModule: ProjectModule,
   allModules: readonly ProjectModule[],
