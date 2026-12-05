@@ -1517,10 +1517,12 @@ assert.ok(authenticationModuleSource.includes('isProjectModuleEnabled("member-li
   "Login, registration, and checkout continuation must respect feature module status");
 
 const fallbackModuleIds = moduleRuntimeSource.match(/SAFE_FALLBACK_MODULE_IDS = \[([^\]]*)\]/)?.[1] ?? "";
-assert.ok(!fallbackModuleIds.includes('"content-publishing"') &&
+assert.ok(fallbackModuleIds.includes('"public-site"') &&
+  !fallbackModuleIds.includes('"member-dashboard"') &&
+  !fallbackModuleIds.includes('"content-publishing"') &&
   !fallbackModuleIds.includes('"news-publishing"') &&
   !fallbackModuleIds.includes('"ebook-reader"'),
-  "Feature modules must fail closed when the public module manifest is unavailable");
+  "Only the public entry point and infrastructure modules may remain available when the public module manifest is unavailable");
 assert.ok(moduleRuntimeSource.includes('"artikel-detail": "content-publishing"') &&
   moduleRuntimeSource.includes('"berita-detail": "news-publishing"') &&
   moduleRuntimeSource.includes('pdfviewer: "ebook-reader"'),
