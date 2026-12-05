@@ -5,7 +5,7 @@ import { SESSION_COOKIE, verifySessionToken } from "@/modules/authentication/ser
 import {
   getBonusSettings,
   validateBonusSettings,
-} from "@/modules/agent-referral/server/bonus-settings";
+} from "@/modules/referral-policy/server/bonus-settings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
