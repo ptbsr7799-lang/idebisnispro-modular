@@ -1,7 +1,7 @@
 
 import { NextResponse } from "next/server";
 import { prisma } from "@/modules/database/server/prisma";
-import { getBonusSettings } from "@/modules/agent-referral/server/bonus-settings";
+import { getBonusSettings } from "@/modules/referral-policy/server/bonus-settings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
