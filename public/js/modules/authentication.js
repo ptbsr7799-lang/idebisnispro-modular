@@ -137,7 +137,11 @@
             		
             		
                     this.loginPassword = '';
-            
+
+                    if (this.checkoutItem && !isProjectModuleEnabled("payments")) {
+                        this.checkoutItem = null;
+                        return;
+                    }
                     if (
                         this.checkoutItem &&
                         (
@@ -145,10 +149,14 @@
                             Number(this.checkoutItem.priceValue) === 0
                         )
                     ) {
+                        if (!isProjectModuleEnabled("member-library")) {
+                            this.checkoutItem = null;
+                            return;
+                        }
                         await this.claimFreeEbook(this.checkoutItem);
                         return;
                     }
-            
+
                     if (this.checkoutItem) {
                         this.showCheckoutModal = true;
                     }
@@ -425,7 +433,15 @@
                 if (isProjectModuleEnabled("payments")) moduleTasks.push(this.loadOrders());
                 await Promise.all(moduleTasks);
                 if (this.checkoutItem) {
+                    if (!isProjectModuleEnabled("payments")) {
+                        this.checkoutItem = null;
+                        return;
+                    }
                     if (this.checkoutItem.isFree || Number(this.checkoutItem.priceValue) === 0) {
+                        if (!isProjectModuleEnabled("member-library")) {
+                            this.checkoutItem = null;
+                            return;
+                        }
                         await this.claimFreeEbook(this.checkoutItem);
                         return;
                     }
