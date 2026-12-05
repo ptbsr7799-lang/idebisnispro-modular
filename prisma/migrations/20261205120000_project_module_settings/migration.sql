@@ -9,3 +9,6 @@ CREATE TABLE IF NOT EXISTS "ProjectModuleSetting" (
 
 CREATE INDEX IF NOT EXISTS "ProjectModuleSetting_enabled_idx"
   ON "ProjectModuleSetting"("enabled");
+
+-- Module runtime settings are server-managed; no anon/authenticated policy is created.
+ALTER TABLE "ProjectModuleSetting" ENABLE ROW LEVEL SECURITY;
