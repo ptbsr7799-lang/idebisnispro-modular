@@ -10,7 +10,7 @@
             artikel: "content-publishing",
             berita: "news-publishing",
             forum: "community-forum",
-            agen: "member-account"
+            agen: "agent-referral"
         },
 
         async load() {
