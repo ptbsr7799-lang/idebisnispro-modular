@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
+import { fileURLToPath } from "node:url";
 import { PROJECT_MODULES } from "../src/modules/registry.ts";
 
 const ids = new Set();
@@ -66,8 +67,8 @@ function collectRouteFiles(directory) {
       : entry === "route.ts" ? [fullPath] : [];
   });
 }
-const apiRoot = new URL("../src/app/api", import.meta.url);
-const apiRouteFiles = collectRouteFiles(apiRoot.pathname);
+const apiRoot = fileURLToPath(new URL("../src/app/api", import.meta.url));
+const apiRouteFiles = collectRouteFiles(apiRoot);
 const explicitlyUnownedRoutes = new Set([
   "/api/admin/project-modules",
   "/api/public/project-modules",
@@ -82,7 +83,7 @@ for (const item of registeredApiPatterns) {
   apiPatternOwners.set(item.pattern, item.moduleId);
 }
 for (const filePath of apiRouteFiles) {
-  const relativePath = relative(apiRoot.pathname, filePath).replaceAll("\\", "/").replaceAll("/route.ts", "");
+  const relativePath = relative(apiRoot, filePath).replaceAll("\\", "/").replaceAll("/route.ts", "");
   const routePath = `/api/${relativePath}`;
   const isOwned = registeredApiPatterns.some(({ pattern }) =>
     pattern.endsWith("/*")
