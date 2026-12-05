@@ -98,7 +98,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     modularizationProgress: 80,
     entryPoints: ["src/app/page.tsx", "public/template.html", "public/pages/home.html", "public/css/styles.css"],
     apiRoutes: [],
-    pageRoutes: ["/", "/template.html", "/privacy-policy.html", "/terms.html", "/data-deletion.html"],
+    pageRoutes: ["/", "/template.html", "/pages/*", "/privacy-policy.html", "/terms.html", "/data-deletion.html"],
     dependencies: ["core-platform"],
     tests: baselineTests("public", ["Public pages render", "Navigation and responsive layout", "Public route regression"]),
   },
