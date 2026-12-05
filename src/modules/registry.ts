@@ -170,6 +170,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     description: "Pembaca PDF/HTML, progres bacaan, dan text-to-audio yang mulai dipisahkan dari frontend legacy.",
     lifecycle: "legacy-integrated",
     uiGuarded: true,
+    apiGuarded: true,
     modularizationProgress: 70,
     dataOwned: true,
     entryPoints: ["src/modules/ebook-reader/README.md", "public/js/modules/ebook-reader.js", "public/pages/pdfviewer.html", "public/pdfjs/pdf.min.mjs", "public/vendor/pdfjs/pdf.min.mjs"],
