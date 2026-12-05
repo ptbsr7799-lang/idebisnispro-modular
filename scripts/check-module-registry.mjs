@@ -520,6 +520,32 @@ for (const [path, moduleImport] of forumAdapters) {
 assert.ok(middlewareSource.includes('"/admin/forum-moderation"'),
   "Admin forum moderation page must be covered by the module guard");
 
+const marketingModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "marketing-kit");
+assert.ok(marketingModule, "Marketing Kit module must exist in the registry");
+assert.ok(marketingModule.dependencies.includes("ebook"));
+const marketingDataOwner = DATABASE_MODEL_OWNERSHIP.find((ownership) => ownership.model === "MarketingAsset");
+assert.equal(marketingDataOwner?.owner, "marketing-kit");
+assert.equal(marketingDataOwner?.status, "isolated");
+assert.deepEqual(marketingDataOwner?.consumers, []);
+const marketingAdminServer = readFileSync(new URL("../src/modules/marketing-kit/server/admin-marketing-api.ts", import.meta.url), "utf8");
+const marketingMemberServer = readFileSync(new URL("../src/modules/marketing-kit/server/member-marketing-api.ts", import.meta.url), "utf8");
+const marketingAdminAdapter = readFileSync(new URL("../src/app/api/admin/marketing-kit/route.ts", import.meta.url), "utf8");
+const marketingMemberAdapter = readFileSync(new URL("../src/app/api/member/marketing-kit/route.ts", import.meta.url), "utf8");
+for (const method of ["GET", "POST", "PATCH", "DELETE"]) {
+  assert.ok(marketingAdminServer.includes(`export async function ${method}`),
+    `Marketing Kit admin server missing ${method}`);
+  assert.ok(marketingAdminAdapter.includes(method),
+    `Marketing Kit admin route adapter missing ${method}`);
+}
+assert.ok(marketingAdminServer.includes('user?.role === "ADMIN"'),
+  "Marketing Kit management must require administrator role");
+assert.ok(marketingMemberServer.includes("verifySessionToken"),
+  "Marketing Kit member assets must require an authenticated session");
+assert.ok(marketingAdminAdapter.includes("@/modules/marketing-kit/server/admin-marketing-api"));
+assert.ok(marketingMemberAdapter.includes("@/modules/marketing-kit/server/member-marketing-api"));
+assert.ok(middlewareSource.includes('"/admin/marketing-kit"'),
+  "Marketing Kit admin page must be covered by the module guard");
+
 const compatibilityWrappers = [
   ["src/lib/auth.ts", "@/modules/authentication/server/auth"],
   ["src/lib/member-access.ts", "@/modules/authentication/server/member-access"],
