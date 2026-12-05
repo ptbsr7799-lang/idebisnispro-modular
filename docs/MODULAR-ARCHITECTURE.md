@@ -147,3 +147,7 @@ The runtime policy is deliberately stricter than hiding a menu:
 - The `ProjectModuleSetting` table has Row Level Security enabled and no anonymous/authenticated policy. Runtime access is server-side.
 
 The registry currently contains 48 required test scenarios. These are a verification backlog, not a claim that 48 independent automated tests have already run. CI executes the module registry/contract checks, frontend factory smoke checks, API ownership checks, dependency-policy checks, TypeScript, Prisma schema validation, ESLint, and production build. Browser workflows, real authentication/payment flows, database migration execution, and laptop regression tests remain separate release gates.
+
+## Frontend composition boundary
+
+The Alpine application shell in `public/js/app.js` is the only composition root. A feature factory must export only its own state and methods; it must not spread another feature factory into itself. This prevents hidden transitive ownership and duplicate state/method overrides. The registry check loads every frontend factory in isolation, rejects duplicate exported keys, and verifies that each factory is composed by the shell exactly once.
