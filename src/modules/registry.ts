@@ -276,7 +276,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     lifecycle: "legacy-integrated",
     dataOwned: true,
     modularizationProgress: 90,
-    entryPoints: ["src/modules/referral-policy/README.md", "src/modules/referral-policy/server/bonus-settings.ts", "src/modules/referral-policy/server/index.ts"],
+    entryPoints: ["src/modules/referral-policy/README.md", "src/modules/referral-policy/server/bonus-settings.ts", "src/modules/referral-policy/server/bonus-settings-policy.ts", "src/modules/referral-policy/server/index.ts"],
     apiRoutes: [],
     pageRoutes: [],
     dependencies: ["database"],
