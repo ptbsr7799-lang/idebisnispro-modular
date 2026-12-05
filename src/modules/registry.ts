@@ -174,7 +174,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     apiGuarded: true,
     modularizationProgress: 100,
     dataOwned: true,
-    entryPoints: ["public/pages/artikel.html", "src/app/artikel", "public/js/modules/content-publishing.js"],
+    entryPoints: ["public/pages/artikel.html", "src/app/artikel", "public/js/modules/content-publishing.js", "src/modules/content-publishing/server/index.ts"],
     apiRoutes: ["/api/articles/*", "/api/admin/articles/*", "/api/admin/article-comments", "/api/admin/published-filtered-comments", "/api/articles", "/api/admin/articles"],
     pageRoutes: ["/artikel", "/artikel/*", "/admin/articles"],
     dependencies: ["authentication", "database", "public-site", "admin-console"],
