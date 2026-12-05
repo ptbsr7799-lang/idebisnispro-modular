@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 import { PROJECT_MODULES, getProjectModule } from "@/modules/registry";
 import { evaluateModuleDisableEligibility, getTransitiveModuleDependencies } from "@/modules/core-platform/server/runtime-policy";
 import { DATABASE_MODEL_OWNERSHIP } from "@/modules/database/model-ownership";
