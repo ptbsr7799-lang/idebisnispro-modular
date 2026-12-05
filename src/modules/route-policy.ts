@@ -1,1 +1,1 @@
-export * from "./core-platform/server/route-policy.ts";
+export * from "./core-platform/server/route-policy";
