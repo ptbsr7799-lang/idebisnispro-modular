@@ -6,6 +6,11 @@
         loading: null,
         viewModules: {
             dashboard: "member-dashboard",
+            library: "member-library",
+            marketing: "marketing-kit",
+            tools: "business-tools",
+            "tools-bisnis": "business-tools",
+            "ai-ide-generator": "ai-ide-generator",
             ebook: "ebook",
             artikel: "content-publishing",
             berita: "news-publishing",
