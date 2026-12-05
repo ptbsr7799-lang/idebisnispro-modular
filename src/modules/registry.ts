@@ -167,10 +167,10 @@ export const PROJECT_MODULES: ProjectModule[] = [
     area: "Produk",
     description: "Pembaca PDF/HTML, progres bacaan, dan text-to-audio yang mulai dipisahkan dari frontend legacy.",
     lifecycle: "legacy-integrated",
-    modularizationProgress: 35,
-    entryPoints: ["public/js/modules/ebook-reader.js"],
+    modularizationProgress: 45,
+    entryPoints: ["src/modules/ebook-reader/README.md", "public/js/modules/ebook-reader.js", "public/pages/pdfviewer.html", "public/pdfjs/pdf.min.mjs", "public/vendor/pdfjs/pdf.min.mjs"],
     apiRoutes: [],
-    dependencies: ["authentication", "database", "ebook"],
+    dependencies: ["authentication", "database", "ebook", "member-library"],
     tests: baselineTests("ebook-reader", [
       "Authorized PDF and HTML reader integration",
       "Reading progress is isolated to the authenticated member",
