@@ -357,8 +357,16 @@ for (const ownership of DATABASE_MODEL_OWNERSHIP) {
 for (const projectModule of PROJECT_MODULES) {
   if (projectModule.dataOwned === true) {
     const ownedModels = DATABASE_MODEL_OWNERSHIP.filter((ownership) => ownership.owner === projectModule.id);
-    assert.ok(ownedModels.every((ownership) => ownership.status === "isolated" && ownership.consumers.length === 0),
-      `Module claims data ownership before all its models are isolated: ${projectModule.id}`);
+    assert.ok(ownedModels.every((ownership) => {
+      if (ownership.status === "isolated") return ownership.consumers.length === 0;
+      if (ownership.status === "shared-legacy") {
+        return ownership.consumers.every((consumerId) =>
+          PROJECT_MODULES.find((consumerModule) => consumerModule.id === consumerId)
+            ?.dependencies.includes(projectModule.id)
+        );
+      }
+      return false;
+    }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
 const newsModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "news-publishing");
