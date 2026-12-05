@@ -567,7 +567,7 @@ function collectTypeScriptFiles(directory) {
     const fullPath = join(directory, entry);
     return statSync(fullPath).isDirectory()
       ? collectTypeScriptFiles(fullPath)
-      : /\\.tsx?$/.test(entry) ? [fullPath] : [];
+      : /\.tsx?$/.test(entry) ? [fullPath] : [];
   });
 }
 const modulesRoot = fileURLToPath(new URL("../src/modules", import.meta.url));
@@ -579,7 +579,7 @@ for (const filePath of moduleServerFiles) {
   const moduleId = relativePath.split("/")[0];
   const source = readFileSync(filePath, "utf8");
   const modelAccesses = new Set(
-    [...source.matchAll(/\\b(?:prisma|tx|transaction)\\.([a-z][A-Za-z0-9]*)\\./g)]
+    [...source.matchAll(/\b(?:prisma|tx|transaction)\.([a-z][A-Za-z0-9]*)\./g)]
       .map((match) => match[1][0].toUpperCase() + match[1].slice(1))
   );
   for (const modelName of modelAccesses) {
