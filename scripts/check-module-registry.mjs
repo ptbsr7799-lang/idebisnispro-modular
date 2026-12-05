@@ -677,6 +677,15 @@ for (const moduleId of ["ai-provider", "content-publishing", "news-publishing"])
       `Fully modularized module must not depend on legacy compatibility wrappers: ${relative(modulesRoot, filePath)}`);
   }
 }
+for (const moduleId of ["community-forum", "customer-support", "marketing-kit"]) {
+  for (const filePath of moduleServerFiles.filter((filePath) =>
+    relative(modulesRoot, filePath).replaceAll("\\", "/").startsWith(`${moduleId}/server/`)
+  )) {
+    const source = readFileSync(filePath, "utf8");
+    assert.ok(!source.includes('from "@/lib/'),
+      `Completed module must use module-owned infrastructure and dependency imports: ${relative(modulesRoot, filePath)}`);
+  }
+}
 const bonusSettingOwnership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === "BonusSetting");
 assert.equal(bonusSettingOwnership?.owner, "agent-referral");
 assert.ok(bonusSettingOwnership?.consumers.includes("payments"),
