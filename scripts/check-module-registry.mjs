@@ -654,6 +654,13 @@ for (const filePath of moduleServerFiles.filter((filePath) =>
   assert.ok(!source.includes('from "@/lib/'),
     `Member Dashboard must import database and authentication services through module boundaries: ${relative(modulesRoot, filePath)}`);
 }
+for (const filePath of moduleServerFiles.filter((filePath) =>
+  relative(modulesRoot, filePath).replaceAll("\\", "/").startsWith("admin-console/server/")
+)) {
+  const source = readFileSync(filePath, "utf8");
+  assert.ok(!source.includes('from "@/lib/'),
+    `Admin Console must import database and authentication services through module boundaries: ${relative(modulesRoot, filePath)}`);
+}
 const bonusSettingOwnership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === "BonusSetting");
 assert.equal(bonusSettingOwnership?.owner, "agent-referral");
 assert.ok(bonusSettingOwnership?.consumers.includes("payments"),
