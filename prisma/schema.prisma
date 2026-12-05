@@ -1254,3 +1254,15 @@ model SupportConversationMessage {
   @@index([conversationId, createdAt])
   @@map("SupportConversationMessage")
 }
+
+
+model ProjectModuleSetting {
+  id        String   @id
+  enabled   Boolean  @default(true)
+  updatedBy String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([enabled])
+  @@map("ProjectModuleSetting")
+}

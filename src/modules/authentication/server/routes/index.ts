@@ -1,0 +1,12 @@
+export { GET as facebookCallback } from "./facebook/callback";
+export { GET as facebookStart } from "./facebook";
+export { GET as googleCallback } from "./google/callback";
+export { GET as googleStart } from "./google";
+export { POST as forgotPassword } from "./forgot-password";
+export { POST as login } from "./login";
+export { POST as logout } from "./logout";
+export { GET as currentSession } from "./me";
+export { POST as register } from "./register";
+export { POST as resendVerification } from "./resend-verification";
+export { POST as resetPassword } from "./reset-password";
+export { POST as verifyEmail } from "./verify-email";

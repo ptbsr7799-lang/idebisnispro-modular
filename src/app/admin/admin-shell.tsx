@@ -1,47 +1,58 @@
 "use client";
 
 import "./admin-shell.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 
-const menuGroups = [
+type AdminMenuItem = {
+  label: string;
+  href: string;
+  icon: string;
+  moduleId?: string;
+  core?: boolean;
+};
+
+type AdminMenuGroup = { label: string; items: AdminMenuItem[] };
+
+const menuGroups: AdminMenuGroup[] = [
   { label: "SUPER ADMIN", items: [
-    { label: "Dashboard Admin", href: "/admin", icon: "01" },
-    { label: "Jabatan & Hak Akses Admin", href: "/admin/admin-positions", icon: "02" },
-    { label: "Penyedia AI", href: "/admin/ai-providers", icon: "03" },
-    { label: "Manajemen Database", href: "/admin/database", icon: "04" },
-    { label: "Basis Pengetahuan Chatbot", href: "/admin/help-center", icon: "23" },
+    { label: "Dashboard Admin", href: "/admin", icon: "01", moduleId: "admin-console", core: true },
+    { label: "Struktur & Progres Proyek", href: "/admin/struktur-proyek", icon: "25", moduleId: "admin-console", core: true },
+    { label: "Jabatan & Hak Akses Admin", href: "/admin/admin-positions", icon: "02", moduleId: "admin-console", core: true },
+    { label: "Penyedia AI", href: "/admin/ai-providers", icon: "03", moduleId: "ai-provider" },
+    { label: "Manajemen Database", href: "/admin/database", icon: "04", moduleId: "database", core: true },
+    { label: "Basis Pengetahuan Chatbot", href: "/admin/help-center", icon: "23", moduleId: "customer-support" },
   ]},
   { label: "ADMIN OPERASIONAL", items: [
-    { label: "Autopilot Operasional", href: "/admin/autopilot", icon: "05" },
-    { label: "Filter Kata & Konten", href: "/admin/content-filter", icon: "06" },
+    { label: "Autopilot Operasional", href: "/admin/autopilot", icon: "05", moduleId: "admin-console", core: true },
+    { label: "Filter Kata & Konten", href: "/admin/content-filter", icon: "06", moduleId: "admin-console", core: true },
   ]},
   { label: "ADMIN KEUANGAN", items: [
-    { label: "Transaksi", href: "/admin/transactions", icon: "07" },
-    { label: "Pengaturan AI & Poin", href: "/admin/points", icon: "08" },
-    { label: "Pengaturan Bonus & Komisi", href: "/admin/bonus-settings", icon: "09" },
-    { label: "Pembagian Hasil Agen", href: "/admin/yearly-royalty", icon: "10" },
-    { label: "Penarikan Saldo", href: "/admin/withdrawals", icon: "11" },
-    { label: "Laporan Keuangan", href: "/admin/financial-reports", icon: "12" },
+    { label: "Transaksi", href: "/admin/transactions", icon: "07", moduleId: "payments" },
+    { label: "Pengaturan AI & Poin", href: "/admin/points", icon: "08", moduleId: "ai-ide-generator" },
+    { label: "Pengaturan Bonus & Komisi", href: "/admin/bonus-settings", icon: "09", moduleId: "agent-referral" },
+    { label: "Pembagian Hasil Agen", href: "/admin/yearly-royalty", icon: "10", moduleId: "agent-referral" },
+    { label: "Penarikan Saldo", href: "/admin/withdrawals", icon: "11", moduleId: "member-dashboard" },
+    { label: "Laporan Keuangan", href: "/admin/financial-reports", icon: "12", moduleId: "admin-console", core: true },
   ]},
   { label: "ADMIN PRODUK & EBOOK", items: [
-    { label: "Manajemen Ebook", href: "/admin/ebooks", icon: "13" },
-    { label: "Kategori Ebook", href: "/admin/ebook-categories", icon: "14" },
-    { label: "Rating & Testimonial", href: "/admin/ebook-reviews", icon: "15" },
-    { label: "Analitik & Performa Ebook", href: "/admin/ebook-analytics", icon: "16" },
-    { label: "Hak Akses Tools Bisnis", href: "/admin/tools-business", icon: "17" },
-    { label: "Kuota AI Lokasi Bisnis", href: "/admin/tools-business/lokasi-bisnis", icon: "18" },
+    { label: "Manajemen Ebook", href: "/admin/ebooks", icon: "13", moduleId: "ebook" },
+    { label: "Kategori Ebook", href: "/admin/ebook-categories", icon: "14", moduleId: "ebook" },
+    { label: "Rating & Testimonial", href: "/admin/ebook-reviews", icon: "15", moduleId: "ebook" },
+    { label: "Analitik & Performa Ebook", href: "/admin/ebook-analytics", icon: "16", moduleId: "ebook" },
+    { label: "Hak Akses Tools Bisnis", href: "/admin/tools-business", icon: "17", moduleId: "business-tools" },
+    { label: "Kuota AI Lokasi Bisnis", href: "/admin/tools-business/lokasi-bisnis", icon: "18", moduleId: "business-tools" },
   ]},
   { label: "ADMIN MARKETING", items: [
-    { label: "Artikel", href: "/admin/articles", icon: "19" },
-    { label: "Berita", href: "/admin/news", icon: "20" },
-    { label: "Marketing Kit", href: "/admin/marketing-kit", icon: "21" },
+    { label: "Artikel", href: "/admin/articles", icon: "19", moduleId: "content-publishing" },
+    { label: "Berita", href: "/admin/news", icon: "20", moduleId: "news-publishing" },
+    { label: "Marketing Kit", href: "/admin/marketing-kit", icon: "21", moduleId: "marketing-kit" },
   ]},
   { label: "ADMIN CUSTOMER SERVICE", items: [
-    { label: "Moderasi Forum", href: "/admin/forum-moderation", icon: "22" },
-    { label: "Percakapan Live CS", href: "/admin/customer-support", icon: "24" },
+    { label: "Moderasi Forum", href: "/admin/forum-moderation", icon: "22", moduleId: "community-forum" },
+    { label: "Percakapan Live CS", href: "/admin/customer-support", icon: "24", moduleId: "customer-support" },
   ]},
 ];
 
@@ -54,6 +65,34 @@ export default function AdminShell({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [enabledModuleIds, setEnabledModuleIds] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch("/api/public/project-modules", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || result.success !== true || !Array.isArray(result.enabledModuleIds)) {
+          throw new Error("Manifest modul Admin tidak valid.");
+        }
+        if (active) setEnabledModuleIds(result.enabledModuleIds.filter((id: unknown): id is string => typeof id === "string"));
+      })
+      .catch(() => {
+        // Fail-closed: hanya menu pemulihan inti yang tetap terlihat.
+        if (active) setEnabledModuleIds([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
 
   // Halaman login berdiri sendiri tanpa sidebar admin.
   if (pathname === "/admin/login") {
@@ -96,7 +135,9 @@ export default function AdminShell({
 
   
 const pageTitle =
-  pathname.startsWith("/admin/help-center")
+  pathname.startsWith("/admin/struktur-proyek")
+    ? "Struktur & Progres Proyek"
+    : pathname.startsWith("/admin/help-center")
     ? "Basis Pengetahuan Chatbot"
     : pathname.startsWith("/admin/customer-support")
       ? "Percakapan Live CS"
@@ -143,6 +184,17 @@ const pageTitle =
                       : "Panel Administrasi";
 
 
+  const visibleMenuGroups = menuGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        item.core === true ||
+        (enabledModuleIds !== null && Boolean(item.moduleId) && enabledModuleIds.includes(item.moduleId!))
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+
+
   return (
     <div className="shared-admin-layout">
       {mobileMenuOpen && (
@@ -173,7 +225,7 @@ const pageTitle =
         </Link>
 
         <nav className="shared-admin-nav" aria-label="Menu administrasi">
-          {menuGroups.map((group) => (
+          {visibleMenuGroups.map((group) => (
             <section className="shared-admin-nav-group" key={group.label}>
               <div className="shared-admin-nav-label">{group.label}</div>
               {group.items.map((item) => {
