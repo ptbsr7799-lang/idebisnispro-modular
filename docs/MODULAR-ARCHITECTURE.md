@@ -220,3 +220,7 @@ Member Dashboard remains `legacy-integrated` because identity, withdrawals, enti
 Public ebook catalog, view analytics, review listing/submission, and view-event handlers now live under `src/modules/ebook/server/routes/`. Their App Router files are thin adapters and the module server index exposes the named route operations. The existing catalog and detail frontend factory remains under `public/js/modules/ebook-catalog.js`.
 
 Ebook remains `legacy-integrated`: purchases, entitlements, saved-library records, and reading progress cross the Payments, Member Library, and Ebook Reader boundaries. Admin upload and catalog-management APIs are the next server-route migration group; no ebook data or schema has been removed or migrated.
+
+## Core module protection
+
+The registry now supports an explicit `disablePolicy`. Core Platform, Authentication, Database & Storage, and Admin Console are marked `never` and cannot be disabled even if their dependency/test checks would otherwise allow it. This prevents an administrator from disabling the identity, persistence, or governance foundation required to recover and manage the platform. The policy is enforced in the server-side runtime eligibility function and covered by CI checks.
