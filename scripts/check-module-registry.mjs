@@ -680,6 +680,8 @@ assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("admin-con
   "The protected Admin shell must remain available for recovery");
 assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("business-tools"), false,
   "Feature modules must be hidden when runtime status cannot be verified");
+assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("member-dashboard"), false,
+  "The member dashboard must not bypass module status checks during a public manifest outage");
 assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("ai-ide-generator"), false,
   "AI modules must fail closed when runtime status cannot be verified");
 
