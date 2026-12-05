@@ -576,6 +576,13 @@ assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("business-
 assert.equal(offlineRuntimeWindow.IdeBisnisProModuleRuntime.isEnabled("ai-ide-generator"), false,
   "AI modules must fail closed when runtime status cannot be verified");
 
+const projectAdminPage = readFileSync(new URL("../src/app/admin/struktur-proyek/page.tsx", import.meta.url), "utf8");
+assert.ok(projectAdminPage.includes("summary.implementationComplete"));
+assert.ok(projectAdminPage.includes("summary.requiredTestsPassed"));
+assert.ok(projectAdminPage.includes("risiko tinggi ditutup"));
+assert.ok(!projectAdminPage.includes("belum ada modul yang disahkan modular sepenuhnya"),
+  "The project dashboard must not display stale migration status");
+
 const migrationSource = readFileSync(new URL("../prisma/migrations/20261205120000_project_module_settings/migration.sql", import.meta.url), "utf8");
 assert.ok(migrationSource.includes('CREATE TABLE IF NOT EXISTS "ProjectModuleSetting"'));
 assert.ok(migrationSource.includes('ALTER TABLE "ProjectModuleSetting" ENABLE ROW LEVEL SECURITY'));
