@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 
 export type BonusSettings = {
   activeReferralMode: "LEVEL_1" | "LEVEL_4";
