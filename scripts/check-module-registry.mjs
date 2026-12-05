@@ -511,6 +511,25 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const businessToolAdminRouteMappings = [
+  { route: "admin/tools-business", module: "admin/catalog" },
+  { route: "admin/tools-business/lokasi-bisnis", module: "admin/lokasi-bisnis" },
+  { route: "admin/autopilot/overview", module: "admin/autopilot-overview" },
+];
+for (const item of businessToolAdminRouteMappings) {
+  const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/business-tools/server/routes/${item.module}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `Business Tools admin route implementation is not module-owned: ${item.route}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/business-tools/server/routes/${item.module}`),
+    `Business Tools admin App Router file must be a thin module adapter: ${item.route}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+    `Business Tools admin App Router adapter contains business logic: ${item.route}`);
+}
+const businessToolRouteIndex = readFileSync(new URL("../src/modules/business-tools/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(businessToolAdminRouteMappings.every((item) => businessToolRouteIndex.includes(`from "./${item.module}"`)),
+  "Business Tools module route index must expose every owned admin route");
+
 const businessToolRouteMappings = [
   { route: "member/tools-bisnis", module: "member/catalog" },
   { route: "member/tools-bisnis/arus-kas", module: "member/arus-kas" },
