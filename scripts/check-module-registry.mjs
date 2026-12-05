@@ -16,6 +16,25 @@ import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src
 import { hashPassword, verifyPassword, createSessionToken, verifySessionToken } from "../src/modules/authentication/server/auth.ts";
 import { DEFAULT_BONUS_SETTINGS, validateBonusSettings } from "../src/modules/referral-policy/server/bonus-settings-policy.ts";
 
+const databasePrismaSource = readFileSync(new URL("../src/modules/database/server/prisma.ts", import.meta.url), "utf8");
+const databaseStorageSource = readFileSync(new URL("../src/modules/database/server/supabase-admin.ts", import.meta.url), "utf8");
+assert.ok(databasePrismaSource.startsWith('import "server-only";'),
+  "Prisma client must be restricted to server execution");
+assert.ok(databaseStorageSource.startsWith('import "server-only";'),
+  "Supabase service-role client must be restricted to server execution");
+assert.ok(databaseStorageSource.includes("SUPABASE_SERVICE_ROLE_KEY") &&
+  !databaseStorageSource.includes("NEXT_PUBLIC_"),
+  "Supabase service-role credentials must remain server-only");
+const ownedDatabaseModels = new Set();
+const registeredModuleIds = new Set(PROJECT_MODULES.map((projectModule) => projectModule.id));
+for (const model of DATABASE_MODEL_OWNERSHIP) {
+  assert.ok(!ownedDatabaseModels.has(model.model), `Duplicate database model ownership: ${model.model}`);
+  ownedDatabaseModels.add(model.model);
+  assert.ok(registeredModuleIds.has(model.owner), `Database model has unknown owner: ${model.model}`);
+  assert.ok(model.consumers.every((consumer) => registeredModuleIds.has(consumer) && consumer !== model.owner),
+    `Database model has an invalid consumer mapping: ${model.model}`);
+}
+
 assert.equal(validateBonusSettings(DEFAULT_BONUS_SETTINGS), true,
   "Referral Policy must accept its complete default bonus settings");
 const invalidBonusSettings = JSON.parse(JSON.stringify(DEFAULT_BONUS_SETTINGS));
