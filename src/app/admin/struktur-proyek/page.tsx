@@ -66,7 +66,7 @@ export default async function ProjectStructurePage() {
       </div>
 
       <div className={styles.notice}>
-        <strong>Migrasi bertahap — belum ada modul yang disahkan modular sepenuhnya.</strong>
+        <strong>{summary.implementationComplete ? "Migrasi modular selesai" : `Migrasi masih berlangsung — ${summary.modularized} dari ${summary.total} modul sudah modular.`}</strong>
         <span>
           Sejumlah frontend factory dan layanan server sudah dipisahkan, tetapi
           integrasi kompatibilitas, batas API, kepemilikan data, serta pengujian
@@ -107,7 +107,7 @@ export default async function ProjectStructurePage() {
         <div className={styles.progressHeader}>
           <div>
             <h2>Progres keseluruhan</h2>
-            <p>Persentase hanya dihitung dari status modularisasi yang tercatat.</p>
+            <p>Angka 100% mensyaratkan semua modul modular, seluruh tes wajib lulus, dan seluruh risiko tinggi ditutup.</p>
           </div>
           <strong>{summary.modularizationProgress}%</strong>
         </div>
@@ -116,7 +116,7 @@ export default async function ProjectStructurePage() {
         </div>
         <div className={styles.testSummary}>
           <span>{summary.totalTests} skenario uji terdaftar</span>
-          <span>{summary.passedTests} lulus tercatat</span>
+          <span>{summary.passedTests} lulus tercatat</span>\n          <span>Tes wajib: {summary.requiredTestsPassed}/{summary.requiredTestsTotal} lulus</span>
           <span>Pengujian laptop: belum dijalankan</span>
         </div>
       </section>
