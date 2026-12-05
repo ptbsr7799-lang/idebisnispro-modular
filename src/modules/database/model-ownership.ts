@@ -73,7 +73,7 @@ export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
   { model: "SupportKnowledgeArticle", owner: "customer-support", consumers: [], status: "isolated" },
   { model: "SupportConversation", owner: "customer-support", consumers: [], status: "isolated" },
   { model: "SupportConversationMessage", owner: "customer-support", consumers: [], status: "isolated" },
-  { model: "ProjectModuleSetting", owner: "database", consumers: ["core-platform"], status: "shared-legacy" },
+  { model: "ProjectModuleSetting", owner: "core-platform", consumers: [], status: "isolated" },
 ] as const;
 
 export function getDatabaseModelOwnership(modelName: string) {
