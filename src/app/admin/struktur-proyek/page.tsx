@@ -36,6 +36,7 @@ export default async function ProjectStructurePage() {
   const areas = [...new Set(PROJECT_MODULES.map((module) => module.area))];
   const sharedDataModels = DATABASE_MODEL_OWNERSHIP.filter((item) => item.status === "shared-legacy").length;
   const mappedDataModels = DATABASE_MODEL_OWNERSHIP.filter((item) => item.status === "mapped-legacy").length;
+  const isolatedDataModels = DATABASE_MODEL_OWNERSHIP.filter((item) => item.status === "isolated").length;
   let runtimeStatuses;
   try {
     runtimeStatuses = await listProjectModuleRuntimeStatus();
@@ -79,7 +80,7 @@ export default async function ProjectStructurePage() {
       <section className={styles.ownershipNotice}>
         <div>
           <strong>Kepemilikan data dan batas modul</strong>
-          <p>{DATABASE_MODEL_OWNERSHIP.length} model Prisma sudah memiliki pemilik logis: {mappedDataModels} terpetakan sebagai legacy dan {sharedDataModels} masih dipakai lintas modul. Belum ada tabel yang dinyatakan terisolasi, sehingga seluruh penonaktifan modul tetap dikunci.</p>
+          <p>{DATABASE_MODEL_OWNERSHIP.length} model Prisma sudah memiliki pemilik logis: {isolatedDataModels} terisolasi, {mappedDataModels} masih berstatus legacy, dan {sharedDataModels} memiliki konsumen lintas modul. Modul hanya dapat dinonaktifkan jika seluruh model miliknya terisolasi atau semua konsumennya sudah nonaktif, dependensi aman, dan tes wajib lulus.</p>
         </div>
       </section>
 
