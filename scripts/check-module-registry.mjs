@@ -250,6 +250,20 @@ assert.deepEqual(
   "Module activation must inspect every transitive dependency"
 );
 
+const protectedCoreResult = evaluatePolicy(
+  { ...eligibleModule, disablePolicy: "never" },
+  [eligibleModule],
+  new Map([["policy-candidate", true]])
+);
+assert.equal(protectedCoreResult.canDisable, false,
+  "Core infrastructure must remain non-disableable even when all other checks pass");
+assert.match(protectedCoreResult.lockReason || "", /infrastruktur inti/i);
+for (const coreModuleId of ["core-platform", "authentication", "database", "admin-console"]) {
+  const coreModule = PROJECT_MODULES.find((item) => item.id === coreModuleId);
+  assert.equal(coreModule?.disablePolicy, "never",
+    `Critical infrastructure module must be protected from disable: ${coreModuleId}`);
+}
+
 const legacyResult = evaluatePolicy(
   { ...eligibleModule, lifecycle: "legacy-integrated" },
   [eligibleModule],
