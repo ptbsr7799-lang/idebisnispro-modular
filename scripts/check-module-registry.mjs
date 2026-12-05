@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, mkdtempSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
@@ -12,6 +13,12 @@ import { createModuleScaffold } from "./create-module.mjs";
 import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } from "../src/modules/route-policy.ts";
 import { generateProviderJson, AIProviderError } from "../src/modules/ai-provider/server/client.ts";
 import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src/modules/ai-provider/server/credentials.ts";
+
+const removalCliSyntax = spawnSync(process.execPath, [
+  "--check",
+  fileURLToPath(new URL("../scripts/check-module-removal.mjs", import.meta.url)),
+], { encoding: "utf8" });
+assert.equal(removalCliSyntax.status, 0, removalCliSyntax.stderr || "Module removal CLI syntax check failed");
 
 const scaffoldRoot = mkdtempSync(join(tmpdir(), "idebisnispro-module-scaffold-"));
 try {
