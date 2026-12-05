@@ -346,6 +346,9 @@ async init() {
             return !moduleId || runtime.isEnabled(moduleId);
         });
     }
+    const moduleRuntime = window.IdeBisnisProModuleRuntime;
+    const moduleIsEnabled = (moduleId) => Boolean(moduleRuntime && moduleRuntime.isEnabled(moduleId));
+
     this.captureReferralCode();
     if (moduleIsEnabled('agent-referral')) await this.loadBusinessMode();
 	
@@ -355,8 +358,6 @@ async init() {
     const newsSlug = urlParams.get('news');
     const ebookSlug = urlParams.get('ebook');
     const action = urlParams.get('action');
-    const moduleRuntime = window.IdeBisnisProModuleRuntime;
-    const moduleIsEnabled = (moduleId) => Boolean(moduleRuntime && moduleRuntime.isEnabled(moduleId));
 
 
     try {
