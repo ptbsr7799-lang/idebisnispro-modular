@@ -1427,6 +1427,19 @@ for (const moduleId of new Set(adminMenuModuleIds)) {
 }
 
 
+const gitignore = readFileSync(new URL("../.gitignore", import.meta.url), "utf8");
+const trackedFilesResult = spawnSync("git", ["ls-files"], { encoding: "utf8" });
+assert.equal(trackedFilesResult.status, 0, "Git tracked-file inventory must be available for secret hygiene checks");
+const trackedEnvFiles = trackedFilesResult.stdout.split(/\r?\n/).filter((file) =>
+  file === ".env" || (file.startsWith(".env.") && file !== ".env.example")
+);
+assert.deepEqual(trackedEnvFiles, [], "Real environment files must never be committed");
+assert.ok(gitignore.includes(".env") && gitignore.includes(".env.*") && gitignore.includes("!.env.example"),
+  ".gitignore must protect local environment files while allowing the placeholder template");
+const envExample = readFileSync(new URL("../.env.example", import.meta.url), "utf8");
+assert.ok(envExample.includes("GANTI_DENGAN") && envExample.includes("ISI_"),
+  ".env.example must contain placeholders, not live credentials");
+
 const moduleRuntimeSource = readFileSync(new URL("../public/js/module-runtime.js", import.meta.url), "utf8");
 const articleModuleSource = readFileSync(new URL("../public/js/modules/content-publishing.js", import.meta.url), "utf8");
 const newsModuleSource = readFileSync(new URL("../public/js/modules/news.js", import.meta.url), "utf8");
