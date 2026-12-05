@@ -5,7 +5,7 @@ import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
-import { PROJECT_MODULES } from "../src/modules/registry.ts";
+import { PROJECT_MODULES, calculateProjectCompletion, getModuleRegistrySummary } from "../src/modules/registry.ts";
 import { evaluateModuleDisableEligibility, getTransitiveModuleDependencies } from "../src/modules/runtime-policy.ts";
 import { DATABASE_MODEL_OWNERSHIP } from "../src/modules/database/model-ownership.ts";
 import { evaluateModuleRemovalEligibility } from "../src/modules/removal-policy.ts";
@@ -13,6 +13,33 @@ import { createModuleScaffold } from "./create-module.mjs";
 import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } from "../src/modules/route-policy.ts";
 import { generateProviderJson, AIProviderError } from "../src/modules/ai-provider/server/client.ts";
 import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src/modules/ai-provider/server/credentials.ts";
+
+const fullyTestedModule = {
+  lifecycle: "modularized",
+  modularizationProgress: 100,
+  tests: [{ required: true, status: "passed" }],
+};
+const completeProjectResult = calculateProjectCompletion([fullyTestedModule], []);
+assert.equal(completeProjectResult.implementationComplete, true);
+assert.equal(completeProjectResult.modularizationProgress, 100);
+assert.equal(
+  calculateProjectCompletion([{ ...fullyTestedModule, tests: [{ required: true, status: "not-run" }] }], []).modularizationProgress,
+  99,
+  "The project must not report 100 percent while required tests remain incomplete"
+);
+assert.equal(
+  calculateProjectCompletion([fullyTestedModule], [{ level: "high", status: "open" }]).modularizationProgress,
+  99,
+  "An open high-risk item must prevent a 100 percent completion score"
+);
+assert.equal(
+  calculateProjectCompletion([{ ...fullyTestedModule, lifecycle: "legacy-integrated" }], []).modularizationProgress,
+  99,
+  "Legacy-integrated modules must prevent a 100 percent completion score"
+);
+assert.equal(getModuleRegistrySummary().implementationComplete, false,
+  "The current project must remain incomplete until every module, required test, and high risk is closed");
+assert.ok(getModuleRegistrySummary().modularizationProgress < 100);
 
 const removalCliSyntax = spawnSync(process.execPath, [
   "--check",
