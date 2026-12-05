@@ -1568,6 +1568,14 @@ assert.ok(appShell.includes('if (!moduleIsEnabled("news-publishing"))') &&
   "Direct news, article, and checkout deep links must respect module status");
 assert.ok(appShell.includes("view === 'dashboard' && !this.isLoggedIn"),
   "Direct dashboard navigation must require a verified member session");
+assert.ok(appShell.includes('if (!moduleId || !runtime.isEnabled(moduleId)) return;'),
+  "Unknown or disabled views must not bypass the module runtime guard");
+assert.ok(appShell.includes('overview: "member-dashboard"') &&
+  appShell.includes('return Boolean(moduleId && runtime.isEnabled(moduleId));'),
+  "Every dashboard menu entry must have an explicit owning module and fail closed when unmapped");
+assert.ok(appShell.includes('this.dashMenus = [];') &&
+  appShell.includes('this.menuItems = this.menuItems.filter((item) => item.id === "home")'),
+  "If the module runtime script is unavailable, only the public home entry point may remain visible");
 assert.ok(appShell.includes("urlParams.get('view') === 'dashboard'"),
   "Unauthenticated dashboard deep links must return to the public home view");
 
