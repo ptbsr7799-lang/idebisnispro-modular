@@ -79,7 +79,9 @@ export function evaluateModuleDisableEligibility(
     hasIsolatedData;
 
   let lockReason: string | null = null;
-  if (projectModule.lifecycle !== "modularized") {
+  if (projectModule.disablePolicy === "never") {
+    lockReason = "Modul infrastruktur inti tidak boleh dinonaktifkan.";
+  } else if (projectModule.lifecycle !== "modularized") {
     lockReason = "Modularisasi dan migrasi modul belum dinyatakan selesai.";
   } else if (!hasCompleteBoundaries) {
     lockReason = "Batas UI, API/server, dan isolasi seluruh model data milik modul belum tervalidasi.";
