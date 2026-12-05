@@ -208,3 +208,9 @@ Authentication remains `legacy-integrated` and cannot be disabled: it owns the s
 The member library collection, free-ebook claim, authorized HTML/PDF reader delivery, and reading-progress API implementations now live under `src/modules/member-library/server/routes/`. Their App Router files are thin adapters and the module server index exposes unique named operations. The dashboard menu already maps the Library subview to the `member-library` runtime status, while each API route independently checks member access and resource ownership.
 
 Member Library remains `legacy-integrated`: its data models and consumers are still shared with Ebook and Ebook Reader. It must not be disabled until those ownership and dependency boundaries are proven and the reader/purchase flows pass their required integration and security tests.
+
+## Member Dashboard route ownership — 5 Desember 2026
+
+Member profile/settings, member statistics, withdrawal requests, and administrator withdrawal review handlers now live under `src/modules/member-dashboard/server/routes/`. The Next.js route files are thin adapters. The module's server index exposes distinct operation names, while existing session and role checks remain inside the owned handlers.
+
+Member Dashboard remains `legacy-integrated` because identity, withdrawals, entitlements, and financial history still share database models with other modules. The dashboard shell must remain available as the parent frame; feature subviews are independently filtered by their own module status.
