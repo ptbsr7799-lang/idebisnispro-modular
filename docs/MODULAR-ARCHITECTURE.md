@@ -240,3 +240,9 @@ Payments remains `legacy-integrated` because Order, OrderItem, commission, vouch
 All 16 member Tools Bisnis endpoints (catalog, cash flow, BMC validation/jobs, KPI, enterprise tools, GCG, HPP/BEP, IPO readiness, NDA, business location, franchise MOU, pitch deck, financial projection, SOP, and DCF valuation) now live under `src/modules/business-tools/server/routes/member/`. The Admin tools catalog, business-location settings, and autopilot overview handlers are also module-owned under `server/routes/admin/`. The original App Router files are adapters only.
 
 Business Tools remains `legacy-integrated`: workspaces, entitlements, and analysis jobs still have shared database ownership. The BMC job flow explicitly depends on AI Ide Generator services. The module cannot be disabled until data ownership, dependent workflows, and all required tool regressions are proven.
+
+## Agent & Referral route ownership — 5 Desember 2026
+
+Agent order/package/status, referral overview, member commission/history, bonus voucher, admin bonus settings, and yearly royalty handlers now live under `src/modules/agent-referral/server/routes/`. Their App Router files are adapters only; the existing referral bonus and entitlement services remain in the same module.
+
+Agent & Referral remains `legacy-integrated` because commission, voucher, order, user, and bonus models are shared with Payments and Member Dashboard. Its financial calculations and payout-related operations require dedicated regression tests before any disablement.
