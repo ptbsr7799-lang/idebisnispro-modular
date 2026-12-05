@@ -115,6 +115,7 @@ export const config = {
     "/template.html",
     "/artikel",
     "/artikel/:path*",
+    "/admin/articles",
     "/berita",
     "/berita/:path*",
     "/admin/news",
