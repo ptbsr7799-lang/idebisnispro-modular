@@ -43,7 +43,7 @@ A module remains `legacy-integrated` until all required migration and verificati
 
 The automated registry check loads each factory in an isolated Node VM and checks its exported state/method contract plus script load order. This is a structural check, not a substitute for browser or API integration tests. These four areas remain `legacy-integrated` until the remaining proof is completed.
 
-Next migration targets: authentication/session, payments/transactions, ebook catalog/checkout, member dashboard, referral/commission, marketing kit, and business tools. Cross-cutting database and server authorization boundaries must be designed before implementing runtime disable/removal.
+Remaining migration targets: finish data-ownership and required integration proof for Member Dashboard, Member Library, Ebook/Ebook Reader, Payments, Agent & Referral, AI Ide Generator, Business Tools, Authentication, Database, and Admin Console. The route ownership layer is now in place for their principal endpoints; do not mark them removable until shared models are isolated and dependent modules are explicitly registered.
 
 
 ### Frontend extraction update — 5 Desember 2026
@@ -73,10 +73,16 @@ Implemented:
 - Frontend runtime filters header and dashboard menus after loading the enabled-module manifest.
 - Registry check now requires explicit ownership for every API route file; the two module-manifest endpoints are intentionally exempt.
 
-Still locked:
-- `news-publishing` and `content-publishing` are marked `modularized` at 100%; their API logic is module-owned, UI/API routes are guarded, and model ownership/consumer relationships are explicit.
-- The other 17 modules remain `legacy-integrated` and locked. Their models still have shared or legacy ownership status.
-- The module toggles require the `ProjectModuleSetting` migration and both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The table has RLS enabled and no client-facing policies.
+Runtime-guarded and marked `modularized` at 100%:
+- `public-site`
+- `content-publishing`
+- `news-publishing`
+- `community-forum`
+- `ai-provider`
+- `marketing-kit`
+- `customer-support`
+
+The other 12 modules remain `legacy-integrated` and cannot be disabled yet. Their remaining work is primarily shared data ownership, module-to-module dependency proof, browser/API integration tests, and financial/security regression. The module toggles require the `ProjectModuleSetting` migration and both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The table has RLS enabled and no client-facing policies.
 
 
 ### Server service ownership — 5 Desember 2026
@@ -92,7 +98,7 @@ The following service files now live under their owning module's `server/` direc
 - Admin Console: `content-filter`.
 - Database: `prisma`, `supabase-admin`.
 
-This establishes service ownership without forcing simultaneous rewrites of every route handler. The next backend step is to move route-specific business logic into these module services and leave App Router files as thin adapters.
+This establishes service ownership without rewriting public URLs or changing API contracts. Route-specific handlers have since been moved into module-owned `server/routes/` folders for Authentication, Member Dashboard, Member Library, Ebook, Payments, Agent & Referral, AI Ide Generator, Business Tools, and Admin Console. Their original App Router files remain thin adapters. These modules remain locked while their shared database and integration contracts are verified.
 
 
 ### First completed module: News
@@ -105,3 +111,19 @@ The automated CI checks validate its factory contract, API adapters, route owner
 ### Second completed module: Content Publishing
 
 The Article collection/detail/comment/like APIs and the admin article/comment/moderation APIs now live under `src/modules/content-publishing/server/`. App Router files are thin adapters. The Article interaction models are isolated; the Article model declares News as an API consumer. Because News depends on Content Publishing, the admin control blocks Content Publishing from being disabled until News is disabled first. The runtime policy also checks the shared-data consumer state rather than relying only on a static flag.
+
+### Backend route ownership update — 5 Desember 2026
+
+The following route families now have module-owned implementations and thin App Router adapters, with route ownership enforced by the CI registry checker:
+
+- Authentication: all 12 login, registration, OTP, reset, session, and OAuth endpoints.
+- Member Dashboard: settings, statistics, withdrawal request, and Admin withdrawal review.
+- Member Library: collection, free-ebook claim, HTML/PDF delivery, and reading progress.
+- Ebook: public catalog/events/reviews/views plus Admin catalog, category, moderation, analytics, and upload endpoints.
+- Payments: orders, payment/manual proof, Midtrans webhook, expiry worker, Admin verification/rejection, and member transactions.
+- Agent & Referral: agent order/package/status, referral, commission, voucher, bonus settings, and yearly royalty.
+- AI Ide Generator: generator settings, point wallet/purchase, Admin points, and internal worker.
+- Business Tools: all 16 member tool endpoints plus Admin tools and location settings.
+- Admin Console: positions, database inspection, financial reports, and content-filter word management.
+
+A module's route code being moved does not automatically make its data removable or its runtime switch safe. The 100% completion gate now requires all modules modularized, all required tests passed, and no open high risks. The Admin page reflects this gate and cannot show 100% while any condition remains unmet.
