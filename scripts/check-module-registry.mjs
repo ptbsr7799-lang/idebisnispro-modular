@@ -497,6 +497,28 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const ebookRouteMappings = [
+  { route: "ebooks", module: "catalog", handlers: ["GET"] },
+  { route: "ebooks/[slug]/events", module: "[slug]/events", handlers: ["POST"] },
+  { route: "ebooks/[slug]/reviews", module: "[slug]/reviews", handlers: ["GET", "POST"] },
+  { route: "ebooks/[slug]/view", module: "[slug]/view", handlers: ["POST"] },
+];
+for (const item of ebookRouteMappings) {
+  const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/ebook/server/routes/${item.module}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `Ebook route implementation is not module-owned: ${item.route}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/ebook/server/routes/${item.module}`),
+    `Ebook App Router file must be a thin module adapter: ${item.route}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+    `Ebook App Router adapter contains business logic: ${item.route}`);
+}
+const ebookRouteIndex = readFileSync(new URL("../src/modules/ebook/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(ebookRouteMappings.every((item) => {
+  const importPath = item.module === "catalog" ? "./catalog" : "./" + item.module;
+  return ebookRouteIndex.includes(`from "${importPath}"`);
+}), "Ebook module route index must expose every owned public route");
+
 const memberDashboardRouteMappings = [
   { route: "member/settings", module: "settings", handlers: ["GET", "PUT"] },
   { route: "member/stats", module: "stats", handlers: ["GET"] },
