@@ -1,0 +1,46 @@
+.page { display: grid; gap: 24px; color: #172554; }
+.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.eyebrow { color: #2563eb; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.heading h1 { margin: 6px 0 8px; color: #0f172a; font-size: clamp(24px, 3vw, 32px); font-weight: 800; }
+.heading p { max-width: 760px; margin: 0; color: #64748b; font-size: 14px; line-height: 1.7; }
+.version { border: 1px solid #bfdbfe; border-radius: 999px; padding: 7px 12px; color: #1d4ed8; background: #eff6ff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.notice { display: grid; gap: 5px; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 12px; padding: 15px 17px; background: #eff6ff; color: #1e3a8a; font-size: 13px; line-height: 1.6; }
+.notice strong { font-size: 14px; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metric { display: grid; gap: 8px; border: 1px solid #e2e8f0; border-radius: 14px; padding: 17px; background: #fff; }
+.metric span { color: #64748b; font-size: 12px; font-weight: 600; }
+.metric strong { color: #0f172a; font-size: 28px; font-weight: 800; }
+.progressPanel { display: grid; gap: 14px; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; background: #fff; }
+.progressHeader { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.progressHeader h2, .rules h2 { margin: 0 0 5px; color: #0f172a; font-size: 16px; font-weight: 800; }
+.progressHeader p { margin: 0; color: #64748b; font-size: 12px; }
+.progressHeader > strong { color: #1d4ed8; font-size: 24px; }
+.progressTrack { height: 9px; overflow: hidden; border-radius: 999px; background: #e2e8f0; }
+.progressTrack span { display: block; height: 100%; border-radius: inherit; background: #2563eb; }
+.testSummary { display: flex; flex-wrap: wrap; gap: 8px 20px; color: #64748b; font-size: 12px; }
+.area { display: grid; gap: 12px; }
+.areaHeading { display: flex; align-items: center; justify-content: space-between; }
+.areaHeading h2 { margin: 0; color: #0f172a; font-size: 18px; font-weight: 800; }
+.areaHeading span { color: #64748b; font-size: 12px; }
+.moduleList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.moduleCard { min-width: 0; display: grid; gap: 13px; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; background: #fff; }
+.moduleTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.moduleTop h3 { margin: 0 0 4px; color: #0f172a; font-size: 15px; font-weight: 800; }
+.moduleTop code, .details code { display: block; overflow-wrap: anywhere; color: #64748b; font-size: 10px; }
+.legacyStatus { border-radius: 999px; padding: 5px 8px; background: #f1f5f9; color: #475569; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.description { margin: 0; color: #64748b; font-size: 12px; line-height: 1.6; }
+.moduleProgress { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.moduleProgress .progressTrack { height: 6px; }
+.moduleProgress strong { color: #475569; font-size: 11px; }
+.details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid #f1f5f9; padding-top: 12px; }
+.details > div { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.details b { color: #334155; font-size: 11px; }
+.details code { border-radius: 5px; padding: 3px 5px; background: #f8fafc; }
+.details > div > span { color: #94a3b8; font-size: 11px; }
+.testItem { display: grid; grid-template-columns: 7px 1fr; align-items: start; gap: 5px; color: #475569; font-size: 10px; line-height: 1.4; }
+.testItem i { width: 6px; height: 6px; margin-top: 4px; border-radius: 50%; background: #94a3b8; }
+.testItem small { grid-column: 2; color: #94a3b8; font-size: 9px; }
+.rules { border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; background: #fff; }
+.rules ul { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 19px; color: #475569; font-size: 12px; line-height: 1.65; }
+@media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .moduleList { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .heading { display: grid; } .details { grid-template-columns: 1fr; } .metrics { gap: 8px; } .metric { padding: 13px; } .metric strong { font-size: 24px; } }
