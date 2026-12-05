@@ -121,7 +121,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     uiGuarded: true,
     apiGuarded: true,
     modularizationProgress: 60,
-    entryPoints: ["public/pages/dashboard.html", "public/js/modules/member-account.js", "src/modules/member-dashboard/server/index.ts", "src/modules/member-dashboard/server/routes/index.ts"],
+    entryPoints: ["public/pages/dashboard.html", "public/js/modules/member-dashboard.js", "src/modules/member-dashboard/server/index.ts", "src/modules/member-dashboard/server/routes/index.ts"],
     apiRoutes: ["/api/member/settings", "/api/member/stats", "/api/member/withdrawals", "/api/admin/withdrawals"],
     pageRoutes: [],
     dependencies: ["authentication", "database", "public-site"],
