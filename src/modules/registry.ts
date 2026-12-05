@@ -34,6 +34,7 @@ export interface ProjectModule {
   dataOwned?: boolean;
   entryPoints: string[];
   apiRoutes: string[];
+  pageRoutes?: string[];
   dependencies: string[];
   tests: ModuleTest[];
 }
