@@ -689,8 +689,10 @@ assert.ok(migrationSource.includes('ALTER TABLE "ProjectModuleSetting" ENABLE RO
 const moduleSettingsRlsMigration = readFileSync(new URL("../prisma/migrations/20261205130000_enable_project_module_settings_rls/migration.sql", import.meta.url), "utf8");
 assert.ok(moduleSettingsRlsMigration.includes('ALTER TABLE "ProjectModuleSetting" ENABLE ROW LEVEL SECURITY'),
   "Project module settings must not be exposed through Supabase REST without an explicit policy");
-assert.ok(readFileSync(new URL("../src/app/api/admin/project-modules/route.ts", import.meta.url), "utf8").includes("setProjectModuleEnabled"));
-assert.ok(readFileSync(new URL("../src/app/api/public/project-modules/route.ts", import.meta.url), "utf8").includes("enabledModuleIds"));
+assert.ok(readFileSync(new URL("../src/modules/admin-console/server/routes/project-modules.ts", import.meta.url), "utf8").includes("setProjectModuleEnabled"));
+assert.ok(readFileSync(new URL("../src/app/api/admin/project-modules/route.ts", import.meta.url), "utf8").includes("@/modules/admin-console/server/routes/project-modules"));
+assert.ok(readFileSync(new URL("../src/modules/core-platform/server/routes/public-project-modules.ts", import.meta.url), "utf8").includes("enabledModuleIds"));
+assert.ok(readFileSync(new URL("../src/app/api/public/project-modules/route.ts", import.meta.url), "utf8").includes("@/modules/core-platform/server/routes/public-project-modules"));
 assert.ok(readFileSync(new URL("../src/modules/core-platform/server/runtime-policy.ts", import.meta.url), "utf8").includes("dataOwned === true"));
 assert.ok(readFileSync(new URL("../prisma/schema.prisma", import.meta.url), "utf8").includes("model ProjectModuleSetting"));
 const schemaSource = readFileSync(new URL("../prisma/schema.prisma", import.meta.url), "utf8");
