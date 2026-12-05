@@ -27,7 +27,8 @@ try {
   assert.deepEqual(verifySessionToken(sessionToken), { userId: "module-test-user" },
     "Authentication must verify a correctly signed session token");
   const [sessionPayload, sessionSignature] = sessionToken.split(".");
-  assert.equal(verifySessionToken(`${sessionPayload}.${sessionSignature.slice(0, -1)}x`), null,
+  const tamperedSignature = (sessionSignature[0] === "A" ? "B" : "A") + sessionSignature.slice(1);
+  assert.equal(verifySessionToken(`${sessionPayload}.${tamperedSignature}`), null,
     "Authentication must reject a tampered session signature");
 } finally {
   if (previousAuthSecret === undefined) delete process.env.AUTH_SECRET;
