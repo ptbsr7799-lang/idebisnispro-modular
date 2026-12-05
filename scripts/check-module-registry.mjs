@@ -238,6 +238,13 @@ for (const spec of browserModuleSpecs) {
 }
 const appShell = readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../public/template.html", import.meta.url), "utf8");
+assert.match(appShell, /currentView:\s*new URLSearchParams\\(window\\.location\\.search\\)\\.get\\('view'\\) === 'ebook'/,
+  "Unverified query parameters must not initialize the member dashboard");
+assert.ok(appShell.includes("view === 'dashboard' && !this.isLoggedIn"),
+  "Direct dashboard navigation must require a verified member session");
+assert.ok(appShell.includes("urlParams.get('view') === 'dashboard'"),
+  "Unauthenticated dashboard deep links must return to the public home view");
+
 for (const spec of browserModuleSpecs) {
   assert.ok(appShell.includes(`...window.IdeBisnisProModules.${spec.factory}()`),
     `Main Alpine app must compose module: ${spec.factory}`);
