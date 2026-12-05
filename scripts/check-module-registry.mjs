@@ -604,7 +604,7 @@ for (const filePath of moduleServerFiles.filter((filePath) =>
     `Authentication module must use module-owned service imports, not legacy compatibility wrappers: ${relative(modulesRoot, filePath)}`);
 }
 for (const filePath of moduleServerFiles.filter((filePath) =>
-  relative(modulesRoot, filePath).replaceAll("\\\\", "/").startsWith("payments/server/")
+  relative(modulesRoot, filePath).replaceAll("\\", "/").startsWith("payments/server/")
 )) {
   const source = readFileSync(filePath, "utf8");
   for (const legacyPath of ["@/lib/prisma", "@/lib/auth", "@/lib/member-access", "@/lib/supabase-admin"]) {
