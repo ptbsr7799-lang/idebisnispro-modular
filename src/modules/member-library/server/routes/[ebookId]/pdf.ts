@@ -1,11 +1,11 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { requireMemberAccess } from "@/lib/member-access";
+import { prisma } from "@/modules/database/server/prisma";
+import { requireMemberAccess } from "@/modules/authentication/server/member-access";
 import {
   supabaseAdmin,
   EBOOKS_BUCKET,
-} from "@/lib/supabase-admin";
+} from "@/modules/database/server/supabase-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
