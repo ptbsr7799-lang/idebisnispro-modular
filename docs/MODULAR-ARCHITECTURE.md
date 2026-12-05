@@ -268,6 +268,8 @@ Referral levels, agent status/business mode, commission summary/history, and bon
 
 The support widget is located at `public/js/modules/customer-support.js` and is registered in the Customer Support module entry points. It remains a self-contained browser widget because it owns a separate DOM surface rather than Alpine dashboard state.
 
+The shared Admin navigation now reads the same public module manifest and filters feature links by their owning module. Recovery-critical Admin links remain visible if the manifest cannot be loaded; feature links fail closed. The registry checker validates that every Admin navigation module ID exists in `PROJECT_MODULES`.
+
 ## Module addition and removal workflow
 
 New modules can be scaffolded consistently with `npm run module:create -- <id> "<Nama>" "<Area>" "<Deskripsi>"`. The generator creates the module README, server entry point, and optional client factory. It refuses duplicate IDs and refuses to overwrite existing files. It deliberately does not register the module automatically: the owner must review its dependencies, route ownership, data models, runtime guard, and required tests before adding it to `PROJECT_MODULES`.
