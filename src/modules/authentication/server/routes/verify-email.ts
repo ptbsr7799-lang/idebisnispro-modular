@@ -6,9 +6,9 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { hashEmailOtp } from "@/lib/otp";
-import { setSessionCookie } from "@/lib/auth";
+import { prisma } from "@/modules/database/server/prisma";
+import { hashEmailOtp } from "@/modules/authentication/server/otp";
+import { setSessionCookie } from "@/modules/authentication/server/auth";
 
 export const runtime = "nodejs";
 
