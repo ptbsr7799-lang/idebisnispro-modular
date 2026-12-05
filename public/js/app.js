@@ -166,6 +166,7 @@ navigateToView(view) {
             });
         },
         dashView: 'overview',
+        ...window.IdeBisnisProModules.marketingKit(),
         // ================= MARKETING KIT =================
         businessToolsLoading: false,
         businessToolsLoaded: false,
