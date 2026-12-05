@@ -326,6 +326,7 @@ assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.viewModules.dashboard, "mem
 
 const migrationSource = readFileSync(new URL("../prisma/migrations/20261205120000_project_module_settings/migration.sql", import.meta.url), "utf8");
 assert.ok(migrationSource.includes('CREATE TABLE IF NOT EXISTS "ProjectModuleSetting"'));
+assert.ok(migrationSource.includes('ALTER TABLE "ProjectModuleSetting" ENABLE ROW LEVEL SECURITY'));
 const moduleSettingsRlsMigration = readFileSync(new URL("../prisma/migrations/20261205130000_enable_project_module_settings_rls/migration.sql", import.meta.url), "utf8");
 assert.ok(moduleSettingsRlsMigration.includes('ALTER TABLE "ProjectModuleSetting" ENABLE ROW LEVEL SECURITY'),
   "Project module settings must not be exposed through Supabase REST without an explicit policy");
