@@ -791,9 +791,7 @@
                     // Login api.
             		
             
-                    ...window.IdeBisnisProModules.authentication(),
-            
-                    ...window.IdeBisnisProModules.marketingKit(),
+                    // Authentication dan Marketing Kit dikomposisikan satu kali oleh app shell.
             
                     
         };
