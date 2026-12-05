@@ -29,6 +29,9 @@ export interface ProjectModule {
   description: string;
   lifecycle: ModuleLifecycle;
   modularizationProgress: number;
+  uiGuarded?: boolean;
+  apiGuarded?: boolean;
+  dataOwned?: boolean;
   entryPoints: string[];
   apiRoutes: string[];
   dependencies: string[];
