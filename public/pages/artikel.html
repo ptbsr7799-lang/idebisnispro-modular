@@ -1,0 +1,364 @@
+
+<!-- ================= VIEW: ARTIKEL ================= -->
+<div x-show="currentView === 'artikel'" x-transition.opacity>
+
+    <!-- HERO -->
+   <section class="bg-gradient-to-br from-slate-800 via-blue-800 to-blue-700 text-white py-16 px-4">
+        <div class="max-w-7xl mx-auto text-center">
+            <span class="text-accent-500 font-bold text-sm uppercase tracking-widest">
+                Wawasan Bisnis
+            </span>
+            <h1 class="text-4xl md:text-5xl font-black mt-3 mb-4">
+                Artikel Bisnis Terbaru
+            </h1>
+            <p class="text-lg text-slate-300 max-w-2xl mx-auto">
+                Tips, strategi, dan insight dari praktisi bisnis untuk membantu Anda naik kelas.
+            </p>
+        </div>
+    </section>
+
+    <!-- KONTEN UTAMA -->
+    <section class="max-w-7xl mx-auto px-4 py-10 md:py-12">
+        <div class="flex flex-col lg:flex-row gap-8 lg:gap-10">
+
+            <!-- DAFTAR ARTIKEL -->
+            <div class="lg:w-2/3 min-w-0">
+
+                <!-- STATUS LOADING -->
+                <div
+                    x-show="articlesLoading"
+                    class="rounded-2xl bg-white border border-slate-100 p-8 text-center text-slate-500"
+                >
+                    <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+                    Memuat artikel...
+                </div>
+
+                <!-- STATUS ERROR -->
+                <div
+                    x-show="articlesError"
+                    x-cloak
+                    class="rounded-2xl bg-red-50 border border-red-100 p-5 text-sm text-red-700"
+                >
+                    <i class="fa-solid fa-circle-exclamation mr-2"></i>
+                    <span x-text="articlesError"></span>
+                    <button
+                        type="button"
+                        @click="loadArticles(articlePage || 1)"
+                        class="block mt-3 font-bold underline"
+                    >
+                        Coba lagi
+                    </button>
+                </div>
+
+                <!-- DAFTAR KOSONG -->
+                <div
+                    x-show="!articlesLoading && !articlesError && articles.length === 0"
+                    x-cloak
+                    class="rounded-2xl bg-white border border-slate-100 p-8 text-center"
+                >
+                    <div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-regular fa-newspaper text-2xl text-slate-400"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 mb-2">
+                        Artikel belum tersedia
+                    </h3>
+                    <p class="text-sm text-slate-500">
+                        Coba gunakan kata kunci atau kategori yang berbeda.
+                    </p>
+                </div>
+
+                <!-- LIST CARD -->
+                <div class="space-y-6">
+                    <template x-for="article in articles" :key="article.id">
+                        <article class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col md:flex-row hover:shadow-lg transition-shadow duration-300">
+
+                            <!-- GAMBAR -->
+                            <div class="md:w-1/3 h-52 md:h-auto md:min-h-[220px] bg-slate-100 overflow-hidden flex-shrink-0">
+                                <img
+                                    :src="article.image || 'https://placehold.co/600x400/f1f5f9/64748b?text=Artikel+Bisnis'"
+                                    :alt="article.title"
+                                    loading="lazy"
+                                    class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                                >
+                            </div>
+
+                            <!-- INFORMASI ARTIKEL -->
+                            <div class="p-5 md:p-6 md:w-2/3 flex flex-col justify-center min-w-0">
+
+                                <!-- KATEGORI, TANGGAL, PEMBACA -->
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
+                                    <button
+                                        type="button"
+                                        @click="filterArticles(article.categoryValue || article.category || '')"
+                                        class="px-3 py-1 bg-brand-50 text-brand-600 text-xs font-bold rounded-full hover:bg-brand-100 transition"
+                                        x-text="article.category"
+                                    ></button>
+
+                                    <span class="text-slate-400 text-xs">
+                                        <i class="fa-regular fa-clock mr-1"></i>
+                                        <span x-text="article.date"></span>
+                                    </span>
+
+                                    <span class="text-slate-400 text-xs">
+                                        <i class="fa-regular fa-eye mr-1"></i>
+                                        <span x-text="Number(article.viewsCount ?? article.views ?? 0).toLocaleString('id-ID')"></span>
+                                    </span>
+                                </div>
+
+                                <!-- JUDUL -->
+                                <h2
+                                    @click="openArticle(article.slug)"
+                                    class="text-xl md:text-2xl font-bold text-slate-900 mb-3 hover:text-brand-600 cursor-pointer line-clamp-2 leading-snug transition-colors"
+                                    x-text="article.title"
+                                ></h2>
+
+                                <!-- RINGKASAN -->
+                                <p
+                                    class="text-slate-600 text-sm leading-relaxed mb-5 line-clamp-3"
+                                    x-text="article.excerpt"
+                                ></p>
+
+                                <!-- FOOTER CARD -->
+                                <div class="flex flex-wrap items-center justify-between gap-4 mt-auto pt-4 border-t border-slate-100">
+
+                                    <button
+                                        type="button"
+                                        @click="openArticle(article.slug)"
+                                        class="text-brand-600 font-bold text-sm inline-flex items-center gap-2 hover:gap-3 transition-all"
+                                    >
+                                        Baca Selengkapnya
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+
+                                    <div class="flex items-center gap-4 text-slate-400 text-sm">
+
+                                        <!-- JUMLAH SUKA -->
+                                        <span
+                                            class="inline-flex items-center gap-1.5"
+                                            title="Jumlah suka"
+                                        >
+                                            <i class="fa-regular fa-heart"></i>
+                                            <span x-text="Number(article.likesCount ?? article.likes ?? 0).toLocaleString('id-ID')"></span>
+                                        </span>
+
+                                        <!-- KOMENTAR -->
+                                        <button
+                                            type="button"
+                                            @click="openArticle(article.slug)"
+                                            class="inline-flex items-center gap-1.5 hover:text-brand-600 transition-colors"
+                                            title="Buka artikel dan lihat komentar"
+                                        >
+                                            <i class="fa-regular fa-comment"></i>
+                                            <span x-text="Number(article.commentsCount ?? article.approvedCommentsCount ?? 0).toLocaleString('id-ID')"></span>
+                                        </button>
+
+                                        <!-- BAGIKAN VIA WHATSAPP -->
+                                        <button
+                                            type="button"
+                                            @click="window.open('https://wa.me/?text=' + encodeURIComponent(article.title + ' ' + (new URL('/template.html?article=' + encodeURIComponent(article.slug), window.location.origin)).href), '_blank', 'noopener,noreferrer')"
+                                            class="hover:text-green-600 transition-colors"
+                                            title="Bagikan artikel melalui WhatsApp"
+                                            aria-label="Bagikan artikel melalui WhatsApp"
+                                        >
+                                            <i class="fa-solid fa-share-nodes"></i>
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+
+                <!-- PAGINATION -->
+                <div
+                    x-show="articlePagination.totalPages > 1"
+                    x-cloak
+                    class="flex flex-wrap justify-center items-center mt-10 gap-2"
+                >
+                    <button
+                        type="button"
+                        @click="changeArticlePage(articlePage - 1)"
+                        :disabled="articlePage <= 1 || articlesLoading"
+                        class="px-3 md:px-4 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 text-sm font-bold disabled:opacity-40 hover:bg-slate-50 transition"
+                    >
+                        <i class="fa-solid fa-chevron-left mr-1"></i>
+                        Sebelumnya
+                    </button>
+
+                    <template
+                        x-for="pageNumber in Array.from(
+                            { length: articlePagination.totalPages },
+                            (_, index) => index + 1
+                        )"
+                        :key="pageNumber"
+                    >
+                        <button
+                            type="button"
+                            @click="changeArticlePage(pageNumber)"
+                            :disabled="articlesLoading"
+                            x-text="pageNumber"
+                            class="w-10 h-10 rounded-xl border text-sm font-bold transition"
+                            :class="articlePage === pageNumber
+                                ? 'bg-brand-600 text-white border-brand-600'
+                                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'"
+                        ></button>
+                    </template>
+
+                    <button
+                        type="button"
+                        @click="changeArticlePage(articlePage + 1)"
+                        :disabled="articlePage >= articlePagination.totalPages || articlesLoading"
+                        class="px-3 md:px-4 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 text-sm font-bold disabled:opacity-40 hover:bg-slate-50 transition"
+                    >
+                        Berikutnya
+                        <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR -->
+            <aside class="lg:w-1/3 min-w-0">
+                <div class="space-y-6 lg:sticky lg:top-24">
+
+                    <!-- PENCARIAN DAN KATEGORI -->
+                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100">
+
+                        <h3 class="font-bold text-slate-900 mb-4">
+                            <i class="fa-solid fa-magnifying-glass text-brand-600 mr-2"></i>
+                            Cari Artikel
+                        </h3>
+
+                        <div class="relative mb-6">
+                            <input
+                                type="search"
+                                x-model="articleSearchQuery"
+                                @input.debounce.400ms="searchArticles()"
+                                @keydown.enter.prevent="searchArticles()"
+                                placeholder="Ketik kata kunci..."
+                                aria-label="Cari artikel"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition"
+                            >
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-400"></i>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <h3 class="font-bold text-slate-900">
+                                Kategori Populer
+                            </h3>
+                            <i class="fa-solid fa-layer-group text-brand-600"></i>
+                        </div>
+
+                        <ul class="space-y-1 mb-6">
+
+                            <!-- SEMUA KATEGORI -->
+                            <li>
+                                <button
+                                    type="button"
+                                    @click="filterArticles('')"
+                                    class="w-full flex justify-between items-center gap-3 text-sm px-3 py-3 rounded-xl transition"
+                                    :class="articleSelectedCategory === ''
+                                        ? 'bg-brand-50 text-brand-600 font-bold'
+                                        : 'text-slate-600 hover:bg-slate-50 hover:text-brand-600'"
+                                >
+                                    <span>Semua Kategori</span>
+                                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                                </button>
+                            </li>
+
+                            <!-- KATEGORI DINAMIS -->
+                            <template x-for="category in articleCategories" :key="category.value">
+                                <li>
+                                    <button
+                                        type="button"
+                                        @click="filterArticles(category.value)"
+                                        class="w-full flex justify-between items-center gap-3 text-sm px-3 py-3 rounded-xl transition"
+                                        :class="articleSelectedCategory === category.value
+                                            ? 'bg-brand-50 text-brand-600 font-bold'
+                                            : 'text-slate-600 hover:bg-slate-50 hover:text-brand-600'"
+                                    >
+                                        <span x-text="category.label"></span>
+                                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                                    </button>
+                                </li>
+                            </template>
+                        </ul>
+
+                        <div class="border-t border-slate-100 pt-5">
+                            <h3 class="font-bold text-slate-900 mb-4">
+                                <i class="fa-solid fa-fire text-orange-500 mr-2"></i>
+                                Artikel Terpopuler
+                            </h3>
+
+                            <div class="space-y-3">
+
+                                <!-- TIGA ARTIKEL DARI DATA YANG SUDAH DIMUAT -->
+                                <template x-for="article in articles.slice(0, 3)" :key="'popular-' + article.id">
+                                    <button
+                                        type="button"
+                                        @click="openArticle(article.slug)"
+                                        class="w-full flex gap-3 text-left p-2 -mx-2 rounded-xl hover:bg-slate-50 transition group"
+                                    >
+                                        <div class="w-16 h-16 bg-slate-100 rounded-xl flex-shrink-0 overflow-hidden">
+                                            <img
+                                                :src="article.image || 'https://placehold.co/200x200/f1f5f9/64748b?text=Artikel'"
+                                                :alt="article.title"
+                                                loading="lazy"
+                                                class="w-full h-full object-cover"
+                                            >
+                                        </div>
+
+                                        <div class="min-w-0 flex-1 py-1">
+                                            <h4
+                                                class="text-sm font-bold text-slate-800 line-clamp-2 group-hover:text-brand-600 transition-colors"
+                                                x-text="article.title"
+                                            ></h4>
+
+                                            <p class="text-xs text-slate-400 mt-2">
+                                                <i class="fa-regular fa-clock mr-1"></i>
+                                                <span x-text="article.date"></span>
+                                            </p>
+
+                                            <p class="text-xs text-slate-400 mt-1">
+                                                <i class="fa-regular fa-eye mr-1"></i>
+                                                <span x-text="Number(article.viewsCount ?? article.views ?? 0).toLocaleString('id-ID')"></span>
+                                                pembaca
+                                            </p>
+                                        </div>
+                                    </button>
+                                </template>
+
+                                <!-- BELUM ADA ARTIKEL -->
+                                <div
+                                    x-show="!articlesLoading && articles.length === 0"
+                                    class="text-sm text-slate-400 py-3"
+                                >
+                                    Belum ada artikel untuk ditampilkan.
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KARTU AJAKAN -->
+                    <div class="rounded-2xl p-6 bg-gradient-to-br from-brand-600 to-brand-800 text-white">
+                        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center mb-4">
+                            <i class="fa-solid fa-lightbulb text-xl text-accent-500"></i>
+                        </div>
+
+                        <h3 class="text-lg font-extrabold mb-2">
+                            Kembangkan Wawasan Bisnis Anda
+                        </h3>
+
+                        <p class="text-sm text-white/80 leading-relaxed">
+                            Temukan wawasan, strategi, dan inspirasi untuk membantu bisnis Anda berkembang.
+                        </p>
+                    </div>
+
+                </div>
+            </aside>
+
+        </div>
+    </section>
+</div>

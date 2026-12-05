@@ -1,0 +1,280 @@
+<!-- ================= VIEW: LANDING PAGE (HOME) ================= -->
+<div x-show="currentView === 'home'" x-transition.opacity.duration.300ms>
+    <!-- HERO: HOOK + PROMISE -->
+    <section class="relative isolate overflow-hidden bg-slate-950">
+        <div class="absolute inset-0 -z-20 bg-[url('https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1800&q=85')] bg-cover bg-center opacity-25"></div>
+        <div class="absolute inset-0 -z-10 bg-gradient-to-br from-slate-950 via-slate-950/95 to-blue-950/80"></div>
+        <div class="absolute -top-24 -right-24 -z-10 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl"></div>
+        <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 md:py-28 lg:grid-cols-2 lg:px-8">
+            <div>
+                <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-300/25 bg-blue-400/10 px-4 py-2 text-sm font-semibold text-blue-200">
+                    <i class="fa-solid fa-lightbulb text-amber-300"></i>
+                    Belajar bisnis dengan langkah yang lebih terarah
+                </div>
+                <h1 class="mb-6 text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+                    Jangan Hanya Punya Ide Bisnis.
+                    <span class="bg-gradient-to-r from-amber-300 to-yellow-500 bg-clip-text text-transparent">Bangun Jadi Bisnis yang Bertumbuh.</span>
+                </h1>
+                <p class="mb-8 max-w-2xl text-lg leading-relaxed text-slate-300">
+                    Mulai dari menemukan ide, memahami pelanggan, membangun sistem usaha, memperluas pasar, hingga menyiapkan perusahaan menuju skala yang lebih besar. Temukan panduan belajar yang sesuai dengan tahap bisnis Anda di IdeBisnisPro.
+                </p>
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <button @click="openHomeEbookShelf('all')" class="inline-flex items-center justify-center gap-3 rounded-xl bg-blue-600 px-7 py-4 text-base font-extrabold text-white shadow-xl shadow-blue-950/40 transition hover:-translate-y-0.5 hover:bg-blue-500">
+                        Temukan Ebook yang Saya Butuhkan <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <button @click="openHomeEbookShelf('all')" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-7 py-4 font-bold text-white backdrop-blur transition hover:bg-white/20">
+                        Lihat Katalog Ebook
+                    </button>
+                </div>
+                <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">
+                    <span><i class="fa-solid fa-book-open mr-2 text-amber-300"></i>Materi praktis dan terarah</span>
+                    <span><i class="fa-solid fa-layer-group mr-2 text-amber-300"></i>Pilihan sesuai tahap bisnis</span>
+                    <span><i class="fa-solid fa-mobile-screen mr-2 text-amber-300"></i>Akses digital</span>
+                </div>
+            </div>
+            <div class="relative mx-auto w-full max-w-xl">
+                <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-blue-500/30 to-amber-400/20 blur-2xl"></div>
+                <div class="relative rounded-3xl border border-white/15 bg-white/10 p-6 shadow-2xl backdrop-blur-md sm:p-8">
+                    <div class="mb-6 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-[0.2em] text-blue-200">Peta belajar bisnis</p>
+                            <h2 class="mt-2 text-2xl font-extrabold text-white">Dari langkah pertama hingga bertumbuh</h2>
+                        </div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-xl text-slate-950"><i class="fa-solid fa-chart-line"></i></div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-4 rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 font-black text-emerald-300">01</span>
+                            <div><p class="font-bold text-white">Pemula</p><p class="text-sm text-slate-300">Pahami dasar dan mulai dengan pondasi yang benar.</p></div>
+                        </div>
+                        <div class="flex items-center gap-4 rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-400/15 font-black text-blue-300">02</span>
+                            <div><p class="font-bold text-white">Autopilot</p><p class="text-sm text-slate-300">Bangun proses dan sistem agar operasional lebih tertata.</p></div>
+                        </div>
+                        <div class="flex items-center gap-4 rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 font-black text-amber-300">03</span>
+                            <div><p class="font-bold text-white">Ekspansi Usaha</p><p class="text-sm text-slate-300">Siapkan strategi untuk memperluas pasar dan kapasitas.</p></div>
+                        </div>
+                        <div class="flex items-center gap-4 rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-400/15 font-black text-purple-300">04</span>
+                            <div><p class="font-bold text-white">Corporate to IPO</p><p class="text-sm text-slate-300">Kenali tata kelola dan kesiapan menuju perusahaan publik.</p></div>
+                        </div>
+                    </div>
+                    <p class="mt-5 text-center text-xs leading-relaxed text-slate-400">Pilih materi berdasarkan kebutuhan dan kondisi usaha Anda saat ini.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM AWARENESS -->
+    <section class="bg-white px-4 py-16 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-5xl text-center">
+            <p class="mb-3 text-sm font-extrabold uppercase tracking-[0.18em] text-blue-600">Kenali tantangannya</p>
+            <h2 class="text-3xl font-black leading-tight text-slate-900 sm:text-4xl">Punya semangat saja belum cukup untuk membangun bisnis.</h2>
+            <p class="mx-auto mt-5 max-w-3xl text-lg leading-relaxed text-slate-600">Banyak calon pengusaha bingung harus mulai dari mana. Sebagian sudah berjalan, tetapi belum memiliki sistem. Ada pula yang ingin berkembang, namun belum tahu strategi dan kesiapan apa yang perlu dibangun.</p>
+            <div class="mt-10 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5"><i class="fa-solid fa-circle-question mb-4 text-2xl text-blue-600"></i><h3 class="font-extrabold text-slate-900">Bingung memulai</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Belum tahu ide, pelanggan, dan langkah awal yang perlu diprioritaskan.</p></div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5"><i class="fa-solid fa-gears mb-4 text-2xl text-blue-600"></i><h3 class="font-extrabold text-slate-900">Semua bergantung pemilik</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Pekerjaan menumpuk karena proses dan pembagian peran belum tertata.</p></div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5"><i class="fa-solid fa-chart-column mb-4 text-2xl text-blue-600"></i><h3 class="font-extrabold text-slate-900">Sulit berkembang</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Ingin memperluas usaha, tetapi belum memiliki arah pertumbuhan yang jelas.</p></div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5"><i class="fa-solid fa-compass mb-4 text-2xl text-blue-600"></i><h3 class="font-extrabold text-slate-900">Mencari peluang baru</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Membutuhkan inspirasi produk dan cara melihat masalah sebagai peluang.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOLUTION: CATEGORY CATALOG -->
+    <section class="bg-slate-50 px-4 py-20 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl">
+            <div class="mx-auto mb-12 max-w-3xl text-center">
+                <p class="mb-3 text-sm font-extrabold uppercase tracking-[0.18em] text-blue-600">Solusi belajar di IdeBisnisPro</p>
+                <h2 class="text-3xl font-black text-slate-900 sm:text-4xl">Materi yang tepat, untuk kebutuhan bisnis yang berbeda.</h2>
+                <p class="mt-4 leading-relaxed text-slate-600">Tidak perlu membaca semuanya sekaligus. Mulailah dari kategori yang paling dekat dengan tantangan Anda sekarang.</p>
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl">
+                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-xl text-emerald-600"><i class="fa-solid fa-seedling"></i></div>
+                    <p class="mb-2 text-xs font-extrabold uppercase tracking-wider text-emerald-600">Tahap 01</p><h3 class="text-xl font-extrabold text-slate-900">Edukasi Bisnis Level Pemula</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-600">Pelajari fondasi bisnis, riset sederhana, validasi ide, target pelanggan, dan langkah awal membangun usaha.</p>
+                    <button @click="openHomeEbookShelf('pemula')" class="mt-5 font-bold text-blue-700 group-hover:text-blue-500">Pelajari ebook pemula <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </article>
+                <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl">
+                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-xl text-blue-600"><i class="fa-solid fa-gears"></i></div>
+                    <p class="mb-2 text-xs font-extrabold uppercase tracking-wider text-blue-600">Tahap 02</p><h3 class="text-xl font-extrabold text-slate-900">Edukasi Bisnis Level Autopilot</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-600">Kenali cara membangun SOP, alur kerja, tim, kontrol operasional, dan sistem agar usaha tidak selalu bergantung pada pemilik.</p>
+                    <button @click="openHomeEbookShelf('autopilot')" class="mt-5 font-bold text-blue-700 group-hover:text-blue-500">Pelajari ebook autopilot <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </article>
+                <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl">
+                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-xl text-amber-600"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <p class="mb-2 text-xs font-extrabold uppercase tracking-wider text-amber-600">Tahap 03</p><h3 class="text-xl font-extrabold text-slate-900">Edukasi Bisnis Level Ekspansi Usaha</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-600">Gali strategi pertumbuhan, pengembangan pasar, penguatan tim, kapasitas, dan pengelolaan usaha yang semakin besar.</p>
+                    <button @click="openHomeEbookShelf('ekspansi')" class="mt-5 font-bold text-blue-700 group-hover:text-blue-500">Pelajari ebook ekspansi <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </article>
+                <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl">
+                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-xl text-purple-600"><i class="fa-solid fa-building-columns"></i></div>
+                    <p class="mb-2 text-xs font-extrabold uppercase tracking-wider text-purple-600">Tahap 04</p><h3 class="text-xl font-extrabold text-slate-900">Corporate to IPO</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-600">Kenali penguatan tata kelola, struktur perusahaan, transparansi, dan gambaran kesiapan menuju pasar modal.</p>
+                    <button @click="openHomeEbookShelf('corporate')" class="mt-5 font-bold text-blue-700 group-hover:text-blue-500">Pelajari ebook corporate <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </article>
+                <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl">
+                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-xl text-rose-600"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <p class="mb-2 text-xs font-extrabold uppercase tracking-wider text-rose-600">Inspirasi peluang</p><h3 class="text-xl font-extrabold text-slate-900">Ebook Ide Produk Baru</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-600">Temukan inspirasi produk dan peluang usaha untuk dievaluasi sesuai kebutuhan pasar, kemampuan, serta sumber daya Anda.</p>
+                    <button @click="openHomeEbookShelf('ideProduk')" class="mt-5 font-bold text-blue-700 group-hover:text-blue-500">Cari ide produk <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </article>
+                <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl">
+                    <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-50 text-xl text-cyan-600"><i class="fa-solid fa-puzzle-piece"></i></div>
+                    <p class="mb-2 text-xs font-extrabold uppercase tracking-wider text-cyan-600">Berangkat dari kebutuhan</p><h3 class="text-xl font-extrabold text-slate-900">Ebook Masalah dan Solusi</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-slate-600">Belajar mengamati masalah, memahami kebutuhan orang, lalu merancang solusi yang berpotensi menjadi produk atau layanan.</p>
+                    <button @click="openHomeEbookShelf('masalahSolusi')" class="mt-5 font-bold text-blue-700 group-hover:text-blue-500">Temukan solusi bisnis <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </article>
+                <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl sm:col-span-2 lg:col-span-3">
+                    <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+                        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xl text-slate-700"><i class="fa-solid fa-book-open"></i></div>
+                        <div class="flex-1"><p class="mb-1 text-xs font-extrabold uppercase tracking-wider text-slate-500">Wawasan lintas topik</p><h3 class="text-xl font-extrabold text-slate-900">Ebook Umum</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Perluas wawasan dengan bacaan pilihan dari beragam topik pengetahuan dan pengembangan diri yang mendukung perjalanan Anda.</p></div>
+                        <button @click="openHomeEbookShelf('umum')" class="shrink-0 rounded-xl bg-slate-900 px-5 py-3 font-bold text-white transition hover:bg-blue-700">Jelajahi ebook umum <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                    </div>
+                </article>
+            </div>
+            <div class="mt-10 text-center"><button @click="openHomeEbookShelf('all')" class="rounded-xl bg-blue-600 px-8 py-4 font-extrabold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700">Lihat Semua Ebook di Katalog <i class="fa-solid fa-arrow-right ml-2"></i></button></div>
+        </div>
+    </section>
+
+    <!-- FIVE SALES MAGIC: BENEFITS / DIFFERENTIATION -->
+    <section class="bg-white px-4 py-20 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl">
+            <div class="mx-auto mb-12 max-w-3xl text-center">
+                <p class="mb-3 text-sm font-extrabold uppercase tracking-[0.18em] text-blue-600">Five Sales Magic</p>
+                <h2 class="text-3xl font-black text-slate-900 sm:text-4xl">Bukan sekadar membeli ebook. Mulailah membangun cara berpikir bisnis.</h2>
+                <p class="mt-4 leading-relaxed text-slate-600">IdeBisnisPro membantu Anda memilih bahan belajar yang relevan, memahami arah tindakan, dan terus mengembangkan wawasan.</p>
+            </div>
+            <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+                <div class="rounded-2xl bg-slate-50 p-6"><div class="mb-4 text-2xl font-black text-blue-600">01</div><h3 class="font-extrabold text-slate-900">Kenali masalah</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Pahami tantangan yang sedang menghambat langkah bisnis Anda.</p></div>
+                <div class="rounded-2xl bg-slate-50 p-6"><div class="mb-4 text-2xl font-black text-blue-600">02</div><h3 class="font-extrabold text-slate-900">Temukan arah</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Pilih kategori materi sesuai tahap dan kebutuhan usaha.</p></div>
+                <div class="rounded-2xl bg-slate-50 p-6"><div class="mb-4 text-2xl font-black text-blue-600">03</div><h3 class="font-extrabold text-slate-900">Pelajari solusi</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Gunakan wawasan dan panduan sebagai bahan menyusun tindakan.</p></div>
+                <div class="rounded-2xl bg-slate-50 p-6"><div class="mb-4 text-2xl font-black text-blue-600">04</div><h3 class="font-extrabold text-slate-900">Terapkan bertahap</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Sesuaikan ide dengan kondisi, sumber daya, dan pasar Anda.</p></div>
+                <div class="rounded-2xl bg-slate-50 p-6"><div class="mb-4 text-2xl font-black text-blue-600">05</div><h3 class="font-extrabold text-slate-900">Kembangkan</h3><p class="mt-2 text-sm leading-relaxed text-slate-600">Terus belajar dan evaluasi langkah untuk pertumbuhan berikutnya.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST + GUARANTEE -->
+    <section class="bg-blue-950 px-4 py-16 text-white sm:px-6 lg:px-8">
+        <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:items-center">
+            <div>
+                <p class="mb-3 text-sm font-extrabold uppercase tracking-[0.18em] text-amber-300">Belanja dengan lebih yakin</p>
+                <h2 class="text-3xl font-black leading-tight sm:text-4xl">Anda berhak tahu apa yang akan dipelajari sebelum memilih.</h2>
+                <p class="mt-5 leading-relaxed text-blue-100">Kami mengajak Anda memilih berdasarkan kebutuhan, bukan sekadar judul yang menarik. Baca informasi setiap produk dan pastikan materinya sesuai dengan tujuan belajar Anda.</p>
+            </div>
+            <div class="rounded-3xl border border-white/15 bg-white/10 p-7 backdrop-blur sm:p-9">
+                <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400 text-2xl text-blue-950"><i class="fa-solid fa-shield-heart"></i></div>
+                <h3 class="text-2xl font-extrabold">Jaminan transparansi sebelum membeli</h3>
+                <ul class="mt-5 space-y-4 text-sm leading-relaxed text-blue-100">
+                    <li class="flex gap-3"><i class="fa-solid fa-circle-check mt-0.5 text-amber-300"></i><span>Periksa deskripsi dan kategori produk sebelum memutuskan.</span></li>
+                    <li class="flex gap-3"><i class="fa-solid fa-circle-check mt-0.5 text-amber-300"></i><span>Untuk produk paket, perhatikan daftar ebook yang termasuk di dalam bundel.</span></li>
+                    <li class="flex gap-3"><i class="fa-solid fa-circle-check mt-0.5 text-amber-300"></i><span>Pastikan pilihan sesuai kebutuhan dan tahap bisnis Anda.</span></li>
+                    <li class="flex gap-3"><i class="fa-solid fa-circle-check mt-0.5 text-amber-300"></i><span>Jika ada informasi yang belum jelas, hubungi tim IdeBisnisPro sebelum melakukan pembelian.</span></li>
+                </ul>
+                <p class="mt-5 border-t border-white/15 pt-4 text-xs leading-relaxed text-blue-200">Materi edukasi merupakan panduan belajar, bukan jaminan keuntungan atau hasil bisnis tertentu. Hasil penerapan bergantung pada keputusan, kondisi, dan pelaksanaan masing-masing pengguna.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="bg-gradient-to-br from-blue-600 to-blue-800 px-4 py-20 text-center text-white sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-3xl">
+            <p class="mb-3 text-sm font-extrabold uppercase tracking-[0.18em] text-blue-100">Langkah berikutnya dimulai sekarang</p>
+            <h2 class="text-3xl font-black leading-tight sm:text-5xl">Bisnis Anda tidak harus berkembang dengan menebak-nebak.</h2>
+            <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-blue-100">Pilih ebook yang sesuai dengan tantangan Anda hari ini. Pelajari, ambil wawasan yang relevan, lalu susun langkah nyata untuk bisnis Anda.</p>
+            <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+                <button @click="openHomeEbookShelf('all')" class="rounded-xl bg-amber-400 px-8 py-4 text-lg font-black text-slate-950 shadow-xl transition hover:-translate-y-0.5 hover:bg-amber-300">Mulai Jelajahi Ebook <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                <button @click="openHomeEbookShelf('gratis')" class="rounded-xl border border-white/30 bg-white/10 px-8 py-4 font-bold text-white transition hover:bg-white/20"><i class="fa-solid fa-gift mr-2"></i>Lihat Penawaran Gratis</button>
+            </div>
+            <p class="mt-5 text-xs text-blue-100/80">Pilih materi sesuai kebutuhan. Tidak ada janji hasil instan—yang terpenting adalah belajar dan menerapkannya dengan konsisten.</p>
+        </div>
+
+<!-- ================= MODAL ETALASE EBOOK CTA HOME ================= -->
+<div
+    x-cloak
+    x-show="showHomeEbookShelf"
+    x-transition.opacity
+    @keydown.escape.window="closeHomeEbookShelf()"
+    @click.self="closeHomeEbookShelf()"
+    class="fixed inset-0 z-[9970] flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-6"
+    style="display:none;"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Etalase ebook berdasarkan kategori"
+>
+    <section x-show="showHomeEbookShelf" x-transition class="flex max-h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl bg-slate-50 shadow-2xl">
+        <header class="relative overflow-hidden bg-gradient-to-r from-slate-950 via-blue-950 to-blue-800 px-5 py-6 text-white sm:px-8 sm:py-8">
+            <div class="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-blue-400/20 blur-3xl"></div>
+            <div class="relative flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-amber-300">Etalase pilihan IdeBisnisPro</p>
+                    <h2 class="mt-2 text-2xl font-black sm:text-3xl" x-text="homeShelfTitle"></h2>
+                    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100" x-text="homeShelfDescription"></p>
+                </div>
+                <button type="button" @click="closeHomeEbookShelf()" aria-label="Tutup etalase" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+        </header>
+
+        <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-7">
+            <div x-show="homeShelfLoading" class="py-14 text-center text-slate-500">
+                <i class="fa-solid fa-spinner fa-spin mb-3 text-3xl text-blue-600"></i>
+                <p class="font-semibold">Memuat pilihan ebook dari database...</p>
+            </div>
+            <div x-show="homeShelfError" x-cloak class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
+                <i class="fa-solid fa-circle-info mb-3 text-2xl text-amber-600"></i>
+                <p class="font-semibold text-amber-900" x-text="homeShelfError"></p>
+                <button type="button" @click="closeHomeEbookShelf(); currentView = 'ebook'; loadEbooks();" class="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 font-bold text-white hover:bg-blue-700">Buka Katalog Lengkap</button>
+            </div>
+
+            <template x-if="!homeShelfLoading && !homeShelfError">
+                <div>
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900">Produk yang tersedia</h3>
+                            <p class="mt-1 text-xs text-slate-500">Data judul, sampul, harga, dan ketersediaan mengikuti katalog database.</p>
+                        </div>
+                        <span class="rounded-full bg-blue-100 px-3 py-1.5 text-xs font-bold text-blue-800" x-text="homeShelfBooks().length + ' produk'"></span>
+                    </div>
+
+                    <div x-show="homeShelfBooks().length > 0" class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+                        <template x-for="book in homeShelfBooks()" :key="book.id">
+                            <article class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                                <div class="relative aspect-[3/4] overflow-hidden bg-white">
+                                    <img :src="book.image" :alt="book.title" loading="lazy" class="h-full w-full object-contain" @error="$event.target.onerror = null; $event.target.src = 'https://oueeehmoihvdlijfhpdg.supabase.co/storage/v1/object/public/images/placeholder-ebook.svg'">
+                                    <span x-show="book.isFree" class="absolute left-2 top-2 rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-extrabold text-white">GRATIS</span>
+                                </div>
+                                <div class="flex flex-1 flex-col p-3 sm:p-4">
+                                    <p class="mb-1 text-[10px] font-bold uppercase tracking-wide text-blue-600" x-text="book.categoryName"></p>
+                                    <h4 class="line-clamp-2 min-h-[2.5rem] text-sm font-extrabold leading-snug text-slate-900" x-text="book.title"></h4>
+                                    <p class="mt-2 line-clamp-2 flex-1 text-xs leading-relaxed text-slate-500" x-text="book.desc"></p>
+                                    <div class="mt-3 border-t border-slate-100 pt-3">
+                                        <p class="text-base font-black text-blue-700" x-text="book.price"></p>
+                                        <p x-show="book.originalPrice" class="text-xs text-slate-400 line-through" x-text="book.originalPrice"></p>
+                                        <div class="mt-3 grid grid-cols-1 gap-2">
+                                            <button type="button" @click="openHomeShelfDetail(book)" class="rounded-lg border border-blue-600 px-2 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-50">Lihat Detail</button>
+                                            <button type="button" @click="openHomeShelfCheckout(book)" class="rounded-lg bg-blue-600 px-2 py-2 text-xs font-bold text-white transition hover:bg-blue-700" x-text="book.isFree ? 'Ambil Ebook' : 'Beli Ebook'"></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </template>
+                    </div>
+
+                    <div x-show="homeShelfBooks().length === 0" class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-14 text-center">
+                        <i class="fa-solid fa-book-open mb-3 text-3xl text-slate-300"></i>
+                        <h3 class="font-bold text-slate-700">Belum ada ebook pada kategori ini</h3>
+                        <p class="mt-1 text-sm text-slate-500">Silakan lihat katalog lengkap atau kunjungi kembali setelah produk ditambahkan admin.</p>
+                    </div>
+                </div>
+            </template>
+        </div>
+        <footer class="flex flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <button type="button" @click="closeHomeEbookShelf()" class="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">Kembali ke Halaman Home</button>
+            <button type="button" @click="closeHomeEbookShelf(); currentView = 'ebook'; scrollToTop();" class="rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700">Lihat Semua Kategori <i class="fa-solid fa-arrow-right ml-2"></i></button>
+        </footer>
+    </section>
+</div>
+    </section>
+</div>

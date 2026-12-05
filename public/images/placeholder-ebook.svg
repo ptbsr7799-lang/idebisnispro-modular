@@ -1,0 +1,21 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#176b4d"></stop>
+      <stop offset="100%" stop-color="#103c30"></stop>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" rx="24" fill="url(#bg)"></rect>
+  <circle cx="500" cy="110" r="170" fill="#ffffff" opacity=".06"></circle>
+  <circle cx="80" cy="700" r="200" fill="#ffffff" opacity=".05"></circle>
+  <rect x="105" y="130" width="390" height="500" rx="18" fill="#ffffff" opacity=".10" stroke="#ffffff" stroke-opacity=".4" stroke-width="2"></rect>
+  <rect x="135" y="160" width="330" height="440" rx="12" fill="#ffffff" opacity=".08"></rect>
+  <path d="M210 290 L300 240 L390 290 L390 420 L300 470 L210 420 Z" fill="#f2a65a"></path>
+  <path d="M300 240 L300 470 L390 420 L390 290 Z" fill="#d88b43"></path>
+  <path d="M210 290 L300 340 L390 290" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"></path>
+  <path d="M300 340 L300 470" fill="none" stroke="#ffffff" stroke-width="8"></path>
+  <text x="300" y="535" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#ffffff" text-anchor="middle">EBOOK BISNIS</text>
+  <text x="300" y="570" font-family="Arial, sans-serif" font-size="17" fill="#dcece4" text-anchor="middle">IdeBisnisPro</text>
+  <text x="300" y="715" font-family="Arial, sans-serif" font-size="16" fill="#ffffff" opacity=".8" text-anchor="middle">Pusat Belajar dan Pengembangan Usaha</text>
+</svg>

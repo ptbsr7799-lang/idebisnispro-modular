@@ -1,0 +1,334 @@
+
+<!-- ================= VIEW: EBOOK STORE ================= -->
+<div
+    x-show="currentView === 'ebook'"
+    x-init="loadEbooks()"
+    x-transition.opacity
+    class="w-full min-h-screen"
+>
+
+    <!-- HEADER KATALOG FULL WIDTH DARI ATAS -->
+    <section
+        class="relative w-full text-white bg-gradient-to-br from-slate-900 to-brand-900 py-16 px-4 text-center"
+        style="margin-top:0;"
+    >
+        <div class="max-w-7xl mx-auto">
+            <span class="text-accent-500 font-bold text-sm uppercase tracking-widest">
+                Katalog Lengkap
+            </span>
+
+            <h1 class="text-4xl md:text-5xl font-black mt-3 mb-4">
+                Ebook Bisnis Premium
+            </h1>
+
+            <p class="text-lg text-slate-300 max-w-2xl mx-auto">
+                Pilih panduan yang sesuai dengan tahap bisnis Anda.
+                Investasi sekali, akses selamanya.
+            </p>
+        </div>
+    </section>
+
+    <!-- KONTEN KATALOG EBOOK -->
+    <div class="max-w-7xl mx-auto px-4 py-12">
+
+    
+<!-- Filter Kategori Ebook -->
+<div class="flex flex-wrap justify-center gap-3 mb-10">
+    <template x-for="category in ebookCategories" :key="category">
+        <button
+            type="button"
+            @click="filterEbooksByCategory(category)"
+            class="px-5 py-2 rounded-full font-semibold text-sm transition-all duration-200 border"
+            :class="selectedEbookCategory === category
+                ? 'bg-brand-600 text-white border-brand-600 shadow-md'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-brand-600 hover:text-brand-700'"
+            x-text="category"
+        ></button>
+    </template>
+</div>
+
+
+    <!-- Status loading -->
+    <div
+        x-show="ebooksLoading && ebooks.length === 0"
+        class="py-12 text-center"
+    >
+        <i class="fa-solid fa-spinner fa-spin text-3xl text-brand-600 mb-4"></i>
+        <p class="text-slate-500">Memuat katalog ebook dari database...</p>
+    </div>
+
+    <!-- Pesan error -->
+    <div
+        x-show="ebooksError"
+        x-cloak
+        class="bg-red-50 border border-red-200 rounded-xl p-6 text-center mb-8"
+    >
+        <i class="fa-solid fa-circle-exclamation text-red-500 text-2xl mb-3"></i>
+
+        <p class="text-red-700 font-semibold" x-text="ebooksError"></p>
+
+        <button
+            type="button"
+            @click="loadEbooks()"
+            class="mt-4 px-5 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition"
+        >
+            Coba Lagi
+        </button>
+    </div>
+
+    <!-- Jumlah ebook -->
+    <div
+        x-show="!ebooksLoading && !ebooksError && ebooks.length > 0"
+        class="mb-6 text-sm text-slate-500"
+    >
+        Menampilkan
+        <strong x-text="ebooks.length"></strong>
+        ebook dari katalog.
+    </div>
+
+    <!-- Daftar ebook dari API -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <template x-for="book in filteredEbooks()" :key="book.id">
+            <div
+                class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden flex flex-col hover:shadow-xl transition duration-300 group"
+            >
+                <!-- Sampul -->
+                <div class="h-56 bg-slate-200 relative overflow-hidden">
+                    <img
+					:src="book.image || 'https://oueeehmoihvdlijfhpdg.supabase.co/storage/v1/object/public/images/placeholder-ebook.svg.svg'"
+					:alt="book.title || 'Sampul ebook bisnis'"
+					class="w-full h-full object-cover"
+					loading="lazy"
+					@error="$event.target.onerror = null; $event.target.src = 'https://oueeehmoihvdlijfhpdg.supabase.co/storage/v1/object/public/images/placeholder-ebook.svg.svg'"
+					>
+
+                    <div class="absolute top-3 right-3">
+                        <span
+                            class="px-3 py-1 rounded-full text-xs font-bold shadow-sm"
+                            :class="book.levelColor"
+                            x-text="book.level"
+                        ></span>
+                    </div>
+
+                    <template x-if="book.isFree">
+                        <div class="absolute top-3 left-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm">
+                                GRATIS
+                            </span>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Informasi ebook -->
+                <div class="p-6 flex-1 flex flex-col">
+                    <h3
+                        class="font-bold text-lg mb-2 text-slate-900 leading-snug"
+                        x-text="book.title"
+                    ></h3>
+
+                    <p
+                        class="text-slate-500 text-sm mb-6 flex-1 line-clamp-3"
+                        x-text="book.desc"
+                    ></p>
+					
+<!-- Area Harga dan Tombol Ebook -->
+<div class="mt-4 w-full border-t border-slate-100 pt-4">
+
+    <!-- Harga: satu baris penuh -->
+    <div class="flex w-full flex-col items-start gap-1">
+        <span
+            class="text-xl font-extrabold text-brand-600"
+            x-text="book.price">
+        </span>
+
+        <span
+            x-show="book.originalPrice"
+            class="text-sm text-slate-400 line-through"
+            x-text="book.originalPrice">
+        </span>
+    </div>
+
+    <!-- Tombol: berada di bawah harga -->
+    <div class="mt-4 flex w-full flex-col gap-2">
+        <button
+            type="button"
+            @click="openEbookDetail(book)"
+            class="w-full rounded-xl border border-brand-600 px-4 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-brand-50">
+            Lihat Detail
+        </button>
+
+        <button
+            type="button"
+            @click="openCheckout(book)"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-600">
+            <span x-text="book.isFree ? 'Ambil' : 'Beli'"></span>
+            <i class="fa-solid fa-cart-shopping"></i>
+        </button>
+    </div>
+
+</div>
+
+                    
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <!-- Katalog kosong -->
+    <div
+        x-show="!ebooksLoading && !ebooksError && ebooksLoaded && ebooks.length === 0"
+        class="py-12 text-center"
+    >
+        <i class="fa-solid fa-book-open text-4xl text-slate-300 mb-4"></i>
+        <p class="text-slate-500">Belum ada ebook di katalog.</p>
+    </div>
+</div>
+
+<!-- ================= MODAL DETAIL EBOOK ================= -->
+<div
+    x-cloak
+    x-show="showEbookDetailModal"
+    x-transition.opacity
+    @keydown.escape.window="closeEbookDetail()"
+    @click.self="closeEbookDetail()"
+    class="fixed inset-0 z-[9990] flex items-center justify-center bg-slate-950/70 p-3 sm:p-6"
+    style="display: none;"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Detail ebook"
+>
+    <div
+        x-show="showEbookDetailModal"
+        x-transition
+        class="relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+    >
+        <!-- Header modal -->
+        <div class="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-brand-600">
+                    Detail Ebook
+                </p>
+                <h2 class="mt-1 text-lg font-bold text-slate-900">
+                    Informasi Ebook
+                </h2>
+            </div>
+
+            <button
+                type="button"
+                @click="closeEbookDetail()"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
+                aria-label="Tutup detail ebook"
+            >
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Isi modal -->
+        <div
+            class="overflow-y-auto overscroll-contain"
+            x-show="ebookDetailItem"
+        >
+            <div class="grid grid-cols-1 gap-6 p-5 sm:grid-cols-[260px_minmax(0,1fr)] sm:gap-8 sm:p-7">
+
+                <!-- Sampul ebook -->
+                <div>
+                    <div class="mx-auto max-w-[260px] overflow-hidden rounded-xl bg-slate-100 shadow-md">
+                        <img
+                            :src="ebookDetailItem?.image || 'https://oueeehmoihvdlijfhpdg.supabase.co/storage/v1/object/public/images/placeholder-ebook.svg'"
+                            :alt="ebookDetailItem?.title || 'Sampul ebook'"
+                            class="aspect-[3/4] w-full object-cover"
+                            @error="$event.target.onerror = null; $event.target.src = 'https://oueeehmoihvdlijfhpdg.supabase.co/storage/v1/object/public/images/placeholder-ebook.svg'"
+                        >
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap justify-center gap-2">
+                        <span
+                            class="rounded-full px-3 py-1 text-xs font-bold"
+                            :class="ebookDetailItem?.levelColor"
+                            x-text="ebookDetailItem?.level"
+                        ></span>
+
+                        <template x-if="ebookDetailItem?.isFree">
+                            <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+                                GRATIS
+                            </span>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Informasi ebook -->
+                <div class="flex min-w-0 flex-col">
+                    <h3
+                        class="text-2xl font-extrabold leading-tight text-slate-900 sm:text-3xl"
+                        x-text="ebookDetailItem?.title"
+                    ></h3>
+
+                    <p
+                        class="mt-4 whitespace-pre-line break-words text-sm leading-7 text-slate-600 sm:text-base"
+                        x-text="ebookDetailItem?.desc"
+                    ></p>
+
+                    <div class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Harga Ebook
+                        </p>
+
+                        <div class="mt-2 flex flex-wrap items-center gap-3">
+                            <span
+                                class="text-2xl font-extrabold text-brand-600"
+                                x-text="ebookDetailItem?.price"
+                            ></span>
+
+                            <span
+                                x-show="ebookDetailItem?.originalPrice"
+                                class="text-sm text-slate-400 line-through"
+                                x-text="ebookDetailItem?.originalPrice"
+                            ></span>
+                        </div>
+
+                        <p class="mt-2 text-xs leading-5 text-slate-500">
+                            Informasi harga mengikuti katalog ebook yang tersedia.
+                        </p>
+                    </div>
+
+                    <!-- Tombol aksi -->
+<div class="mt-6 flex flex-col gap-3 sm:flex-row">
+
+    <!-- Beli / Ambil Ebook -->
+    <button
+        type="button"
+        @click="buyEbookFromDetail()"
+        class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 font-bold text-white transition hover:bg-brand-700"
+    >
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span x-text="ebookDetailItem?.isFree ? 'Ambil Ebook Gratis' : 'Beli Ebook'"></span>
+    </button>
+
+    <!-- Bagikan Ebook -->
+    <button
+        type="button"
+        @click="shareEbookDetail()"
+        class="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-5 py-3 font-bold text-brand-700 transition hover:bg-brand-100"
+    >
+        <i class="fa-solid fa-share-nodes"></i>
+        Bagikan
+    </button>
+
+    <!-- Kembali -->
+    <button
+        type="button"
+        @click="closeEbookDetail()"
+        class="rounded-xl border border-slate-200 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
+    >
+        Kembali ke Katalog
+    </button>
+
+</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- =============== AKHIR MODAL DETAIL EBOOK =============== -->
+
+</div>

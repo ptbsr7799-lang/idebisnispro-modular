@@ -1,0 +1,1256 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum AdminPosition {
+  SUPER_ADMIN
+  OPERATIONS
+  FINANCE
+  PRODUCTS
+  MARKETING
+  CUSTOMER_SERVICE
+}
+
+enum OAuthProvider {
+  GOOGLE
+  FACEBOOK
+}
+
+enum MemberStatus {
+  FREE
+  AKTIF
+}
+
+enum AgentLevel {
+  FREE
+  PREMIUM
+  ADVANCE
+  ULTIMATE
+}
+
+enum AgentVoucherDiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum AgentContractStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum AgentContractType {
+  NEW
+  UPGRADE
+  RENEWAL
+  DOWNGRADE
+  UPGRADE_AFTER_GRACE
+  RENEWAL_AFTER_GRACE
+}
+
+enum AgentQuotaLedgerType {
+  GRANT
+  USAGE
+  CARRYOVER_IN
+  CARRYOVER_OUT
+  EXPIRED
+  ADJUSTMENT
+}
+
+enum EbookReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+enum EbookAnalyticsEventType {
+  PRODUCT_CLICK
+  BUY_CLICK
+  CHECKOUT_STARTED
+}
+
+enum EbookCategory {
+  UMUM
+  LEVEL_1_PEMULA
+  LEVEL_2_AUTOPILOT
+  LEVEL_3_EKSPANSI
+  LEVEL_4_IPO
+}
+
+enum NewsCategory {
+  PASAR_SAHAM
+  HARGA_SEMBAKO
+  RESEP_MASAKAN
+  EDUKASI
+  DUNIA_USAHA
+}
+
+enum NewsStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum OrderStatus {
+  PENDING_QRIS
+  WAITING_ADMIN_VERIFICATION
+  PAID
+  REJECTED
+  EXPIRED
+}
+
+enum AgentQuotaReservationStatus {
+  RESERVED
+  CONSUMED
+  RELEASED
+}
+
+enum MarketingAssetType {
+  BANNER
+  EBOOK_MOCKUP
+  QUOTE_POSTER
+  SHORT_VIDEO
+  INSTAGRAM_CAPTION
+  X_THREAD
+  WHATSAPP_BROADCAST
+  REVIEW_SCRIPT
+  LEAD_MAGNET
+}
+
+model User {
+  id                String       @id
+  name              String
+  email             String       @unique
+  emailVerifiedAt   DateTime?    @db.Timestamptz(6)
+  phone             String?
+  address           String?
+  bankName          String?
+  bankAccountNumber String?
+  bankAccountName   String?
+  passwordHash      String?
+  role              UserRole        @default(USER)
+  adminPosition     AdminPosition?
+  memberStatus      MemberStatus @default(FREE)
+  agentLevel        AgentLevel   @default(FREE)
+  contractEnd       DateTime?    @db.Timestamptz(6)
+  referralCode      String       @unique
+  referredById      String?
+  createdAt         DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  referredBy User?  @relation("UserReferrals", fields: [referredById], references: [id])
+  referrals  User[] @relation("UserReferrals")
+  oauthAccounts OAuthAccount[]
+  
+  orders              Order[]
+  passwordResetTokens PasswordResetToken[]
+  savedEbooks         SavedEbook[]
+  readingProgress     EbookReadingProgress[]
+  forumThreads        ForumThread[]
+  forumPosts          ForumPost[]
+  commissions         Commission[]         @relation("CommissionAgent")
+  withdrawals         Withdrawal[]
+  monthlyPersonalBonuses MonthlyPersonalBonus[]
+  personalBonusVouchers PersonalBonusVoucher[]
+  featureEntitlements UserFeatureEntitlement[]
+  businessToolWorkspaces BusinessToolWorkspace[]
+  businessToolAnalysisJobs BusinessToolAnalysisJob[]
+  businessLocationToolUsages BusinessLocationToolUsage[]
+  pointWallet PointWallet?
+  pointTransactions PointTransaction[]
+  pointPurchases PointPurchase[]
+  supportConversations SupportConversation[]
+
+  articleComments ArticleComment[]
+  ebookReviews    EbookReview[]
+  articleLikes    ArticleLike[]
+
+  agentContracts         AgentContract[]
+  agentVouchers          AgentVoucher[]
+  agentQuotaLedger       AgentQuotaLedger[]
+  agentVoucherUsages     AgentVoucherUsage[]
+  agentOrders            Order[]                     @relation("OrderVoucherAgent")
+  royaltyDistributions   YearlyRoyaltyDistribution[]
+  agentQuotaReservations AgentQuotaReservation[]
+
+  @@map("User")
+}
+
+model Category {
+  id   BigInt  @id @default(autoincrement()) @db.BigInt
+  Name String?
+
+  @@map("Category")
+}
+
+model EbookCategoryItem {
+  id          String   @id
+  name        String
+  slug        String   @unique
+  description String?
+  parentId    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  parent   EbookCategoryItem?  @relation("EbookCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children EbookCategoryItem[] @relation("EbookCategoryTree")
+  ebooks   Ebook[]
+
+  @@unique([parentId, name])
+  @@index([parentId, sortOrder])
+  @@map("EbookCategoryItem")
+}
+
+model Ebook {
+  id            String             @id
+  title         String
+  slug          String             @unique
+  description   String
+  price         Int                @default(0)
+  discountPrice Int?
+  category      EbookCategory
+  categoryId    String?
+  categoryInfo  EbookCategoryItem? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  pdfUrl        String
+  htmlUrl       String?
+  coverUrl      String
+
+  isFree        Boolean  @default(false)
+  productType   String   @default("SINGLE")
+  bundleProductIds String[] @default([])
+  bundleFeatures Json?
+  views         Int      @default(0)
+  likes         Int      @default(0)
+  showViews     Boolean  @default(true)
+  showSales     Boolean  @default(true)
+  showRating       Boolean  @default(true)
+  showTestimonials Boolean  @default(true)
+  reviewsEnabled   Boolean  @default(true)
+  cornerBadgeEnabled Boolean @default(false)
+  cornerBadgeText String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  orderItems OrderItem[]
+  savedBy    SavedEbook[]
+  readingProgress EbookReadingProgress[]
+  reviews          EbookReview[]
+  viewEvents       EbookView[]
+  analyticsEvents  EbookAnalyticsEvent[]
+
+  @@map("Ebook")
+}
+
+
+model EbookReview {
+  id            String            @id
+  ebookId       String
+  userId        String
+  rating        Int
+  content       String
+  status        EbookReviewStatus @default(PENDING)
+  moderatedAt   DateTime?         @db.Timestamptz(6)
+  moderatedById String?
+  createdAt     DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime          @default(now()) @updatedAt @db.Timestamptz(6)
+
+  ebook Ebook @relation(fields: [ebookId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([ebookId, userId])
+  @@index([ebookId, status, createdAt])
+  @@index([userId, createdAt])
+  @@map("EbookReview")
+}
+
+model EbookView {
+  id         String   @id
+  ebookId    String
+  visitorKey String
+  viewedAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  ebook Ebook @relation(fields: [ebookId], references: [id], onDelete: Cascade)
+
+  @@unique([ebookId, visitorKey])
+  @@index([ebookId, viewedAt])
+  @@map("EbookView")
+}
+
+model EbookAnalyticsEvent {
+  id         String                  @id
+  ebookId    String
+  eventType  EbookAnalyticsEventType
+  visitorKey String
+  orderId    String?
+  source     String?
+  medium     String?
+  campaign   String?
+  term       String?
+  content    String?
+  referrer   String?
+  createdAt  DateTime                @default(now()) @db.Timestamptz(6)
+
+  ebook Ebook  @relation(fields: [ebookId], references: [id], onDelete: Cascade)
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([ebookId, eventType, createdAt])
+  @@index([visitorKey, createdAt])
+  @@index([orderId])
+  @@index([source, medium, campaign, createdAt])
+  @@map("EbookAnalyticsEvent")
+}
+
+model Article {
+  id                String       @id
+  title             String
+  slug              String       @unique
+  content           String
+  category          NewsCategory
+  imageUrl          String?
+  imageAlt          String?
+  seoTitle          String?
+  metaDescription   String?
+  focusKeyword      String?
+  secondaryKeywords String?
+  tags              String?
+  socialHashtags    String?
+  socialCaption     String?
+  sources           String?
+  internalLinks     String?
+  publishedAt       DateTime     @default(now()) @db.Timestamptz(6)
+  createdAt         DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  comments ArticleComment[]
+  likes    ArticleLike[]
+  views    ArticleView[]
+
+  @@map("Article")
+}
+
+model News {
+  id          String       @id
+  title       String
+  slug        String       @unique
+  excerpt     String
+  content     String
+  category    NewsCategory
+  imageUrl    String?
+  imageAlt    String?
+  status      NewsStatus   @default(DRAFT)
+  publishedAt DateTime?    @db.Timestamptz(6)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@index([status, publishedAt])
+  @@index([category, status])
+  @@map("News")
+}
+
+enum ForumContentStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+enum ArticleCommentStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+model ArticleComment {
+  id            String               @id
+  articleId     String
+  userId        String
+  content       String
+  status        ArticleCommentStatus @default(PENDING)
+  moderatedAt   DateTime?            @db.Timestamptz(6)
+  moderatedById String?
+  createdAt     DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime             @default(now()) @updatedAt @db.Timestamptz(6)
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([articleId, status, createdAt])
+  @@index([userId, createdAt])
+  @@map("ArticleComment")
+}
+
+model ArticleLike {
+  id        String   @id
+  articleId String
+  userId    String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, userId])
+  @@index([articleId])
+  @@map("ArticleLike")
+}
+
+model ArticleView {
+  id         String   @id
+  articleId  String
+  visitorKey String
+  viewedAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, visitorKey])
+  @@index([articleId, viewedAt])
+  @@map("ArticleView")
+}
+
+model Commission {
+  id        String   @id
+  agentId   String
+  orderId   String
+  amount    Int
+  type      String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  agent User  @relation("CommissionAgent", fields: [agentId], references: [id])
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@unique([orderId, agentId, type], map: "Commission_orderId_agentId_type_key")
+  @@map("Commission")
+}
+
+model Withdrawal {
+  id                String    @id
+  userId            String
+  amount            Int
+  status            String    @default("PENDING")
+  bankName          String
+  bankAccountNumber String
+  bankAccountName   String
+  notes             String?
+  processedBy       String?
+  processedAt       DateTime? @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  approvedBy String?
+  approvedAt DateTime? @db.Timestamptz(6)
+
+  paidBy    String?
+  paidAt    DateTime? @db.Timestamptz(6)
+
+  rejectedBy String?
+  rejectedAt DateTime? @db.Timestamptz(6)
+  
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@map("Withdrawal")
+}
+
+model AgentVoucher {
+  id            String                   @id
+  agentId       String
+  code          String                   @unique
+  discountType  AgentVoucherDiscountType
+  discountValue Int
+  maxUsage      Int?
+  usedCount     Int                      @default(0)
+  startsAt      DateTime?                @db.Timestamptz(6)
+  expiresAt     DateTime?                @db.Timestamptz(6)
+  isActive      Boolean                  @default(true)
+  createdAt     DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime                 @updatedAt @db.Timestamptz(6)
+
+  agent        User                    @relation(fields: [agentId], references: [id])
+  orders       Order[]
+  usages       AgentVoucherUsage[]
+  reservations AgentQuotaReservation[]
+
+  @@index([agentId, isActive])
+  @@map("AgentVoucher")
+}
+
+model AgentVoucherUsage {
+  id             String   @id
+  voucherId      String
+  agentId        String
+  orderId        String   @unique
+  discountAmount Int
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  voucher AgentVoucher @relation(fields: [voucherId], references: [id])
+  agent   User         @relation(fields: [agentId], references: [id])
+  order   Order        @relation(fields: [orderId], references: [id])
+
+  @@index([agentId, createdAt])
+  @@map("AgentVoucherUsage")
+}
+
+model AgentQuotaLedger {
+  id         String               @id
+  agentId    String
+  contractId String
+  orderId    String?              @unique
+  type       AgentQuotaLedgerType
+  delta      Int
+  notes      String?
+  createdAt  DateTime             @default(now()) @db.Timestamptz(6)
+
+  agent    User          @relation(fields: [agentId], references: [id])
+  contract AgentContract @relation(fields: [contractId], references: [id])
+  order    Order?        @relation(fields: [orderId], references: [id])
+
+  @@index([agentId, createdAt])
+  @@index([contractId, createdAt])
+  @@map("AgentQuotaLedger")
+}
+
+model YearlyRoyaltyDistribution {
+  id        String   @id
+  poolId    String
+  agentId   String
+  shares    Int
+  amount    Int
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  pool  YearlyRoyaltyPool @relation(fields: [poolId], references: [id])
+  agent User              @relation(fields: [agentId], references: [id])
+
+  @@unique([poolId, agentId])
+  @@index([agentId, createdAt])
+  @@map("YearlyRoyaltyDistribution")
+}
+
+model AgentContract {
+  id              String              @id
+  userId          String
+  packageLevel    AgentLevel
+  contractType    AgentContractType?
+  contractPrice   Int
+  startAt         DateTime            @db.Timestamptz(6)
+  endAt           DateTime            @db.Timestamptz(6)
+  renewalDeadline DateTime            @db.Timestamptz(6)
+  quotaGranted    Int
+  quotaCarryIn    Int                 @default(0)
+  status          AgentContractStatus @default(PENDING)
+  paymentOrderId  String?             @unique
+  activatedAt     DateTime?           @db.Timestamptz(6)
+  createdAt       DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime            @updatedAt @db.Timestamptz(6)
+
+  user         User                    @relation(fields: [userId], references: [id])
+  quotaLedger  AgentQuotaLedger[]
+  paymentOrder Order?                  @relation("AgentContractPayment", fields: [paymentOrderId], references: [id])
+  reservations AgentQuotaReservation[]
+
+  @@index([userId, status, endAt])
+  @@map("AgentContract")
+}
+
+model Order {
+  id                           String      @id
+  userId                       String
+  totalAmount                  Int
+  status                       OrderStatus @default(PENDING_QRIS)
+  paymentMethod                String?
+  qrisImageUrl                 String?
+  proofImageUrl                String?
+  verifiedByAdminId            String?
+  verifiedAt                   DateTime?   @db.Timestamptz(6)
+  notes                        String?
+  baseAmount                   Int?
+  voucherDiscountAmount        Int         @default(0)
+  voucherId                    String?
+  voucherCode                  String?
+  voucherAgentId               String?
+  agentCommissionRate          Int?
+  agentCommissionBaseAmount    Int?
+  agentCommissionAmount        Int         @default(0)
+  referralCommissionBaseAmount Int?
+  bonusSettingsSnapshot        Json?
+  midtransToken                String?
+  midtransRedirectUrl           String?
+  midtransTransactionId        String?
+  midtransTransactionStatus    String?
+  midtransPaymentType           String?
+  midtransPaidAt                DateTime?   @db.Timestamptz(6)
+  midtransLastNotificationAt    DateTime?   @db.Timestamptz(6)
+  midtransRequestLockedAt       DateTime?   @db.Timestamptz(6)
+  createdAt                    DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt                    DateTime    @default(now()) @updatedAt @db.Timestamptz(6)
+
+  user        User         @relation(fields: [userId], references: [id])
+  items       OrderItem[]
+  commissions Commission[]
+  analyticsEvents EbookAnalyticsEvent[]
+  featureEntitlements UserFeatureEntitlement[]
+
+  voucher          AgentVoucher?          @relation(fields: [voucherId], references: [id])
+  personalBonusVoucher PersonalBonusVoucher? @relation(fields: [personalBonusVoucherId], references: [id])
+  personalBonusVoucherUsage PersonalBonusVoucherUsage?
+  personalBonusVoucherId String?
+  personalBonusVoucherCode String?
+  voucherAgent     User?                  @relation("OrderVoucherAgent", fields: [voucherAgentId], references: [id])
+  quotaUsage       AgentQuotaLedger?
+  voucherUsage     AgentVoucherUsage?
+  agentContract    AgentContract?         @relation("AgentContractPayment")
+  quotaReservation AgentQuotaReservation?
+
+  @@map("Order")
+}
+
+model OrderItem {
+  id      String @id
+  orderId String
+  ebookId String
+  price   Int
+  bundleSnapshot Json?
+
+  order Order @relation(fields: [orderId], references: [id])
+  ebook Ebook @relation(fields: [ebookId], references: [id])
+
+  @@map("OrderItem")
+}
+
+model PendingEmailVerification {
+  id           String   @id
+  name         String
+  email        String   @unique
+  passwordHash String
+  referralCode String?
+  otpHash      String
+  expiresAt    DateTime @db.Timestamptz(6)
+  attempts     Int      @default(0)
+  resendCount  Int      @default(0)
+  lastSentAt   DateTime @default(now()) @db.Timestamptz(6)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([expiresAt])
+  @@map("PendingEmailVerification")
+}
+
+model PasswordResetToken {
+  id        String   @id
+  token     String   @unique
+  userId    String
+  expires   DateTime @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("PasswordResetToken")
+}
+
+model SavedEbook {
+  id         String   @id
+  userId     String
+  ebookId    String
+  isFavorite Boolean  @default(false)
+  isHidden   Boolean  @default(false)
+  savedAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  user  User  @relation(fields: [userId], references: [id])
+  ebook Ebook @relation(fields: [ebookId], references: [id])
+
+  @@unique([userId, ebookId], map: "SavedEbook_userId_ebookId_unique")
+  @@map("SavedEbook")
+}
+
+model ForumThread {
+  id             String   @id
+  title          String
+  slug           String   @unique
+  body           String
+  authorId       String
+  status         ForumContentStatus @default(APPROVED)
+  moderatedAt    DateTime? @db.Timestamptz(6)
+  moderatedById  String?
+  lastActivityAt DateTime @default(now()) @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  author User        @relation(fields: [authorId], references: [id])
+  posts  ForumPost[]
+
+  @@index([status, lastActivityAt])
+  @@map("ForumThread")
+}
+
+model ForumPost {
+  id            String             @id
+  threadId      String
+  authorId      String
+  parentId      String?
+  body          String
+  status        ForumContentStatus @default(APPROVED)
+  moderatedAt   DateTime?          @db.Timestamptz(6)
+  moderatedById String?
+  createdAt     DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime           @default(now()) @updatedAt @db.Timestamptz(6)
+
+  thread  ForumThread @relation(fields: [threadId], references: [id])
+  author  User        @relation(fields: [authorId], references: [id])
+  parent  ForumPost?  @relation("ForumPostReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies ForumPost[] @relation("ForumPostReplies")
+
+  @@index([threadId, status, createdAt])
+  @@index([parentId, status, createdAt])
+  @@map("ForumPost")
+}
+
+model YearlyRoyaltyPool {
+  id              String    @id
+  year            Int       @unique
+  totalNetProfit  Int
+  totalShares     Int       @default(0)
+  valuePerShare   Int       @default(0)
+
+  // Tanggal penentuan hak agen, disimpan dalam UTC.
+  determinationAt DateTime? @db.Timestamptz(6)
+
+  // Admin yang melakukan finalisasi.
+  finalizedBy     String?
+
+  // Snapshot data kontrak, paket, saham, dan perhitungan.
+  // Digunakan untuk kebutuhan audit historis.
+  auditSnapshot   Json?
+
+  // Waktu finalisasi pembagian hasil.
+  distributedAt   DateTime? @db.Timestamptz(6)
+
+  createdAt       DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  distributions YearlyRoyaltyDistribution[]
+
+  @@map("YearlyRoyaltyPool")
+}
+
+model ContentFilterWord {
+  id        String   @id
+  word      String   @unique
+  category  String   @default("GENERAL")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@index([isActive])
+  @@index([category, isActive])
+  @@map("ContentFilterWord")
+}
+
+model AgentQuotaReservation {
+  id             String                      @id
+  agentId        String
+  contractId     String
+  orderId        String                      @unique
+  voucherId      String?
+  discountAmount Int                         @default(0)
+  status         AgentQuotaReservationStatus @default(RESERVED)
+  createdAt      DateTime                    @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime                    @updatedAt @db.Timestamptz(6)
+  resolvedAt     DateTime?                   @db.Timestamptz(6)
+
+  agent    User          @relation(fields: [agentId], references: [id])
+  contract AgentContract @relation(fields: [contractId], references: [id])
+  order    Order         @relation(fields: [orderId], references: [id])
+  voucher  AgentVoucher? @relation(fields: [voucherId], references: [id])
+
+  @@index([agentId, status])
+  @@index([contractId, status])
+  @@index([voucherId, status])
+  @@map("AgentQuotaReservation")
+}
+
+model AgentPackage {
+  level            AgentLevel @id
+  name             String
+  price            Int
+  quota            Int
+  commissionRate   Int
+  profitShareUnits Int        @default(0)
+  contractMonths   Int        @default(12)
+  isActive         Boolean    @default(true)
+  sortOrder        Int        @default(0)
+  createdAt        DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime   @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@map("AgentPackage")
+}
+
+
+model MonthlyPersonalBonus {
+  id        String   @id
+  userId    String
+  year      Int
+  month     Int
+  turnover  Int      @default(0)
+  rate      Float    @default(0)
+  amount    Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, year, month])
+  @@index([year, month])
+  @@index([userId, createdAt])
+  @@map("MonthlyPersonalBonus")
+}
+
+model PersonalBonusVoucher {
+  id                    String   @id
+  userId                String
+  code                  String   @unique
+  bonusBaseAmount       Int
+  discountRate          Float
+  maxDiscountAmount     Int
+  usedDiscountAmount    Int      @default(0)
+  reservedDiscountAmount Int     @default(0)
+  isActive              Boolean  @default(true)
+  expiresAt             DateTime? @db.Timestamptz(6)
+  createdAt             DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @db.Timestamptz(6)
+
+  user   User                        @relation(fields: [userId], references: [id])
+  orders Order[]
+  usages PersonalBonusVoucherUsage[]
+
+  @@index([userId, isActive, createdAt])
+  @@map("PersonalBonusVoucher")
+}
+
+model PersonalBonusVoucherUsage {
+  id             String   @id
+  voucherId      String
+  orderId        String   @unique
+  discountAmount Int
+  status         String   @default("RESERVED")
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  voucher PersonalBonusVoucher @relation(fields: [voucherId], references: [id])
+  order   Order                @relation(fields: [orderId], references: [id])
+
+  @@index([voucherId, status])
+  @@map("PersonalBonusVoucherUsage")
+}
+
+model BonusSetting {
+  id        String   @id
+  settings  Json
+  updatedBy String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@map("BonusSetting")
+}
+
+model MonthlyOperatingExpense {
+  id        String   @id
+  year      Int
+  month     Int
+  title     String
+  category  String
+  amount    Int
+  notes     String?
+  createdBy String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([year, month])
+  @@index([createdAt])
+  @@map("MonthlyOperatingExpense")
+}
+
+
+
+model EbookReadingProgress {
+  id            String   @id
+  userId        String
+  ebookId       String
+  contentType   String   @default("PDF")
+  pageNumber    Int      @default(1)
+  scrollPercent Float    @default(0)
+  lastReadAt    DateTime @default(now()) @db.Timestamptz(6)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ebook Ebook @relation(fields: [ebookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, ebookId])
+  @@index([userId, lastReadAt])
+  @@map("EbookReadingProgress")
+}
+
+model OAuthAccount {
+  id                String        @id
+  provider          OAuthProvider
+  providerAccountId String
+  userId            String
+  createdAt         DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("OAuthAccount")
+}
+
+model PendingOAuthVerification {
+  id                String        @id
+  name              String
+  email             String        @unique
+  provider          OAuthProvider
+  providerAccountId String
+  referralCode      String?
+  otpHash           String
+  expiresAt         DateTime      @db.Timestamptz(6)
+  attempts          Int           @default(0)
+  resendCount       Int           @default(0)
+  lastSentAt        DateTime      @default(now()) @db.Timestamptz(6)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(6)
+
+  @@unique([provider, providerAccountId])
+  @@index([expiresAt])
+  @@map("PendingOAuthVerification")
+}
+
+
+model UserFeatureEntitlement {
+  id            String   @id
+  userId        String
+  featureKey    String
+  featureName   String
+  sourceOrderId String?
+  grantedAt     DateTime @default(now()) @db.Timestamptz(6)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceOrder   Order?   @relation(fields: [sourceOrderId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, featureKey])
+  @@index([sourceOrderId])
+  @@map("UserFeatureEntitlement")
+}
+
+
+model BusinessToolWorkspace {
+  id         String   @id
+  userId     String
+  toolKey    String
+  title      String
+  inputData  Json
+  resultData Json
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, toolKey, updatedAt])
+  @@map("BusinessToolWorkspace")
+}
+
+model BusinessToolAnalysisJob {
+  id                   String   @id
+  userId               String
+  toolKey              String   @default("tools-bisnis-bmc-validasi")
+  title                String
+  inputData            Json
+  currentStage         Int      @default(1)
+  status               String   @default("QUEUED")
+  stage1Result         Json?
+  stage2Result         Json?
+  stage3Result         Json?
+  stage4Result         Json?
+  stageModels           Json     @default("{}")
+  finalResult          Json?
+  pointReferenceId     String   @unique
+  pointsCost           Int
+  freePointsDebited    Int      @default(0)
+  purchasedPointsDebited Int    @default(0)
+  attemptCount         Int      @default(0)
+  nextRunAt            DateTime @default(now()) @db.Timestamptz(6)
+  lockedUntil          DateTime? @db.Timestamptz(6)
+  lastError            String?
+  refundedAt           DateTime? @db.Timestamptz(6)
+  workspaceId          String?
+  completedAt          DateTime? @db.Timestamptz(6)
+  createdAt            DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, nextRunAt])
+  @@index([lockedUntil])
+  @@map("BusinessToolAnalysisJob")
+}
+
+model AffiliatePolicyAudit {
+  id             String   @id
+  policyVersion  Int
+  activeSystem   String
+  action         String
+  previousConfig Json?
+  newConfig      Json
+  changedBy      String
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([createdAt])
+  @@index([policyVersion])
+}
+
+model AffiliatePolicySetting {
+  id                String   @id
+  activeSystem      String   @default("AFFILIATE_1_LEVEL")
+  policyVersion     Int      @default(1)
+  config            Json
+  mlmTermsConfirmed Boolean  @default(false)
+  updatedBy         String?
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @db.Timestamptz(6)
+}
+
+
+model PointWallet {
+  id                 String   @id
+  userId             String   @unique
+  freeBalance        Int      @default(0)
+  purchasedBalance   Int      @default(0)
+  freePeriodKey      String?
+  freeExpiresAt      DateTime? @db.Timestamptz(6)
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(6)
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions       PointTransaction[]
+  @@map("PointWallet")
+}
+
+model PointTransaction {
+  id          String   @id
+  userId      String
+  walletId    String
+  type        String
+  bucket      String
+  delta       Int
+  description String
+  referenceId String?
+  expiresAt   DateTime? @db.Timestamptz(6)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet      PointWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+  @@index([walletId, bucket, expiresAt])
+  @@index([referenceId])
+  @@map("PointTransaction")
+}
+
+model PointPackage {
+  id          String   @id
+  name        String
+  points      Int
+  price       Int
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+  purchases   PointPurchase[]
+  @@map("PointPackage")
+}
+
+model PointPurchase {
+  id              String   @id
+  userId          String
+  packageId       String?
+  packageName     String
+  points          Int
+  amount          Int
+  status          String   @default("PENDING")
+  paymentMethod   String?
+  paymentReference String?
+  proofUrl        String?
+  verifiedBy      String?
+  verifiedAt      DateTime? @db.Timestamptz(6)
+  rejectionReason String?
+  midtransToken                String?
+  midtransRedirectUrl           String?
+  midtransTransactionId        String?
+  midtransTransactionStatus    String?
+  midtransPaymentType           String?
+  midtransPaidAt                DateTime? @db.Timestamptz(6)
+  midtransLastNotificationAt    DateTime? @db.Timestamptz(6)
+  midtransRequestLockedAt       DateTime? @db.Timestamptz(6)
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  package         PointPackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("PointPurchase")
+}
+
+model AISettings {
+  id                String   @id
+  monthlyFreePoints Int      @default(50)
+  pointsPerAnalysis Int      @default(10)
+  provider           String   @default("GEMINI")
+  model              String   @default("gemini-3.8-flash")
+  isEnabled          Boolean  @default(true)
+  headerEnabled      Boolean  @default(true)
+  purchaseEnabled    Boolean  @default(true)
+  qrisImageUrl       String?
+  updatedBy          String?
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(6)
+  @@map("AISettings")
+}
+
+
+model AIProviderConfig {
+  id                String    @id
+  name              String
+  provider          String
+  baseUrl           String?
+  model             String
+  encryptedApiKey   String
+  isActive          Boolean   @default(false)
+  priority          Int       @default(0)
+  consecutiveFailures Int     @default(0)
+  cooldownUntil     DateTime? @db.Timestamptz(6)
+  lastError         String?
+  lastFailureAt     DateTime? @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(6)
+
+  @@index([isActive, priority])
+  @@index([cooldownUntil])
+  @@map("AIProviderConfig")
+}
+
+
+model BusinessLocationToolSettings {
+  id           String   @id @default("default")
+  isEnabled    Boolean  @default(false)
+  monthlyQuota Int      @default(5)
+  updatedBy    String?
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  @@map("BusinessLocationToolSettings")
+}
+
+model BusinessLocationToolUsage {
+  id        String   @id
+  userId    String
+  periodKey String
+  usedCount Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodKey])
+  @@index([periodKey, usedCount])
+  @@map("BusinessLocationToolUsage")
+}
+
+
+model MarketingAsset {
+  id           String            @id
+  title        String
+  description  String?
+  type         MarketingAssetType
+  content      String?           @db.Text
+  fileUrl      String?
+  thumbnailUrl String?
+  isPublished  Boolean           @default(false)
+  sortOrder    Int               @default(0)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(6)
+
+  @@index([isPublished, type, sortOrder])
+  @@map("MarketingAsset")
+}
+
+
+enum SupportConversationStatus {
+  OPEN
+  WAITING_CS
+  WAITING_USER
+  RESOLVED
+}
+
+enum SupportMessageSender {
+  VISITOR
+  BOT
+  ADMIN
+}
+
+model SupportKnowledgeArticle {
+  id          String   @id
+  category    String
+  question    String   @db.Text
+  answer      String   @db.Text
+  keywords    String[] @default([])
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([isPublished, category, sortOrder])
+  @@map("SupportKnowledgeArticle")
+}
+
+model SupportConversation {
+  id            String                   @id
+  visitorId     String
+  userId        String?
+  visitorName   String?
+  visitorEmail  String?
+  visitorPhone  String?
+  status        SupportConversationStatus @default(OPEN)
+  handoffReason String?                  @db.Text
+  lastMessageAt DateTime                 @default(now()) @db.Timestamptz(6)
+  createdAt     DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime                 @updatedAt @db.Timestamptz(6)
+
+  user     User?                        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages SupportConversationMessage[]
+
+  @@index([visitorId, lastMessageAt])
+  @@index([userId, lastMessageAt])
+  @@index([status, lastMessageAt])
+  @@map("SupportConversation")
+}
+
+model SupportConversationMessage {
+  id             String             @id
+  conversationId String
+  sender         SupportMessageSender
+  content        String             @db.Text
+  createdAt      DateTime           @default(now()) @db.Timestamptz(6)
+
+  conversation SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("SupportConversationMessage")
+}

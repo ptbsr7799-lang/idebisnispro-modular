@@ -1,0 +1,806 @@
+
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IdeBisnisPro.com - Platform Edukasi & Ekosistem Bisnis Terpadu</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/styles.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a'
+                        },
+                        accent: {
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <script defer src="/js/app.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <script defer src="/js/page-loader.js"></script>
+    <script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer
+></script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased" x-data="appData()" x-init="loadAiIdeGeneratorStatus()" x-cloak>
+
+    <!-- NAVBAR: pindahkan navbar asli ke sini secara utuh -->
+	 <!-- ================= HEADER / NAVBAR ================= -->
+    <nav class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center cursor-pointer" @click="navigateToView('home')">
+                    <div class="w-10 h-10 bg-brand-600 rounded-lg flex items-center justify-center text-white text-xl mr-3 shadow-lg shadow-brand-500/30">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-xl text-slate-900 tracking-tight">IdeBisnis<span class="text-brand-600">Pro</span></span>
+                        <p class="text-[10px] text-slate-500 font-medium -mt-1 tracking-wider">ECOSYSTEM & EDUKASI</p>
+                    </div>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center space-x-1">
+                    <template x-for="item in menuItems" :key="item.id">
+                        <a @click="navigateToView(item.id)"
+                           class="cursor-pointer px-4 py-2 rounded-lg text-sm font-semibold transition-colors duration-200"
+                           :class="currentView === item.id ? 'text-brand-600 bg-brand-50' : 'text-slate-600 hover:text-brand-600 hover:bg-slate-50'"
+                           x-show="item.id !== 'agen' || agentProgramEnabled"
+                           x-text="item.label"></a>
+                    </template>
+                    
+                    <template x-if="isLoggedIn">
+                        <a @click="currentView = 'dashboard'" class="cursor-pointer px-4 py-2 rounded-lg text-sm font-semibold transition-colors duration-200" :class="currentView === 'dashboard' ? 'text-brand-600 bg-brand-50' : 'text-slate-600 hover:text-brand-600 hover:bg-slate-50'">Dashboard</a>
+                    </template>
+
+                    <a x-show="aiIdeGeneratorEnabled" x-cloak href="/ai-ide-generator" target="_top" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold tracking-wide hover:bg-amber-300 transition shadow-sm"><i class="fa-solid fa-wand-magic-sparkles"></i> AI IDE GENERATOR</a>
+                    <div class="w-px h-6 bg-slate-200 mx-2"></div>
+
+                    <template x-if="!isLoggedIn">
+                        <button @click="showLoginModal = true" class="bg-brand-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-brand-700 transition shadow-lg shadow-brand-500/30 flex items-center gap-2">
+                            <i class="fa-regular fa-user"></i> Masuk / Daftar
+                        </button>
+                    </template>
+                    <template x-if="isLoggedIn">
+                        <div class="flex items-center gap-3">
+                            <div class="text-right hidden xl:block">
+                                <p
+								class="text-sm font-bold text-slate-900"
+								x-text="currentUser?.name || currentUser?.email || 'Pengguna'"
+								>User Demo</p>
+                                <p class="text-xs text-brand-600 font-semibold" x-text="userRole === 'free' ? 'Free Member' : (userRole.includes('agent') ? 'Agen ' + userRole.split('_')[1] : 'Active Member')"></p>
+                            </div>
+                            <button @click="logout()" class="text-slate-400 hover:text-red-500 transition p-2"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                        </div>
+                    </template>
+                </div>
+
+               
+				<!-- Mobile menu button -->
+				<div class="lg:hidden flex items-center">
+					<button
+					@click="mobileMenuOpen = !mobileMenuOpen"
+					class="text-slate-600 hover:text-slate-900 p-2"
+					aria-label="Buka menu navigasi"
+					>
+						<i class="fa-solid fa-bars text-2xl"></i>
+					</button>
+				</div>
+
+            </div>
+        </div>
+        <!-- Mobile Menu Dropdown -->
+        <div x-show="mobileMenuOpen" @click.away="mobileMenuOpen = false" x-transition class="lg:hidden bg-white border-t border-slate-100 p-4 space-y-2 shadow-xl">
+            <template x-for="item in menuItems" :key="item.id">
+                <a @click="navigateToView(item.id); mobileMenuOpen = false"
+				class="block px-4 py-3 rounded-lg text-slate-700 font-medium hover:bg-slate-50" x-show="item.id !== 'agen' || agentProgramEnabled" x-text="item.label"></a>
+            </template>
+			 
+            <a x-show="aiIdeGeneratorEnabled" x-cloak href="/ai-ide-generator" target="_top" class="flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-50 text-amber-800 font-extrabold hover:bg-amber-100 transition"><i class="fa-solid fa-wand-magic-sparkles"></i> AI IDE GENERATOR</a>
+			<template x-if="!isLoggedIn">
+				<a
+					href="#"
+					@click.prevent="showLoginModal = true; mobileMenuOpen = false"
+					class="block px-4 py-3 rounded-lg text-blue-600 font-semibold hover:bg-blue-50 hover:text-blue-700 transition"
+				>
+				| Login Member
+				</a>
+			</template>
+
+            
+            <template x-if="isLoggedIn">
+                <div class="space-y-2">
+                    <a
+                        @click="currentView = 'dashboard'; mobileMenuOpen = false"
+                        class="block px-4 py-3 rounded-lg text-brand-600 font-bold bg-brand-50"
+                    >
+                        Dashboard
+                    </a>
+
+                    <button
+                        type="button"
+                        @click="mobileMenuOpen = false; logout()"
+                        class="w-full text-left px-4 py-3 rounded-lg text-red-600 font-semibold hover:bg-red-50 transition"
+                    >
+                        <i class="fa-solid fa-right-from-bracket mr-2"></i>
+                        Logout
+                    </button>
+                </div>
+            </template>
+
+        </div>
+    </nav>
+    <!-- Jangan hapus menuItems, mobileMenuOpen, atau event Alpine -->
+
+    <div id="page-home" data-page="/pages/home.html"></div>
+    <div id="page-ebook" data-page="/pages/ebook.html"></div>
+    <div id="page-artikel" data-page="/pages/artikel.html"></div>
+    <div id="page-artikel-detail" data-page="/pages/artikel-detail.html"></div>
+	<div id="page-berita" data-page="/pages/berita.html"></div>
+    <div id="page-forum" data-page="/pages/forum.html"></div>
+    <div id="page-agen" data-page="/pages/agen.html"></div>
+    <div id="page-dashboard" data-page="/pages/dashboard.html"></div>
+    <div id="page-pdfviewer" data-page="/pages/pdfviewer.html"></div>
+
+    <!-- Pindahkan modal login, modal checkout QRIS,
+         dan tombol WhatsApp asli ke bagian ini. -->
+	 <!-- ================= MODALS ================= -->
+    
+<!-- Login dan Register Modal -->
+<div
+    x-show="showLoginModal"
+    class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4"
+    x-transition.opacity
+>
+    <div
+        class="bg-white rounded-2xl p-8 max-w-md w-full relative shadow-2xl max-h-[90vh] overflow-y-auto"
+        @click.away="showLoginModal = false"
+    >
+        <button
+            type="button"
+            @click="showLoginModal = false; showRegisterForm = false"
+            class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-2"
+            aria-label="Tutup modal"
+        >
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 bg-brand-100 text-brand-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-rocket"></i>
+            </div>
+
+            <h3
+                class="text-2xl font-extrabold text-slate-900"
+                x-text="showRegisterForm ? 'Daftar Akun IdeBisnisPro' : 'Masuk ke IdeBisnisPro'"
+            ></h3>
+
+            <p class="text-slate-500 text-sm mt-2"
+               x-text="showRegisterForm
+                 ? 'Buat akun untuk mengakses dashboard dan perpustakaan ebook.'
+                 : 'Akses dashboard, referral, dan perpustakaan ebook Anda.'">
+            </p>
+        </div>
+
+        <!-- FORM PENDAFTARAN -->
+        <form
+            x-show="showRegisterForm && !registrationOtpRequired"
+            x-cloak
+            class="space-y-4"
+            @submit.prevent="register()"
+        >
+            <div>
+                <label for="register-name"
+                    class="block text-sm font-semibold text-slate-700 mb-2">
+                    Nama lengkap
+                </label>
+                <input
+                    id="register-name"
+                    type="text"
+                    x-model="registerName"
+                    autocomplete="name"
+                    maxlength="100"
+                    placeholder="Nama lengkap Anda"
+                    required
+                    class="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500"
+                >
+            </div>
+
+            <div>
+                <label for="register-email"
+                    class="block text-sm font-semibold text-slate-700 mb-2">
+                    Email
+                </label>
+                <input
+                    id="register-email"
+                    type="email"
+                    x-model="registerEmail"
+                    autocomplete="email"
+                    maxlength="254"
+                    placeholder="nama@email.com"
+                    required
+                    class="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500"
+                >
+            </div>
+
+            <div>
+                <label for="register-password"
+                    class="block text-sm font-semibold text-slate-700 mb-2">
+                    Password
+                </label>
+                <div class="relative">
+                    <input
+                        id="register-password"
+                        :type="registerPasswordVisible ? 'text' : 'password'"
+                        x-model="registerPassword"
+                        autocomplete="new-password"
+                        minlength="8"
+                        maxlength="128"
+                        placeholder="Minimal 8 karakter"
+                        required
+                        class="w-full border border-slate-200 rounded-xl px-4 py-3 pr-12 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500"
+                    >
+                    <button
+                        type="button"
+                        @click="registerPasswordVisible = !registerPasswordVisible"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-brand-600 p-2"
+                        :aria-label="registerPasswordVisible ? 'Sembunyikan password' : 'Tampilkan password'"
+                        :title="registerPasswordVisible ? 'Sembunyikan password' : 'Tampilkan password'"
+                    >
+                        <i :class="registerPasswordVisible ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">
+                    Gunakan password yang mudah Anda ingat dan tidak digunakan di tempat lain.
+                </p>
+            </div>
+
+            <button
+                type="submit"
+                class="w-full bg-brand-600 text-white rounded-xl py-3.5 hover:opacity-90 transition font-bold"
+            >
+                <i class="fa-solid fa-user-plus mr-2"></i>
+                Daftar Sekarang
+            </button>
+
+            <p class="text-center text-sm text-slate-500">
+                Sudah punya akun?
+                <button
+                    type="button"
+                    @click="showRegisterForm = false"
+                    class="font-bold text-brand-600 hover:underline"
+                >
+                    Masuk
+                </button>
+            </p>
+        </form>
+
+        <!-- VERIFIKASI OTP EMAIL PENDAFTARAN -->
+        <div x-show="registrationOtpRequired" x-cloak class="space-y-4">
+            <div class="rounded-xl bg-blue-50 border border-blue-100 p-4 text-sm text-blue-800">
+                <div
+				class="font-bold mb-1"
+				x-text="registrationOtpSource === 'facebook'
+				? 'Verifikasi akun Facebook'
+				: 'Verifikasi alamat email'"
+				></div>
+
+				<p
+				x-text="registrationOtpSource === 'facebook'
+				? 'Kode OTP untuk mengaktifkan akun Facebook telah dikirim ke:'
+				: 'Kode OTP 6 digit telah dikirim ke:'"
+				></p>
+                <p class="font-bold break-all" x-text="registrationPendingEmail"></p>
+                <p class="mt-2 text-xs text-blue-700">Kode berlaku 10 menit. Periksa juga folder Spam/Junk.</p>
+            </div>
+            <form class="space-y-3" @submit.prevent="verifyRegistrationOtp()">
+                <label for="registration-otp" class="block text-sm font-semibold text-slate-700">Kode OTP</label>
+                <input
+                    id="registration-otp"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    x-model="registrationOtp"
+                    placeholder="Masukkan 6 digit OTP"
+                    required
+                    class="w-full border border-slate-200 rounded-xl px-4 py-3 text-center text-xl tracking-[0.4em] font-bold text-slate-800 outline-none focus:ring-2 focus:ring-brand-500"
+                >
+                <button type="submit" :disabled="registrationOtpLoading" class="w-full bg-brand-600 text-white rounded-xl py-3.5 font-bold disabled:opacity-50">
+                    <span
+					x-show="!registrationOtpLoading"
+					x-text="registrationOtpSource === 'facebook'
+					? 'Verifikasi Email dan Aktifkan Akun'
+					: 'Verifikasi Email dan Buat Akun'"
+					></span>
+                    <span x-show="registrationOtpLoading">Memproses...</span>
+                </button>
+            </form>
+            <button type="button" @click="resendRegistrationOtp()" :disabled="registrationOtpLoading" class="w-full text-sm font-semibold text-brand-600 hover:underline disabled:opacity-50">
+                Kirim Ulang Kode OTP
+            </button>
+            <button
+			type="button"
+			@click="
+				registrationOtpRequired = false;
+				registrationOtp = '';
+				registrationPendingEmail = '';
+				registrationOtpSource = '';
+				showRegisterForm = false;
+				showLoginModal = true;
+			"
+			class="w-full text-sm text-slate-500 hover:underline"
+			>
+			Kembali ke halaman login
+			</button>
+        </div>
+
+        <!-- FORM LOGIN -->
+		<div x-show="!showRegisterForm && !showForgotPasswordForm" x-cloak>
+            <form class="space-y-4" @submit.prevent="login('email')">
+                <div>
+                    <label for="login-email"
+                        class="block text-sm font-semibold text-slate-700 mb-2">
+                        Email
+                    </label>
+                    <input
+                        id="login-email"
+                        type="email"
+                        x-model="loginEmail"
+                        autocomplete="email"
+                        placeholder="nama@email.com"
+                        required
+                        class="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500"
+                    >
+                </div>
+
+                <div>
+    <label for="login-password"
+        class="block text-sm font-semibold text-slate-700 mb-2">
+        Password
+    </label>
+
+    <div class="relative">
+        <input
+            id="login-password"
+            :type="loginPasswordVisible ? 'text' : 'password'"
+            x-model="loginPassword"
+            autocomplete="current-password"
+            placeholder="Masukkan password"
+            required
+            class="w-full border border-slate-200 rounded-xl px-4 py-3 pr-12 text-slate-800 outline-none focus:ring-2 focus:ring-brand-500"
+        >
+
+        <button
+            type="button"
+            @click="loginPasswordVisible = !loginPasswordVisible"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-brand-600 p-2"
+            :aria-label="loginPasswordVisible ? 'Sembunyikan password' : 'Tampilkan password'"
+        >
+            <i :class="loginPasswordVisible ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+        </button>
+    </div>
+</div>
+<div class="text-right -mt-2">
+    <button
+        type="button"
+        @click="
+            forgotPasswordEmail = loginEmail;
+            forgotPasswordMessage = '';
+            forgotPasswordResetUrl = '';
+            showForgotPasswordForm = true;
+        "
+        class="text-sm font-semibold text-brand-600 hover:underline"
+    >
+        Lupa Password?
+    </button>
+</div>
+               
+                 <!-- CLOUDFLARE TURNSTILE -->
+                <div class="flex justify-center overflow-hidden">
+                    <div
+                        class="cf-turnstile"
+                        data-sitekey="0x4AAAAAAF7UL8xJ3oMpgNb-"
+                        data-callback="ibpTurnstileSuccess"
+                        data-expired-callback="ibpTurnstileExpired"
+                        data-error-callback="ibpTurnstileError"
+                        data-theme="light"
+                    ></div>
+                </div>
+                <button
+                    type="submit"
+                    class="w-full bg-brand-600 text-white rounded-xl py-3.5 hover:opacity-90 transition font-bold"
+                >
+                    <i class="fa-solid fa-right-to-bracket mr-2"></i>
+                    Masuk
+                </button>
+            </form>
+
+            <div class="flex items-center gap-3 my-5">
+                <div class="h-px bg-slate-200 flex-1"></div>
+                <span class="text-xs text-slate-400">ATAU</span>
+                <div class="h-px bg-slate-200 flex-1"></div>
+            </div>
+
+            <div class="space-y-3">
+                <button
+                    type="button"
+                    @click="login('google')"
+                    class="w-full border border-slate-200 rounded-xl py-3.5 flex items-center justify-center gap-3 hover:bg-slate-50 transition font-semibold text-slate-700"
+                >
+                    <i class="fa-brands fa-google text-red-500 text-lg"></i>
+                    Lanjutkan dengan Google
+                </button>
+            </div>
+
+            <p class="text-center text-sm text-slate-500 mt-6">
+                Belum punya akun?
+                <button
+                    type="button"
+                    @click="showRegisterForm = true"
+                    class="font-bold text-brand-600 hover:underline"
+                >
+                    Daftar sekarang
+                </button>
+            </p>
+        </div>
+		<!-- FORM LUPA PASSWORD -->
+<div
+    x-show="showForgotPasswordForm && !showRegisterForm"
+    x-cloak
+    class="space-y-4"
+>
+    <div class="text-center mb-5">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-blue-50 text-brand-600 flex items-center justify-center">
+            <i class="fa-solid fa-key text-2xl"></i>
+        </div>
+
+        <h3 class="text-xl font-bold text-slate-800">
+            Lupa Password?
+        </h3>
+
+        <p class="text-sm text-slate-500 mt-2">
+            Masukkan email akun Anda untuk mendapatkan instruksi reset password.
+        </p>
+    </div>
+
+    <form @submit.prevent="requestPasswordReset()" class="space-y-4">
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">
+                Email Terdaftar
+            </label>
+
+            <input
+                type="email"
+                x-model="forgotPasswordEmail"
+                placeholder="nama@email.com"
+                autocomplete="email"
+                required
+                class="w-full border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-brand-500"
+            >
+        </div>
+
+        <button
+            type="submit"
+            :disabled="forgotPasswordLoading"
+            class="w-full bg-brand-600 text-white rounded-xl py-3.5 font-bold hover:opacity-90 disabled:opacity-50"
+        >
+            <span x-show="!forgotPasswordLoading">
+                Kirim Instruksi Reset
+            </span>
+            <span x-show="forgotPasswordLoading">
+                Memproses...
+            </span>
+        </button>
+    </form>
+
+    <div
+        x-show="forgotPasswordMessage"
+        x-cloak
+        class="rounded-xl bg-blue-50 border border-blue-100 p-4 text-sm text-blue-700"
+    >
+        <p x-text="forgotPasswordMessage"></p>
+
+        <template x-if="forgotPasswordResetUrl">
+            <div class="mt-3">
+                <p class="font-bold mb-2">
+                    Tautan reset untuk pengujian lokal:
+                </p>
+
+                <a
+                    :href="forgotPasswordResetUrl"
+                    target="_top"
+                    class="break-all underline font-semibold"
+                    x-text="forgotPasswordResetUrl"
+                ></a>
+            </div>
+        </template>
+    </div>
+
+    <button
+        type="button"
+        @click="
+            showForgotPasswordForm = false;
+            forgotPasswordMessage = '';
+            forgotPasswordResetUrl = '';
+        "
+        class="w-full text-sm font-semibold text-brand-600 hover:underline"
+    >
+        <i class="fa-solid fa-arrow-left mr-1"></i>
+        Kembali ke Login
+    </button>
+</div>
+        <p class="text-center text-xs text-slate-400 mt-6">
+            Dengan melanjutkan, Anda menyetujui
+            <a href="#" class="underline hover:text-slate-600">
+                Syarat &amp; Ketentuan
+            </a>
+            kami.
+        </p>
+    </div>
+</div>
+
+
+<!-- Ebook Sudah Dimiliki Modal -->
+<div
+    x-show="showAlreadyOwnedModal"
+    x-cloak
+    class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] flex items-center justify-center p-4"
+    x-transition.opacity
+    @keydown.escape.window="showAlreadyOwnedModal = false"
+>
+    <div
+        class="bg-white rounded-2xl p-7 max-w-sm w-full text-center shadow-2xl"
+        @click.away="showAlreadyOwnedModal = false"
+    >
+        <!-- Ikon -->
+        <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i class="fa-solid fa-book-open-reader text-3xl"></i>
+        </div>
+
+        <!-- Judul -->
+        <h3 class="text-xl font-extrabold text-slate-900 mb-3">
+            Ebook Sudah Dimiliki
+        </h3>
+
+        <!-- Pesan -->
+        <p class="text-sm text-slate-500 leading-relaxed mb-6">
+            Produk ini sudah Anda miliki di perpustakaan Anda.
+            Silakan masuk ke dashboard untuk mulai membaca ebook tersebut.
+        </p>
+
+        <!-- Tombol Dashboard -->
+        <button
+            type="button"
+            @click="
+                showAlreadyOwnedModal = false;
+                currentView = 'dashboard';
+                dashView = 'overview';
+            "
+            class="w-full flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3.5 font-bold text-white shadow-lg shadow-blue-500/20 hover:bg-brand-700 transition"
+        >
+            <i class="fa-solid fa-gauge-high"></i>
+            Masuk ke Dashboard
+        </button>
+
+        <!-- Tombol Tutup -->
+        <button
+            type="button"
+            @click="showAlreadyOwnedModal = false"
+            class="w-full mt-3 rounded-xl border border-slate-200 px-5 py-3 font-semibold text-slate-600 hover:bg-slate-50 transition"
+        >
+            Tutup
+        </button>
+    </div>
+</div>
+
+    
+<!-- Checkout Modal: Midtrans dan QRIS Manual -->
+<div
+    x-show="showCheckoutModal"
+    x-cloak
+    class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4"
+    x-transition.opacity
+>
+    <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-md w-full relative shadow-2xl max-h-[92vh] overflow-y-auto" @click.away="showCheckoutModal = false">
+        <button type="button" @click="showCheckoutModal = false" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-2" aria-label="Tutup checkout">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+
+        <div class="text-center mb-5">
+            <h3 class="text-xl font-extrabold text-slate-900">Pilih Metode Pembayaran</h3>
+            <p class="text-slate-500 text-sm mt-2" x-text="'Total: ' + formatRupiah(currentOrder ? currentOrder.totalAmount : (checkoutItem?.priceValue ?? 0))"></p>
+        </div>
+
+        <div x-show="!currentOrder || paymentStep === 'CHOICE'" class="space-y-3">
+            <button type="button" @click="processPayment('MIDTRANS')" :disabled="orderLoading" class="w-full rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 p-4 text-left transition disabled:opacity-50">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-bolt text-2xl text-blue-700"></i>
+                    <span>
+                        <span class="block font-extrabold text-slate-900">Midtrans</span>
+                        <span class="block text-xs text-slate-600 mt-1">Pembayaran online dan konfirmasi otomatis.</span>
+                    </span>
+                </span>
+            </button>
+            <button type="button" @click="processPayment('MANUAL_QRIS')" :disabled="orderLoading" class="w-full rounded-xl border border-green-200 bg-green-50 hover:bg-green-100 p-4 text-left transition disabled:opacity-50">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-qrcode text-2xl text-green-700"></i>
+                    <span>
+                        <span class="block font-extrabold text-slate-900">QRIS Manual</span>
+                        <span class="block text-xs text-slate-600 mt-1">Bayar dengan QRIS lalu unggah bukti untuk verifikasi admin.</span>
+                    </span>
+                </span>
+            </button>
+        </div>
+
+        <div x-show="paymentStep === 'MANUAL_PROOF'" x-cloak class="space-y-4">
+            <div class="rounded-xl border border-green-200 bg-green-50 p-3 text-center">
+                <p class="text-sm font-bold text-green-800">Scan QRIS untuk membayar</p>
+                <p class="text-xs text-slate-600 mt-1">Pastikan nominal pembayaran sama dengan total pesanan.</p>
+            </div>
+            <div class="rounded-xl border border-slate-100 p-2">
+                <img :src="qrisImageUrl" alt="QRIS pembayaran IdeBisnisPro" class="w-full max-w-xs mx-auto object-contain" loading="eager">
+            </div>
+            <label class="block text-sm font-semibold text-slate-700" for="catalog-qris-proof">Unggah bukti pembayaran (JPG, PNG, WebP; maksimal 5 MB)</label>
+            <input id="catalog-qris-proof" type="file" accept="image/jpeg,image/png,image/webp" @change="manualProofFile = $event.target.files?.[0] || null" class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2">
+            <button type="button" @click="submitManualProof()" :disabled="orderLoading || !manualProofFile" class="w-full bg-green-600 text-white font-bold py-3.5 rounded-xl hover:bg-green-700 transition disabled:opacity-50">
+                <span x-text="orderLoading ? 'Mengirim bukti...' : 'Kirim Bukti Pembayaran'"></span>
+            </button>
+            <button type="button" @click="paymentStep = 'CHOICE'" :disabled="orderLoading" class="w-full text-sm font-semibold text-slate-500 hover:text-slate-800">Kembali ke pilihan pembayaran</button>
+        </div>
+
+        <div x-show="paymentStep === 'DONE'" x-cloak class="rounded-xl border border-green-200 bg-green-50 p-4 text-center">
+            <i class="fa-solid fa-circle-check text-3xl text-green-600"></i>
+            <p class="font-bold text-green-800 mt-2">Bukti pembayaran terkirim</p>
+            <p class="text-sm text-slate-600 mt-1">Pesanan menunggu verifikasi admin. Anda dapat memeriksa statusnya melalui Dashboard.</p>
+            <p class="text-xs text-slate-500 mt-3 break-all" x-text="'ID Pesanan: ' + (currentOrder?.id || '')"></p>
+        </div>
+
+        <p x-show="orderLoading" class="text-sm text-center text-slate-500 mt-4">Memproses pembayaran...</p>
+        <p x-show="orderError" x-text="orderError" class="text-sm text-red-600 mt-4" role="alert"></p>
+        <p class="text-xs text-slate-400 mt-5 text-center">Jangan membayar pesanan yang sama melalui dua metode sekaligus.</p>
+    </div>
+</div>
+
+
+<!-- ================= FOOTER GLOBAL ================= -->
+<footer class="bg-slate-900 text-slate-400 py-8 px-4 mt-10">
+    <div class="w-full max-w-none mx-auto px-5 md:px-8 lg:px-10">
+
+        <!-- FOOTER CONTENT -->
+        <div class="grid grid-cols-2 md:grid-cols-[1.8fr_1fr_1fr_1fr] gap-x-10 lg:gap-x-14 gap-y-7 mb-7">
+
+            <!-- BRAND -->
+            <div class="col-span-2 md:col-span-1 md:pr-4">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 flex-shrink-0 bg-brand-600 rounded-xl flex items-center justify-center text-white text-xl mr-3">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <span class="font-extrabold text-xl text-white tracking-tight">
+                        IdeBisnisPro
+                    </span>
+                </div>
+
+                <p class="text-sm leading-6 max-w-xs">
+                    Platform edukasi &amp; ekosistem bisnis terpadu untuk pengusaha Indonesia naik kelas.
+                </p>
+            </div>
+
+            <!-- PRODUK -->
+            <div>
+                <h4 class="text-white font-bold text-sm mb-3">Produk</h4>
+                <ul class="space-y-2 text-sm">
+                    <li>
+                        <a @click="navigateToView('ebook')"
+                           class="hover:text-white transition-colors cursor-pointer">
+                            Ebook Level 1-4
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="hover:text-white transition-colors">
+                            Program Agen
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="hover:text-white transition-colors">
+                            Tools Bisnis
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- KOMUNITAS -->
+            <div>
+                <h4 class="text-white font-bold text-sm mb-3">Komunitas</h4>
+                <ul class="space-y-2 text-sm">
+                    <li>
+                        <a @click="currentView = 'forum'; scrollToTop()"
+                           class="hover:text-white transition-colors cursor-pointer">
+                            Forum Diskusi
+                        </a>
+                    </li>
+                    <li>
+                        <a @click="currentView = 'artikel'; scrollToTop()"
+                           class="hover:text-white transition-colors cursor-pointer">
+                            Artikel Bisnis
+                        </a>
+                    </li>
+                    <li>
+                        <a @click="currentView = 'berita'; scrollToTop()"
+                           class="hover:text-white transition-colors cursor-pointer">
+                            Berita Pagi
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- LEGAL -->
+            <div>
+                <h4 class="text-white font-bold text-sm mb-3">Legal</h4>
+                <ul class="space-y-2 text-sm">
+                    <li>
+                        <a href="#" class="hover:text-white transition-colors">
+                            Syarat &amp; Ketentuan
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="hover:text-white transition-colors">
+                            Kebijakan Privasi
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="hover:text-white transition-colors">
+                            Refund Policy
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- COPYRIGHT -->
+        <div class="border-t border-slate-800 pt-5 text-center text-xs leading-5">
+            <p>&copy; 2026 IdeBisnisPro. All rights reserved.</p>
+        </div>
+
+    </div>
+</footer>
+<!-- ================= END FOOTER GLOBAL ================= -->
+    
+
+    <!-- Floating Pusat Bantuan: chatbot sebagai pintu pertama, WhatsApp untuk eskalasi live CS -->
+    <script defer src="/js/support-chat.js"></script>
+    
+</body>
+</html>

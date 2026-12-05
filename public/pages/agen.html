@@ -1,0 +1,655 @@
+<!-- ================= VIEW: HALAMAN PROGRAM AGEN ================= -->
+<div
+    x-show="currentView === 'agen' && agentProgramEnabled"
+    x-transition.opacity
+    x-data="{
+        packages: [],
+        loadingPackages: true,
+        packageError: '',
+        orderingLevel: '',
+        orderMessage: '',
+        orderError: '',
+        paymentOrder: null,
+        showPaymentModal: false,
+        paymentLoading: false,
+        paymentError: '',
+        paymentReturnMessage: '',
+        manualProofFile: null,
+        manualProofUploading: false,
+        manualProofSubmitted: false,
+
+        async init() {
+            await this.loadPackages();
+            await this.checkPaymentReturn();
+        },
+
+        async checkPaymentReturn() {
+            const params = new URLSearchParams(window.location.search);
+            const orderId = params.get('order_id');
+            if (!orderId) return;
+
+            try {
+                const response = await fetch(
+                    '/api/orders/' + encodeURIComponent(orderId) + '/payment',
+                    { method: 'GET', credentials: 'same-origin', cache: 'no-store' }
+                );
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Status pembayaran belum dapat diperiksa.');
+                }
+
+                if (result.status === 'PAID') {
+                    this.orderMessage = 'Pembayaran paket agen berhasil diterima. Status pesanan: LUNAS.';
+                    this.paymentReturnMessage = '';
+                } else if (result.status === 'WAITING_ADMIN_VERIFICATION') {
+                    this.paymentReturnMessage = 'Pembayaran diterima, tetapi pesanan masih memerlukan pemeriksaan admin. Anda tidak perlu membayar ulang.';
+                } else if (result.status === 'PENDING_QRIS') {
+                    this.paymentReturnMessage = 'Pembayaran belum terkonfirmasi. Jika Anda sudah membayar, tunggu notifikasi Midtrans dan periksa kembali beberapa saat lagi.';
+                } else if (result.status === 'EXPIRED' || result.status === 'REJECTED') {
+                    this.orderError = 'Pesanan berstatus ' + result.status + '. Hubungi admin sebelum membuat pembayaran baru.';
+                } else {
+                    this.paymentReturnMessage = 'Status pesanan saat ini: ' + result.status + '.';
+                }
+
+                params.delete('order_id');
+                const query = params.toString();
+                window.history.replaceState(
+                    {},
+                    '',
+                    window.location.pathname + (query ? '?' + query : '') + window.location.hash
+                );
+            } catch (error) {
+                this.paymentReturnMessage = error.message || 'Status pembayaran belum dapat diperiksa. Silakan muat ulang halaman.';
+            }
+        },
+
+        async loadPackages() {
+            this.loadingPackages = true;
+            this.packageError = '';
+
+            try {
+                const response = await fetch('/api/agent/packages', {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Gagal mengambil paket agen.');
+                }
+
+                this.packages = result.packages || [];
+            } catch (error) {
+                this.packageError = error.message || 'Paket agen belum dapat dimuat.';
+            } finally {
+                this.loadingPackages = false;
+            }
+        },
+
+        formatRupiah(value) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(value || 0);
+        },
+
+        formatDate(value) {
+            if (!value) return '-';
+
+            return new Date(value).toLocaleString('id-ID', {
+                dateStyle: 'long',
+                timeStyle: 'short'
+            });
+        },
+
+        async orderPackage(pkg) {
+            if (!isLoggedIn) {
+                showLoginModal = true;
+                return;
+            }
+
+            if (this.orderingLevel || this.paymentOrder) return;
+
+            const confirmed = window.confirm(
+                'Lanjutkan pemesanan paket ' + pkg.name +
+                ' dengan harga ' + this.formatRupiah(pkg.price) + '?'
+            );
+
+            if (!confirmed) return;
+
+            this.orderingLevel = pkg.level;
+            this.orderMessage = '';
+            this.orderError = '';
+
+            try {
+                const response = await fetch('/api/agent/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        packageLevel: pkg.level
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Pesanan paket agen gagal dibuat.');
+                }
+
+                this.paymentOrder = {
+                    id: result.order.id,
+                    totalAmount: result.order.totalAmount,
+                    status: result.order.status,
+                    packageLevel: result.order.packageLevel,
+                    packageName: result.order.packageName || pkg.name,
+                    createdAt: result.order.createdAt
+                };
+
+                this.manualProofFile = null;
+                this.manualProofUploading = false;
+                this.manualProofSubmitted = false;
+                this.showPaymentModal = true;
+                document.body.style.overflow = 'hidden';
+
+            } catch (error) {
+                this.orderError = error.message || 'Terjadi kesalahan saat membuat pesanan.';
+            } finally {
+                this.orderingLevel = '';
+            }
+        },
+
+        async startMidtransPayment() {
+            if (!this.paymentOrder || this.paymentLoading) return;
+
+            this.paymentLoading = true;
+            this.paymentError = '';
+
+            try {
+                const response = await fetch(
+                    '/api/orders/' + encodeURIComponent(this.paymentOrder.id) + '/payment',
+                    {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    }
+                );
+                const result = await response.json();
+
+                if (!response.ok || !result.success || !result.redirectUrl) {
+                    throw new Error(result.message || 'Halaman pembayaran belum dapat disiapkan.');
+                }
+
+                window.location.assign(result.redirectUrl);
+            } catch (error) {
+                this.paymentError = error.message || 'Gagal menghubungkan ke Midtrans. Silakan coba kembali.';
+                this.showPaymentModal = true;
+                document.body.style.overflow = 'hidden';
+            } finally {
+                this.paymentLoading = false;
+            }
+        },
+
+        async submitManualProof() {
+            if (!this.paymentOrder || !this.manualProofFile || this.manualProofUploading || this.manualProofSubmitted) return;
+            this.manualProofUploading = true;
+            this.paymentError = '';
+            try {
+                const form = new FormData();
+                form.append('proof', this.manualProofFile);
+                const response = await fetch('/api/orders/' + encodeURIComponent(this.paymentOrder.id) + '/manual-payment', {
+                    method: 'POST', credentials: 'same-origin', body: form, cache: 'no-store'
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.message || 'Bukti pembayaran gagal dikirim.');
+                this.manualProofSubmitted = true;
+                this.paymentError = '';
+                this.paymentReturnMessage = result.message || 'Bukti pembayaran menunggu verifikasi admin.';
+            } catch (error) {
+                this.paymentError = error.message || 'Bukti pembayaran gagal dikirim.';
+            } finally {
+                this.manualProofUploading = false;
+            }
+        },
+
+        async copyOrderId() {
+            if (!this.paymentOrder) return;
+
+            try {
+                await navigator.clipboard.writeText(this.paymentOrder.id);
+                this.orderMessage = 'ID pesanan berhasil disalin.';
+            } catch (error) {
+                this.orderError = 'Tidak dapat menyalin ID pesanan. Silakan salin secara manual.';
+            }
+        },
+
+        closePaymentModal() {
+            this.showPaymentModal = false;
+            document.body.style.overflow = '';
+        }
+     }">
+
+    <!-- HERO -->
+    <section class="bg-slate-900 text-white py-16 md:py-20 px-4 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+
+        <div class="max-w-4xl mx-auto relative z-10">
+            <span class="bg-accent-500 text-slate-900 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold mb-6 inline-block">
+                PROGRAM MITRA RESMI IDEBISNISPRO
+            </span>
+
+            <h1 class="text-3xl md:text-5xl font-extrabold mb-6 leading-tight">
+                Bangun Bisnis Bersama IdeBisnisPro
+            </h1>
+
+            <p class="text-base md:text-xl text-slate-300 mb-8 max-w-3xl mx-auto leading-relaxed">
+                Bergabung sebagai agen resmi, pasarkan produk digital,
+                dapatkan komisi penjualan, dan kembangkan jaringan bisnis
+                melalui program kemitraan selama satu tahun.
+            </p>
+
+            <a href="#paket-agen"
+               class="inline-flex items-center justify-center bg-accent-500 text-slate-900 px-8 py-4 rounded-xl font-bold text-base md:text-lg hover:bg-accent-600 transition shadow-xl shadow-accent-500/20">
+                Lihat Paket Kemitraan
+                <i class="fa-solid fa-arrow-down ml-2"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- KEUNGGULAN -->
+    <section class="py-12 px-4 bg-white">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <div class="p-6 rounded-2xl border border-slate-100 bg-slate-50 text-center">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg mb-2">Komisi Penjualan</h3>
+                <p class="text-sm text-slate-500">
+                    Dapatkan komisi sesuai tingkatan paket agen dari penjualan ebook.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-2xl border border-slate-100 bg-slate-50 text-center">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg mb-2">Voucher Promosi</h3>
+                <p class="text-sm text-slate-500">
+                    Buat voucher promosi sesuai ketentuan dan batas penggunaan program.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-2xl border border-slate-100 bg-slate-50 text-center">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg mb-2">Ekosistem Bisnis</h3>
+                <p class="text-sm text-slate-500">
+                    Kembangkan jangkauan pemasaran melalui konten edukasi dan rekomendasi produk kepada calon pelanggan.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PAKET AGEN -->
+    <section id="paket-agen" class="py-16 md:py-20 px-4 bg-slate-50">
+        <div class="max-w-6xl mx-auto">
+
+            <div class="text-center mb-12">
+                <span class="text-blue-600 font-bold text-sm uppercase tracking-wider">
+                    Pilihan Kemitraan
+                </span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-2 mb-4">
+                    Pilih Paket Agen Anda
+                </h2>
+                <p class="text-slate-500 max-w-2xl mx-auto">
+                    Pilih tingkatan kemitraan sesuai target dan kemampuan bisnis Anda.
+                    Harga dan benefit mengikuti konfigurasi terbaru dari sistem.
+                </p>
+            </div>
+
+            <!-- LOADING -->
+            <div x-show="loadingPackages" class="text-center py-16">
+                <i class="fa-solid fa-spinner fa-spin text-3xl text-blue-600 mb-4"></i>
+                <p class="text-slate-500">Memuat paket kemitraan...</p>
+            </div>
+
+            <!-- ERROR -->
+            <div x-show="!loadingPackages && packageError"
+                 class="max-w-xl mx-auto bg-red-50 border border-red-200 rounded-2xl p-6 text-center">
+                <i class="fa-solid fa-circle-exclamation text-red-500 text-2xl mb-3"></i>
+                <p class="text-red-700 font-semibold mb-4" x-text="packageError"></p>
+                <button @click="loadPackages()"
+                        class="px-5 py-2.5 bg-red-600 text-white rounded-lg font-semibold">
+                    Coba Lagi
+                </button>
+            </div>
+
+            <!-- DAFTAR PAKET -->
+            <div x-show="!loadingPackages && !packageError"
+                 class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+
+                <template x-for="pkg in packages" :key="pkg.level">
+                    <div class="relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col"
+                         :class="pkg.level === 'ADVANCE' ? 'md:-mt-3 md:mb-3 border-blue-300 shadow-xl' : ''">
+
+                        <div x-show="pkg.level === 'ADVANCE'"
+                             class="bg-blue-600 text-white text-center py-2 text-xs font-bold tracking-wider">
+                            PILIHAN POPULER
+                        </div>
+
+                        <div class="p-7 flex-1">
+
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-2xl font-extrabold text-slate-900"
+                                    x-text="pkg.name"></h3>
+
+                                <span class="text-xs font-bold px-3 py-1 rounded-full"
+                                      :class="pkg.level === 'ULTIMATE'
+                                        ? 'bg-amber-100 text-amber-700'
+                                        : pkg.level === 'ADVANCE'
+                                            ? 'bg-blue-100 text-blue-700'
+                                            : 'bg-slate-100 text-slate-600'"
+                                      x-text="pkg.level"></span>
+                            </div>
+
+                            <div class="mb-6">
+                                <p class="text-xs text-slate-400 font-semibold mb-1">HARGA PAKET</p>
+                                <div class="text-3xl font-extrabold text-slate-900"
+                                     x-text="formatRupiah(pkg.price)"></div>
+                                <p class="text-xs text-slate-400 mt-1">
+                                    Kontrak <span x-text="pkg.contractMonths"></span> bulan
+                                </p>
+                            </div>
+
+                            <div class="border-t border-slate-100 pt-5 space-y-4">
+
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-sm text-slate-500">Kuota ebook</span>
+                                    <strong class="text-slate-900" x-text="Number(pkg.quota).toLocaleString('id-ID') + ' lisensi'"></strong>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-sm text-slate-500">Komisi penjualan</span>
+                                    <strong class="text-green-600 text-lg" x-text="pkg.commissionRate + '%'"></strong>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-sm text-slate-500">Profit sharing</span>
+                                    <strong class="text-slate-900" x-text="pkg.profitShareUnits + ' unit'"></strong>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-sm text-slate-500">Voucher promosi</span>
+                                    <strong class="text-slate-900">Tersedia</strong>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="p-7 pt-0">
+                            <button @click="orderPackage(pkg)"
+                                    :disabled="orderingLevel !== '' || paymentOrder !== null || pkg.isActive === false"
+                                    class="w-full py-4 rounded-xl font-bold transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                                    :class="pkg.level === 'ADVANCE'
+                                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                                        : pkg.level === 'ULTIMATE'
+                                            ? 'bg-slate-900 text-white hover:bg-slate-800'
+                                            : 'bg-amber-500 text-slate-900 hover:bg-amber-600'">
+
+                                <template x-if="orderingLevel === pkg.level">
+                                    <i class="fa-solid fa-spinner fa-spin"></i>
+                                </template>
+
+                                <span x-text="orderingLevel === pkg.level ? 'Memproses...' : 'Pesan Paket Agen'"></span>
+                            </button>
+                        </div>
+
+                    </div>
+                </template>
+
+                <div x-show="packages.length === 0"
+                     class="col-span-full text-center py-12 text-slate-500">
+                    Paket kemitraan belum tersedia.
+                </div>
+
+            </div>
+
+            <!-- HASIL PEMESANAN -->
+            <div x-show="orderMessage"
+                 x-cloak
+                 class="max-w-2xl mx-auto mt-8 bg-green-50 border border-green-200 rounded-xl p-5 text-green-800">
+                <i class="fa-solid fa-circle-check mr-2"></i>
+                <span x-text="orderMessage"></span>
+            </div>
+
+            <div x-show="paymentReturnMessage"
+                 x-cloak
+                 role="status"
+                 class="max-w-2xl mx-auto mt-8 bg-amber-50 border border-amber-200 rounded-xl p-5 text-amber-900">
+                <i class="fa-solid fa-circle-info mr-2"></i>
+                <span x-text="paymentReturnMessage"></span>
+            </div>
+
+            <div x-show="orderError"
+                 x-cloak
+                 class="max-w-2xl mx-auto mt-8 bg-red-50 border border-red-200 rounded-xl p-5 text-red-800">
+                <i class="fa-solid fa-circle-exclamation mr-2"></i>
+                <span x-text="orderError"></span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- KETENTUAN -->
+    <section class="py-14 px-4 bg-white">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-2xl font-extrabold text-slate-900 text-center mb-8">
+                Ketentuan Program Agen
+            </h2>
+
+            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                <div class="flex gap-3">
+                    <i class="fa-solid fa-check-circle text-green-500 mt-1"></i>
+                    <p>Masa kontrak kemitraan berlaku sesuai durasi paket sejak aktivasi oleh admin.</p>
+                </div>
+                <div class="flex gap-3">
+                    <i class="fa-solid fa-check-circle text-green-500 mt-1"></i>
+                    <p>Kuota ebook digunakan berdasarkan transaksi yang telah diverifikasi pembayarannya oleh admin.</p>
+                </div>
+                <div class="flex gap-3">
+                    <i class="fa-solid fa-check-circle text-green-500 mt-1"></i>
+                    <p>Komisi penjualan mengikuti persentase paket agen yang aktif dan ketentuan program.</p>
+                </div>
+                <div class="flex gap-3">
+                    <i class="fa-solid fa-check-circle text-green-500 mt-1"></i>
+                    <p>Voucher promosi mengikuti batas diskon, masa berlaku, dan batas penggunaan yang ditetapkan sistem.</p>
+                </div>
+                <div class="flex gap-3">
+                    <i class="fa-solid fa-check-circle text-green-500 mt-1"></i>
+                    <p>Perpanjangan kontrak dan sisa kuota mengikuti ketentuan pembaruan kontrak Program Agen.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= MODAL PEMBAYARAN MIDTRANS ================= -->
+    <div
+        x-show="showPaymentModal"
+        x-cloak
+        x-transition.opacity
+        @keydown.escape.window="closePaymentModal()"
+        class="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-5"
+        style="display: none;"
+    >
+        <!-- BACKDROP -->
+        <div
+            class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"
+            @click="closePaymentModal()"
+        ></div>
+
+        <!-- MODAL CONTENT -->
+        <div
+            x-show="showPaymentModal"
+            x-transition
+            class="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white rounded-2xl shadow-2xl"
+            @click.stop
+        >
+            <!-- HEADER -->
+            <div class="sticky top-0 z-10 bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-blue-200 font-semibold tracking-wider">
+                        PEMBAYARAN KEMITRAAN
+                    </p>
+                    <h3 class="text-lg font-bold mt-1">
+                        Pembayaran Paket Agen
+                    </h3>
+                </div>
+
+                <button
+                    type="button"
+                    @click="closePaymentModal()"
+                    class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"
+                    aria-label="Tutup modal"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6">
+
+                <!-- PACKAGE SUMMARY -->
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-5">
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <span class="text-sm text-slate-500">Paket yang dipesan</span>
+                        <span
+                            class="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-700"
+                            x-text="paymentOrder?.packageLevel"
+                        ></span>
+                    </div>
+
+                    <h4
+                        class="text-xl font-extrabold text-slate-900"
+                        x-text="paymentOrder?.packageName"
+                    ></h4>
+
+                    <div class="border-t border-blue-100 mt-4 pt-4">
+                        <p class="text-xs font-semibold text-slate-500 mb-1">
+                            TOTAL PEMBAYARAN
+                        </p>
+                        <p
+                            class="text-2xl sm:text-3xl font-extrabold text-blue-700"
+                            x-text="formatRupiah(paymentOrder?.totalAmount)"
+                        ></p>
+                    </div>
+                </div>
+
+                <!-- MIDTRANS SNAP -->
+                <div class="text-center">
+                    <p class="font-bold text-slate-800 mb-2">
+                        Pilih metode pembayaran
+                    </p>
+                    <p class="text-xs text-slate-500 mb-4">
+                        Gunakan Midtrans untuk konfirmasi otomatis atau QRIS manual dengan pemeriksaan admin.
+                    </p>
+
+                    <button
+                        type="button"
+                        @click="startMidtransPayment()"
+                        :disabled="paymentLoading"
+                        class="w-full inline-flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        <i :class="paymentLoading ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-lock'"></i>
+                        <span x-text="paymentLoading ? 'Menyiapkan pembayaran...' : 'Bayar Otomatis melalui Midtrans'"></span>
+                    </button>
+
+                    <div class="mt-5 border-t border-slate-200 pt-5">
+                        <p class="font-bold text-slate-800 mb-2">Atau gunakan QRIS manual</p>
+                        <img src="https://oueeehmoihvdlijfhpdg.supabase.co/storage/v1/object/public/ptbsr-QR/ptbsr-qris.svg" alt="QRIS IdeBisnisPro" class="w-48 max-w-full mx-auto mb-3">
+                        <p class="text-xs text-slate-500 mb-3">Bayar sesuai nominal paket, lalu unggah bukti. Paket aktif setelah admin memverifikasi pembayaran.</p>
+                        <input type="file" accept="image/jpeg,image/png,image/webp" @change="manualProofFile = $event.target.files?.[0] || null" :disabled="manualProofSubmitted || manualProofUploading" class="block w-full text-xs mb-3">
+                        <button type="button" @click="submitManualProof()" :disabled="!manualProofFile || manualProofUploading || manualProofSubmitted || paymentLoading" class="w-full px-5 py-3 rounded-xl bg-teal-700 text-white font-bold disabled:opacity-60" x-text="manualProofUploading ? 'Mengirim bukti...' : manualProofSubmitted ? 'Bukti terkirim — menunggu admin' : 'Kirim Bukti QRIS Manual'"></button>
+                    </div>
+                    <p x-show="paymentError" x-cloak class="text-sm text-red-600 mt-3" x-text="paymentError"></p>
+                </div>
+
+                <!-- ORDER ID -->
+                <div class="mt-5 rounded-xl border border-slate-200 p-4">
+                    <p class="text-xs text-slate-500 font-semibold mb-2">
+                        ID PESANAN
+                    </p>
+
+                    <div class="flex items-center gap-2">
+                        <p
+                            class="flex-1 min-w-0 text-sm font-bold text-slate-800 break-all"
+                            x-text="paymentOrder?.id"
+                        ></p>
+
+                        <button
+                            type="button"
+                            @click="copyOrderId()"
+                            class="shrink-0 px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100"
+                        >
+                            <i class="fa-regular fa-copy mr-1"></i>
+                            Salin
+                        </button>
+                    </div>
+
+                    <p
+                        x-show="orderMessage"
+                        x-cloak
+                        class="text-xs text-green-600 mt-2"
+                        x-text="orderMessage"
+                    ></p>
+                </div>
+
+                <!-- STATUS -->
+                <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                    <div class="flex items-center gap-2 text-amber-800 font-bold text-sm">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>Menunggu Pembayaran</span>
+                    </div>
+
+                    <p class="text-xs text-amber-700 mt-2 leading-relaxed">
+                        Pesanan Anda sudah tercatat. Setelah melakukan pembayaran,
+                        simpan bukti transaksi dan tunggu verifikasi administrator.
+                        Paket agen belum aktif sebelum pembayaran diverifikasi.
+                    </p>
+                </div>
+
+                <!-- INSTRUCTIONS -->
+                <div class="mt-5 rounded-xl bg-slate-50 border border-slate-200 p-4">
+                    <h4 class="text-sm font-bold text-slate-800 mb-2">
+                        Informasi Pembayaran
+                    </h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Midtrans mengirim konfirmasi otomatis ke IdeBisnisPro. Untuk QRIS manual, unggah bukti pembayaran dan tunggu pemeriksaan administrator. Status kemitraan dan aktivasi kontrak diperbarui setelah pembayaran diverifikasi.
+                    </p>
+                </div>
+
+                <!-- CLOSE BUTTON -->
+                <button
+                    type="button"
+                    @click="closePaymentModal()"
+                    class="w-full mt-6 py-3.5 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800 transition"
+                >
+                    Saya Mengerti
+                </button>
+
+                <p class="text-center text-[11px] text-slate-400 mt-3 leading-relaxed">
+                    Penutupan jendela ini tidak membatalkan pesanan Anda.
+                    Simpan ID pesanan untuk referensi pembayaran.
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+</div>

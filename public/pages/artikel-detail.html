@@ -1,0 +1,1372 @@
+
+<!-- ================= DETAIL ARTIKEL IDEBISNISPRO ================= -->
+<div
+    x-show="currentView === 'artikel-detail'"
+    x-cloak
+    class="article-detail-page"
+>
+    <style>
+        .article-detail-page {
+            --ad-ink: #172b24;
+            --ad-muted: #64756d;
+            --ad-green: #176b4d;
+            --ad-green-light: #eaf5ee;
+            --ad-line: #e5ebe7;
+            color: var(--ad-ink);
+            background: #fbfcfa;
+            min-height: 70vh;
+        }
+
+        .article-detail-page [x-cloak] {
+            display: none !important;
+        }
+
+        .ad-container {
+    width: min(1240px, calc(100% - 64px));
+    margin-inline: auto;
+}
+
+        .ad-progress-track {
+            height: 3px;
+            background: #e5ebe7;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ad-progress-fill {
+            height: 100%;
+            background: var(--ad-green);
+            width: 0%;
+            transition: width .12s linear;
+        }
+
+        .ad-breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+            color: var(--ad-muted);
+            font-size: 13px;
+            padding-top: 30px;
+            padding-bottom: 25px;
+        }
+
+        .ad-breadcrumb button {
+            color: var(--ad-green);
+            font-weight: 700;
+        }
+
+        .ad-breadcrumb button:hover {
+            text-decoration: underline;
+        }
+
+        .ad-hero {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-bottom: 30px;
+}
+
+        .ad-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 999px;
+            background: var(--ad-green-light);
+            color: var(--ad-green);
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .02em;
+        }
+
+        .ad-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: var(--ad-muted);
+            font-size: 13px;
+        }
+
+        .ad-title {
+            font-size: clamp(30px, 5vw, 52px);
+            line-height: 1.13;
+            letter-spacing: -.04em;
+            font-weight: 850;
+            margin: 19px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .ad-excerpt {
+            color: #52655c;
+            font-size: clamp(16px, 2vw, 19px);
+            line-height: 1.8;
+            max-width: 800px;
+        }
+
+        .ad-author-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+            border-top: 1px solid var(--ad-line);
+            border-bottom: 1px solid var(--ad-line);
+            padding: 20px 0;
+            margin-top: 27px;
+        }
+
+        .ad-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 0 0 auto;
+        }
+
+        .ad-avatar {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            border-radius: 50%;
+            background: var(--ad-green-light);
+            color: var(--ad-green);
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .ad-share-area {
+            min-width: 0;
+            flex: 1 1 360px;
+        }
+
+        .ad-share-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ad-share-button {
+            width: 37px;
+            height: 37px;
+            border-radius: 10px;
+            border: 1px solid var(--ad-line);
+            background: white;
+            display: grid;
+            place-items: center;
+            color: #52655c;
+            transition: .2s;
+        }
+
+        .ad-share-button:hover {
+            color: var(--ad-green);
+            border-color: var(--ad-green);
+            transform: translateY(-2px);
+        }
+
+        .ad-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 42px;
+            align-items: start;
+            padding-bottom: 70px;
+        }
+
+        .ad-main {
+            min-width: 0;
+        }
+
+        .ad-cover {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #eaf0ec;
+            margin-bottom: 12px;
+        }
+
+        .ad-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ad-caption {
+            font-size: 12px;
+            color: var(--ad-muted);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .ad-content {
+            color: #33463c;
+            font-size: 16px;
+            line-height: 1.95;
+            overflow-wrap: anywhere;
+        }
+
+        .ad-content h1,
+        .ad-content h2,
+        .ad-content h3,
+        .ad-content h4 {
+            color: var(--ad-ink);
+            font-weight: 800;
+            line-height: 1.35;
+            letter-spacing: -.02em;
+            margin: 32px 0 14px;
+            scroll-margin-top: 25px;
+        }
+
+        .ad-content h1 { font-size: 30px; }
+        .ad-content h2 { font-size: 25px; }
+        .ad-content h3 { font-size: 21px; }
+        .ad-content h4 { font-size: 18px; }
+
+        .ad-content p {
+            margin: 0 0 20px;
+        }
+
+        .ad-content ul,
+        .ad-content ol {
+            margin: 0 0 22px;
+            padding-left: 25px;
+        }
+
+        .ad-content ul { list-style: disc; }
+        .ad-content ol { list-style: decimal; }
+
+        .ad-content li {
+            margin-bottom: 9px;
+            padding-left: 3px;
+        }
+
+        .ad-content blockquote {
+            border-left: 4px solid var(--ad-green);
+            background: var(--ad-green-light);
+            padding: 19px 22px;
+            margin: 25px 0;
+            border-radius: 0 12px 12px 0;
+            color: #28553f;
+            font-weight: 600;
+        }
+
+        .ad-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 14px;
+            margin: 22px auto;
+        }
+
+        .ad-content a {
+            color: var(--ad-green);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .ad-content table {
+            display: block;
+            width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .ad-content th,
+        .ad-content td {
+            border: 1px solid var(--ad-line);
+            padding: 10px 13px;
+            text-align: left;
+        }
+
+        .ad-content th {
+            background: var(--ad-green-light);
+        }
+
+        .ad-sidebar {
+            position: sticky;
+            top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .ad-side-card {
+            background: white;
+            border: 1px solid var(--ad-line);
+            border-radius: 17px;
+            padding: 21px;
+            box-shadow: 0 8px 24px rgba(23, 43, 36, .035);
+            min-width: 0;
+        }
+
+        .ad-side-heading {
+            font-size: 16px;
+            font-weight: 850;
+            margin-bottom: 15px;
+        }
+
+        .ad-toc {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ad-toc button {
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--ad-muted);
+            padding: 8px 10px;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .ad-toc button:hover {
+            background: var(--ad-green-light);
+            color: var(--ad-green);
+        }
+
+        .ad-toc .ad-toc-sub {
+            padding-left: 22px;
+        }
+
+        .ad-ebook-card {
+            background: linear-gradient(145deg, #163f30, #176b4d);
+            color: white;
+            border: 0;
+        }
+
+        .ad-ebook-card p {
+            color: #e1eee6;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 10px 0 17px;
+        }
+
+        .ad-ebook-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            border-radius: 10px;
+            background: white;
+            color: #176b4d;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .ad-ebook-link:hover {
+            background: #eaf5ee;
+        }
+
+        .ad-related-item {
+            display: block;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--ad-line);
+        }
+
+        .ad-related-item:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .ad-related-category {
+            color: var(--ad-green);
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .ad-related-title {
+            color: var(--ad-ink);
+            font-size: 13px;
+            line-height: 1.6;
+            font-weight: 750;
+        }
+
+        .ad-related-item:hover .ad-related-title {
+            color: var(--ad-green);
+        }
+
+        .ad-engagement {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            border-top: 1px solid var(--ad-line);
+            border-bottom: 1px solid var(--ad-line);
+            padding: 19px 0;
+            margin-top: 35px;
+        }
+
+        .ad-stat-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            color: var(--ad-muted);
+            font-size: 13px;
+        }
+
+        .ad-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid var(--ad-line);
+            border-radius: 10px;
+            background: white;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--ad-ink);
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .ad-action:hover:not(:disabled) {
+            border-color: var(--ad-green);
+            color: var(--ad-green);
+        }
+
+        .ad-action:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .ad-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        .ad-tag {
+            background: #f0f4f1;
+            color: #53675d;
+            border-radius: 999px;
+            padding: 7px 11px;
+            font-size: 12px;
+        }
+
+        .ad-author-bio {
+            display: flex;
+            gap: 16px;
+            padding: 22px;
+            background: white;
+            border: 1px solid var(--ad-line);
+            border-radius: 16px;
+            margin-top: 28px;
+        }
+
+        .ad-comments {
+            margin-top: 45px;
+        }
+
+        .ad-comment {
+            display: flex;
+            gap: 12px;
+            border-bottom: 1px solid var(--ad-line);
+            padding: 18px 0;
+        }
+
+        .ad-comment-body {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .ad-comment-body p {
+            color: #52655c;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            margin-top: 7px;
+        }
+
+        .ad-empty {
+            padding: 25px 18px;
+            text-align: center;
+            color: var(--ad-muted);
+            background: white;
+            border: 1px dashed #d7e2da;
+            border-radius: 14px;
+        }
+
+        .ad-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--ad-green);
+            font-weight: 800;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .ad-error {
+            padding: 35px 22px;
+            background: white;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 16px;
+        }
+
+        .ad-loading {
+            padding: 70px 20px;
+            text-align: center;
+            color: var(--ad-muted);
+        }
+
+        .ad-loading i {
+            color: var(--ad-green);
+            font-size: 30px;
+            margin-bottom: 14px;
+        }
+
+        .ad-related-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .ad-related-card {
+            display: block;
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid var(--ad-line);
+            border-radius: 15px;
+            background: white;
+            text-align: left;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .ad-related-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 26px rgba(23, 43, 36, .08);
+        }
+
+        .ad-related-image {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            background: #eaf0ec;
+        }
+
+        .ad-related-card-body {
+            padding: 15px;
+        }
+
+        .ad-related-card-title {
+            font-size: 15px;
+            line-height: 1.55;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .ad-related-card-excerpt {
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--ad-muted);
+            margin-top: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .ad-related-date {
+            color: var(--ad-muted);
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .ad-comment-form textarea {
+            width: 100%;
+            min-height: 130px;
+            border: 1px solid var(--ad-line);
+            border-radius: 12px;
+            padding: 14px;
+            background: white;
+            color: var(--ad-ink);
+            resize: vertical;
+        }
+
+        .ad-comment-form textarea:focus {
+            outline: 2px solid rgba(23, 107, 77, .18);
+            border-color: var(--ad-green);
+        }
+
+        @media (max-width: 900px) {
+            .ad-layout {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 28px;
+            }
+
+            .ad-sidebar {
+                position: static;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: start;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .ad-container {
+                width: min(100% - 28px, 1180px);
+            }
+
+            .ad-breadcrumb {
+                padding-top: 20px;
+                padding-bottom: 19px;
+                gap: 6px;
+                font-size: 11px;
+            }
+
+            .ad-title {
+                font-size: 32px;
+                line-height: 1.17;
+            }
+
+            .ad-excerpt {
+                font-size: 16px;
+            }
+
+            .ad-author-row {
+                align-items: flex-start;
+            }
+
+            .ad-share-area {
+                flex-basis: 100%;
+            }
+
+            .ad-layout {
+                padding-bottom: 45px;
+            }
+
+            .ad-sidebar {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .ad-cover {
+                border-radius: 13px;
+            }
+
+            .ad-content {
+                font-size: 15px;
+                line-height: 1.9;
+            }
+
+            .ad-content h2 { font-size: 23px; }
+            .ad-content h3 { font-size: 19px; }
+
+            .ad-author-bio {
+                padding: 17px;
+            }
+
+            .ad-related-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 14px;
+            }
+
+            .ad-related-card {
+                display: grid;
+                grid-template-columns: 115px minmax(0, 1fr);
+                align-items: stretch;
+            }
+
+            .ad-related-image {
+                height: 100%;
+                min-height: 130px;
+                aspect-ratio: auto;
+            }
+
+            .ad-related-card-body {
+                padding: 12px;
+            }
+
+            .ad-related-card-title {
+                font-size: 13px;
+            }
+
+            .ad-related-card-excerpt {
+                display: none;
+            }
+
+            .ad-action {
+                padding: 9px 11px;
+                font-size: 12px;
+            }
+        }
+    </style>
+
+    <!-- PROGRESS MEMBACA -->
+    <div class="ad-progress-track">
+        <div
+            class="ad-progress-fill"
+            :style="'width:' + (articleReadingProgress || 0) + '%'"
+        ></div>
+    </div>
+
+    <div class="ad-container">
+
+        <!-- BREADCRUMB -->
+        <nav class="ad-breadcrumb" aria-label="Breadcrumb">
+            <button type="button" @click="currentView = 'home'">
+                Beranda
+            </button>
+
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+
+            <button type="button" @click="backToArticles()">
+                Artikel
+            </button>
+
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+
+            <span
+                class="max-w-full"
+                style="overflow-wrap:anywhere"
+                x-text="articleDetail ? articleDetail.title : 'Detail artikel'"
+            ></span>
+        </nav>
+
+        <!-- LOADING -->
+        <div x-show="articleDetailLoading" class="ad-loading">
+            <i class="fa-solid fa-spinner fa-spin block"></i>
+            <p class="font-semibold">Memuat artikel...</p>
+            <p class="text-sm mt-2">
+                Mengambil konten terbaru dari database.
+            </p>
+        </div>
+
+        <!-- ERROR -->
+        <div
+            x-show="!articleDetailLoading && articleDetailError"
+            class="ad-error mb-12"
+        >
+            <i class="fa-solid fa-circle-exclamation mr-2"></i>
+            <span x-text="articleDetailError"></span>
+
+            <div class="mt-5 flex flex-wrap gap-2">
+                <button
+                    type="button"
+                    class="ad-action"
+                    @click="backToArticles()"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Kembali ke artikel
+                </button>
+
+                <button
+                    type="button"
+                    class="ad-action"
+                    @click="openArticle(articleDetailSlug)"
+                >
+                    Coba lagi
+                </button>
+            </div>
+        </div>
+
+        <!-- DETAIL ARTIKEL -->
+        <template
+            x-if="!articleDetailLoading && articleDetail && !articleDetailError"
+        >
+            <div>
+
+                <!-- HEADER ARTIKEL -->
+                <header class="ad-hero">
+                    <div class="ad-category">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span x-text="articleCategoryLabel(articleDetail.category)"></span>
+                    </div>
+
+                    <div class="ad-meta mt-5">
+                        <span>
+                            <i class="fa-regular fa-calendar mr-1"></i>
+                            <span x-text="formatArticleDate(articleDetail.publishedAt)"></span>
+                        </span>
+
+                        <span>
+                            <i class="fa-regular fa-clock mr-1"></i>
+                            <span x-text="articleReadingMinutes(articleDetail.content)"></span>
+                            menit baca
+                        </span>
+
+                        <span>
+                            <i class="fa-regular fa-eye mr-1"></i>
+                            <span x-text="Number(articleDetail.viewsCount || 0).toLocaleString('id-ID')"></span>
+                            pembaca
+                        </span>
+                    </div>
+
+                    <h1 class="ad-title" x-text="articleDetail.title"></h1>
+
+                    <p
+                        class="ad-excerpt"
+                        x-text="articleExcerpt(articleDetail.content)"
+                    ></p>
+
+                    <!-- PENULIS DAN TOMBOL BERBAGI -->
+                    <div class="ad-author-row">
+                        <div class="ad-author">
+                            <div class="ad-avatar">
+                                <i class="fa-solid fa-book-open-reader"></i>
+                            </div>
+
+                            <div>
+                                <p class="font-extrabold text-sm">
+                                    Redaksi IdeBisnisPro
+                                </p>
+
+                                <p class="text-xs mt-1" style="color:var(--ad-muted)">
+                                    Tim edukasi dan informasi bisnis
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="ad-share-area">
+                            <p
+                                class="text-xs font-bold mb-3"
+                                style="color:var(--ad-muted)"
+                            >
+                                Bagikan artikel ini
+                            </p>
+
+                            <div class="ad-share-row">
+                                <button
+                                    type="button"
+                                    class="ad-action"
+                                    @click="shareArticle('whatsapp')"
+                                    aria-label="Bagikan melalui WhatsApp"
+                                >
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                    WhatsApp
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="ad-action"
+                                    @click="shareArticle('facebook')"
+                                    aria-label="Bagikan melalui Facebook"
+                                >
+                                    <i class="fa-brands fa-facebook-f"></i>
+                                    Facebook
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="ad-action"
+                                    @click="shareArticle('twitter')"
+                                    aria-label="Bagikan melalui X atau Twitter"
+                                >
+                                    <i class="fa-brands fa-x-twitter"></i>
+                                    X / Twitter
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="ad-action"
+                                    @click="shareArticle('instagram')"
+                                    aria-label="Salin tautan untuk Instagram"
+                                >
+                                    <i class="fa-brands fa-instagram"></i>
+                                    Instagram
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="ad-action"
+                                    @click="copyArticleLink()"
+                                    aria-label="Salin tautan artikel"
+                                >
+                                    <i class="fa-regular fa-copy"></i>
+                                    Salin Link
+                                </button>
+                            </div>
+
+                            <p
+                                x-show="articleShareMessage"
+                                x-text="articleShareMessage"
+                                class="text-xs mt-3"
+                                style="color:var(--ad-green)"
+                                role="status"
+                                aria-live="polite"
+                            ></p>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- LAYOUT UTAMA -->
+                <div class="ad-layout">
+
+                    <!-- KOLOM KONTEN -->
+                    <main class="ad-main">
+
+                        <!-- GAMBAR UTAMA -->
+                        <figure
+                            x-show="articleDetail.imageUrl"
+                            class="ad-cover"
+                        >
+                            <img
+                                :src="articleDetail.imageUrl"
+                                :alt="articleDetail.title"
+                                loading="eager"
+                                referrerpolicy="no-referrer"
+                            >
+                        </figure>
+
+                        <p
+                            x-show="articleDetail.imageUrl"
+                            class="ad-caption"
+                        >
+                            Ilustrasi artikel IdeBisnisPro
+                        </p>
+
+                        <!-- ISI ARTIKEL -->
+                        <article
+                            id="article-body"
+                            class="ad-content"
+                            x-html="articleDetail.content"
+                        ></article>
+
+                        <!-- TOMBOL SUKA -->
+                        <div class="flex flex-wrap items-center gap-3 mt-8 mb-5">
+                            <button
+                                type="button"
+                                class="ad-action"
+                                @click="toggleArticleLike()"
+                                :disabled="articleLikeLoading"
+                                :aria-pressed="Boolean(articleDetail.isLiked)"
+                                :style="articleDetail.isLiked
+                                    ? 'background:#e8f4ed;color:#176b4d;border-color:#176b4d'
+                                    : ''"
+                            >
+                                <i
+                                    :class="articleDetail.isLiked
+                                        ? 'fa-solid fa-heart'
+                                        : 'fa-regular fa-heart'"
+                                ></i>
+
+                                <span
+                                    x-text="articleLikeLoading
+                                        ? 'Memproses...'
+                                        : (articleDetail.isLiked
+                                            ? 'Batal suka'
+                                            : 'Suka artikel')"
+                                ></span>
+                            </button>
+
+                            <span class="text-sm" style="color:var(--ad-muted)">
+                                <span
+                                    x-text="Number(articleDetail.likesCount || 0).toLocaleString('id-ID')"
+                                ></span>
+                                orang menyukai artikel ini
+                            </span>
+                        </div>
+
+                        <!-- STATISTIK ARTIKEL -->
+                        <div class="ad-engagement">
+                            <div class="ad-stat-list">
+                                <span>
+                                    <i class="fa-regular fa-eye mr-1"></i>
+                                    <span
+                                        x-text="Number(articleDetail.viewsCount || 0).toLocaleString('id-ID')"
+                                    ></span>
+                                    pembaca
+                                </span>
+
+                                <span>
+                                    <i class="fa-regular fa-heart mr-1"></i>
+                                    <span
+                                        x-text="Number(articleDetail.likesCount || 0).toLocaleString('id-ID')"
+                                    ></span>
+                                    suka
+                                </span>
+
+                                <span>
+                                    <i class="fa-regular fa-comments mr-1"></i>
+                                    <span
+                                        x-text="(articleDetail.comments || []).length"
+                                    ></span>
+                                    komentar disetujui
+                                </span>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="ad-action"
+                                @click="shareArticle('whatsapp')"
+                            >
+                                <i class="fa-solid fa-share-nodes"></i>
+                                Bagikan
+                            </button>
+                        </div>
+
+                        <!-- TAG ARTIKEL -->
+                        <div class="ad-tags">
+                            <span class="ad-tag">
+                                <i class="fa-solid fa-tag mr-1"></i>
+                                <span x-text="articleCategoryLabel(articleDetail.category)"></span>
+                            </span>
+
+                            <span class="ad-tag">IdeBisnisPro</span>
+                            <span class="ad-tag">Wawasan Bisnis</span>
+                        </div>
+
+                        <!-- BIO REDAKSI -->
+                        <section class="ad-author-bio">
+                            <div class="ad-avatar">
+                                <i class="fa-solid fa-building"></i>
+                            </div>
+
+                            <div>
+                                <h2 class="font-extrabold text-base mb-2">
+                                    Tentang Redaksi IdeBisnisPro
+                                </h2>
+
+                                <p
+                                    class="text-sm leading-7"
+                                    style="color:var(--ad-muted)"
+                                >
+                                    IdeBisnisPro menghadirkan materi edukasi,
+                                    wawasan, dan informasi untuk membantu pembaca
+                                    memahami peluang serta pengembangan usaha.
+                                </p>
+                            </div>
+                        </section>
+
+                        
+
+                        <!-- KOMENTAR -->
+                        <section class="ad-comments">
+                            <div class="mb-5">
+                                <h2 class="text-2xl font-extrabold">
+                                    Diskusi Artikel
+                                </h2>
+
+                                <p
+                                    class="text-sm mt-2"
+                                    style="color:var(--ad-muted)"
+                                >
+                                    Komentar yang bermanfaat akan membantu
+                                    pembaca lain.
+                                </p>
+                            </div>
+
+                            <!-- DAFTAR KOMENTAR YANG DISETUJUI -->
+                            <template x-if="articleDetail.comments && articleDetail.comments.length > 0">
+                                <div>
+                                    <template
+                                        x-for="comment in articleDetail.comments"
+                                        :key="comment.id"
+                                    >
+                                        <div class="ad-comment">
+                                            <div class="ad-avatar">
+                                                <i class="fa-solid fa-user"></i>
+                                            </div>
+
+                                            <div class="ad-comment-body">
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <p
+                                                        class="font-extrabold text-sm"
+                                                        style="color:var(--ad-ink);margin:0"
+                                                        x-text="comment.userName || 'Anggota IdeBisnisPro'"
+                                                    ></p>
+
+                                                    <span
+                                                        class="text-xs"
+                                                        style="color:var(--ad-muted)"
+                                                        x-text="formatArticleDate(comment.createdAt)"
+                                                    ></span>
+                                                </div>
+
+                                                <p
+                                                    x-text="comment.content"
+                                                ></p>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <div
+                                x-show="!articleDetail.comments || articleDetail.comments.length === 0"
+                                class="ad-empty mb-6"
+                            >
+                                <i class="fa-regular fa-comments text-2xl mb-3"></i>
+                                <p class="font-bold">
+                                    Belum ada komentar
+                                </p>
+                                <p class="text-sm mt-2">
+                                    Jadilah pembaca pertama yang memberikan
+                                    komentar yang bermanfaat.
+                                </p>
+                            </div>
+
+                            <!-- FORM KOMENTAR -->
+                            <div class="ad-comment-form mt-6">
+                                <div class="mb-4">
+                                    <h3 class="font-extrabold text-lg mb-1">
+                                        Tulis komentar
+                                    </h3>
+
+                                    <p
+                                        class="text-sm leading-6"
+                                        style="color:var(--ad-muted)"
+                                    >
+                                        Bagikan pendapat atau pertanyaan yang
+                                        relevan dengan artikel. Komentar akan
+                                        ditampilkan setelah disetujui admin.
+                                    </p>
+                                </div>
+
+                                <form @submit.prevent="submitArticleComment()">
+                                    <label
+                                        for="article-comment-input"
+                                        class="block text-sm font-bold mb-2"
+                                    >
+                                        Komentar Anda
+                                    </label>
+
+                                    <textarea
+                                        id="article-comment-input"
+                                        x-model="articleCommentText"
+                                        rows="5"
+                                        maxlength="2000"
+                                        minlength="3"
+                                        placeholder="Tuliskan komentar yang sopan dan bermanfaat..."
+                                        required
+                                    ></textarea>
+
+                                    <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+                                        <span
+                                            class="text-xs"
+                                            style="color:var(--ad-muted)"
+                                            x-text="(articleCommentText || '').length + '/2000 karakter'"
+                                        ></span>
+
+                                        <button
+                                            type="submit"
+                                            class="ad-action"
+                                            :disabled="articleCommentLoading"
+                                        >
+                                            <i
+                                                :class="articleCommentLoading
+                                                    ? 'fa-solid fa-spinner fa-spin'
+                                                    : 'fa-regular fa-paper-plane'"
+                                            ></i>
+
+                                            <span
+                                                x-text="articleCommentLoading
+                                                    ? 'Mengirim...'
+                                                    : 'Kirim komentar'"
+                                            ></span>
+                                        </button>
+                                    </div>
+
+                                    <p
+                                        x-show="articleCommentMessage"
+                                        x-text="articleCommentMessage"
+                                        class="text-sm mt-4 leading-6"
+                                        :style="articleCommentMessageType === 'error'
+                                            ? 'color:#b42318'
+                                            : 'color:var(--ad-green)'"
+                                        role="status"
+                                        aria-live="polite"
+                                    ></p>
+                                </form>
+
+                                <p
+                                    x-show="!isLoggedIn"
+                                    class="text-xs leading-6 mt-3"
+                                    style="color:var(--ad-muted)"
+                                >
+                                    Anda perlu login sebagai anggota untuk
+                                    mengirim komentar. Tekan tombol kirim
+                                    untuk membuka proses login.
+                                </p>
+                            </div>
+                        </section>
+						<!-- ARTIKEL LAINNYA: KARTU BERGAMBAR -->
+                        <section
+                            class="mt-12 mb-10"
+                            x-show="articleRelated.length > 0"
+                            aria-labelledby="article-related-title"
+                        >
+                            <div class="mb-6">
+                                <p
+                                    class="text-sm font-bold uppercase tracking-wider"
+                                    style="color:var(--ad-green)"
+                                >
+                                    Jelajahi artikel
+                                </p>
+
+                                <h2
+                                    id="article-related-title"
+                                    class="text-2xl font-extrabold mt-2"
+                                >
+                                    Artikel Lainnya
+                                </h2>
+
+                                <p
+                                    class="text-sm mt-2"
+                                    style="color:var(--ad-muted)"
+                                >
+                                    Temukan artikel terbaru dan bacaan lain
+                                    yang relevan untuk pengembangan bisnis Anda.
+                                </p>
+                            </div>
+
+                            <div class="ad-related-grid">
+                                <template
+                                    x-for="item in articleRelated"
+                                    :key="item.id || item.slug"
+                                >
+                                    <button
+                                        type="button"
+                                        class="ad-related-card"
+                                        @click="openArticle(item.slug)"
+                                    >
+                                        <img
+                                            :src="item.imageUrl || 'https://placehold.co/640x400?text=IdeBisnisPro'"
+                                            :alt="item.title || 'Artikel IdeBisnisPro'"
+                                            loading="lazy"
+                                            class="ad-related-image"
+                                        >
+
+                                        <div class="ad-related-card-body">
+                                            <p
+                                                class="ad-related-date"
+                                                x-text="formatArticleDate(item.publishedAt || item.createdAt)"
+                                            ></p>
+
+                                            <h3
+                                                class="ad-related-card-title"
+                                                x-text="item.title"
+                                            ></h3>
+
+                                            <p
+                                                class="ad-related-card-excerpt"
+                                                x-text="articleExcerpt(item.content || item.excerpt || '')"
+                                            ></p>
+
+                                            <span
+                                                class="inline-block mt-3 text-sm font-bold"
+                                                style="color:var(--ad-green)"
+                                            >
+                                                Baca artikel
+                                                <i class="fa-solid fa-arrow-right ml-1"></i>
+                                            </span>
+                                        </div>
+                                    </button>
+                                </template>
+                            </div>
+                        </section>
+
+                        <!-- LOADING ARTIKEL LAINNYA -->
+                        <div
+                            x-show="articleRelatedLoading"
+                            class="ad-empty mb-8"
+                        >
+                            <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+                            Memuat artikel lainnya...
+                        </div>
+                    </main>
+
+                    <!-- SIDEBAR -->
+                    <aside class="ad-sidebar">
+                      
+                        <!-- CTA EBOOK -->
+                        <section class="ad-side-card ad-ebook-card">
+                            <div class="text-2xl mb-3">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+
+                            <h2 class="text-lg font-extrabold leading-snug">
+                                Kembangkan Pengetahuan Bisnis Anda
+                            </h2>
+
+                            <p>
+                                Jelajahi koleksi ebook dan panduan praktis
+                                untuk mendukung perjalanan usaha Anda.
+                            </p>
+
+                            <button
+                                type="button"
+                                class="ad-ebook-link"
+                                @click="currentView = 'ebook'"
+                            >
+                                Jelajahi ebook
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </section>
+
+                        <!-- ARTIKEL LAINNYA SIDEBAR -->
+                        <section class="ad-side-card">
+                            <h2 class="ad-side-heading">
+                                Artikel Lainnya
+                            </h2>
+
+                            <template x-if="articleRelatedLoading">
+                                <p
+                                    class="text-sm"
+                                    style="color:var(--ad-muted)"
+                                >
+                                    Memuat artikel lainnya...
+                                </p>
+                            </template>
+
+                            <template
+                                x-if="!articleRelatedLoading && articleRelated.length === 0"
+                            >
+                                <p
+                                    class="text-sm leading-6"
+                                    style="color:var(--ad-muted)"
+                                >
+                                    Belum ada artikel lainnya yang tersedia.
+                                </p>
+                            </template>
+
+                            <template
+                                x-for="related in articleRelated"
+                                :key="related.id || related.slug"
+                            >
+                                <button
+                                    type="button"
+                                    class="ad-related-item text-left w-full"
+                                    @click="openArticle(related.slug)"
+                                >
+                                    <p
+                                        class="ad-related-category"
+                                        x-text="articleCategoryLabel(related.category)"
+                                    ></p>
+
+                                    <p
+                                        class="ad-related-title"
+                                        x-text="related.title"
+                                    ></p>
+
+                                    <p
+                                        class="text-xs mt-2"
+                                        style="color:var(--ad-muted)"
+                                        x-text="formatArticleDate(related.publishedAt || related.createdAt)"
+                                    ></p>
+                                </button>
+                            </template>
+
+                            <button
+                                type="button"
+                                @click="backToArticles()"
+                                class="text-sm font-extrabold mt-4"
+                                style="color:var(--ad-green)"
+                            >
+                                Lihat semua artikel
+                                <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </section>
+                    </aside>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>
+<!-- ================= AKHIR DETAIL ARTIKEL ================= -->

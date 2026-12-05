@@ -1,0 +1,1836 @@
+<!-- ================= VIEW: DASHBOARD MEMBER ================= -->
+<div x-show="currentView === 'dashboard'" x-transition.opacity class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+    <!-- Sidebar -->
+    <aside class="lg:w-1/4">
+        <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-100 sticky top-24">                   
+		<div class="flex items-center gap-4 mb-6 pb-6 border-b border-slate-100">
+		<div class="w-14 h-14 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 font-bold text-2xl"
+			x-text="(currentUser?.name || currentUser?.email || 'U').charAt(0).toUpperCase()">
+			U
+		</div>
+		<div class="min-w-0">
+			<h3 class="font-bold text-slate-900"
+				x-text="currentUser?.name || 'Pengguna'">
+				Pengguna
+			</h3>
+			<span
+            class="text-xs bg-slate-100 border-none rounded-lg px-2 py-1 mt-1 font-semibold text-slate-600 inline-block"
+            x-text="userRole === 'active' ? 'Active Member' : 'Free Member'">
+            Free Member
+			</span>
+			<p class="text-xs text-slate-500 mt-1"
+				x-text="currentUser?.email || ''">
+			</p>
+		</div>
+		</div>
+        <nav class="space-y-1">
+			<template x-for="menu in dashMenus" :key="menu.id">
+    <a
+        @click="dashView = menu.id; if (menu.id === 'marketing') loadMarketingAssets(true); if (menu.id === 'settings') loadSettings(); if (menu.id === 'vouchers') loadBonusVouchers(); if (menu.id === 'tools') loadBusinessTools(true)"
+        class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-colors duration-200 cursor-pointer"
+        :class="dashView === menu.id ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-50'"
+        x-show="(!menu.agentOnly || userRole.includes('agent') || userRole === 'active') && (!menu.agentOnly || agentProgramEnabled)"
+    >
+        <i :class="menu.icon" class="w-5 text-center"></i>
+        <span x-text="menu.label"></span>
+    </a>
+</template>
+        </nav>
+    </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="lg:w-3/4">
+	<!-- Penawaran Upgrade Premium -->
+	<div x-show="userRole === 'active' && agentProgramEnabled" class="bg-gradient-to-r from-accent-50 to-yellow-50 border border-accent-200 rounded-2xl p-6 mb-8 flex items-start gap-4">
+        <div class="w-12 h-12 bg-accent-100 text-accent-600 rounded-full flex items-center justify-center text-xl flex-shrink-0">
+            <i class="fa-solid fa-crown"></i>
+        </div>
+        <div>
+			<h4 class="font-bold text-slate-900 text-lg">Upgrade ke Agen Premium!</h4>
+            <p class="text-slate-600 text-sm mt-1">Dapatkan cashback 15% untuk setiap 100 ebook yang terjual melalui link Anda. Kontrak berlaku 1 tahun dengan target jelas.</p>
+            <button
+			@click="navigateToView('agen')"
+			class="mt-3 bg-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-accent-600 transition shadow-md"
+			>
+			<i class="fa-solid fa-arrow-up-right-from-square mr-2"></i>
+			Lihat Detail Kemitraan
+			</button>
+			
+			</div>
+    </div>
+	<!-- INFORMASI AKSES KEANGGOTAAN -->
+	<div x-show="isLoggedIn && userRole === 'free'" class="bg-gradient-to-r from-emerald-50 via-white to-amber-50 border border-emerald-200 rounded-2xl p-5 sm:p-6 mb-8">
+		<div class="flex items-start gap-4">
+			<div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-book-open"></i></div>
+			<div class="flex-1 min-w-0">
+				<span class="inline-block text-xs font-bold uppercase tracking-wide text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full mb-2">Akses Pembelajaran</span>
+				<h4 class="font-bold text-slate-900 text-lg sm:text-xl">Jelajahi Materi Bisnis Premium</h4>
+				<p class="text-slate-600 text-sm mt-2 leading-relaxed">Pilih ebook premium sesuai kebutuhan untuk mendapatkan materi pembelajaran yang lebih lengkap dan mendukung pengembangan bisnis Anda.</p>
+				<div class="flex flex-col sm:flex-row gap-3 mt-5"><button type="button" @click="currentView = 'ebook'" class="inline-flex items-center justify-center gap-2 bg-emerald-700 text-white px-5 py-3 rounded-xl text-sm font-bold hover:bg-emerald-800 transition shadow-sm"><i class="fa-solid fa-book-open"></i> Jelajahi Ebook Premium</button></div>
+			</div>
+		</div>
+	</div>
+	<!-- AKHIR INFORMASI AKSES KEANGGOTAAN -->		
+							
+    <!-- Overview -->
+    <div x-show="dashView === 'overview'">
+
+        <!-- Saldo Akhir -->
+        <div class="bg-gradient-to-br from-brand-600 to-brand-800 text-white p-6 sm:p-7 rounded-2xl shadow-lg shadow-brand-500/20 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+                <div>
+                    <p class="text-brand-100 text-sm font-semibold mb-2">
+                        <i class="fa-solid fa-wallet mr-1"></i>
+                        Saldo Akhir
+                    </p>
+
+                    <h3
+                        class="text-3xl sm:text-4xl font-extrabold tracking-tight"
+                        x-text="commissionLoading ? 'Memuat...' : 'Rp ' + Number(saldoAkhir || 0).toLocaleString('id-ID')">
+                        Rp 0
+                    </h3>
+
+                    <p class="text-xs text-brand-100 mt-2">
+                        Total pendapatan setelah penarikan dan alokasi diskon voucher.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    @click="openWithdrawalModal()"
+                    class="bg-white text-brand-700 hover:bg-brand-50 px-6 py-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-wallet"></i>
+                    Tarik Saldo
+                </button>
+            </div>
+        </div>
+
+        <!-- Ringkasan Cash In dan Cash Out -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-slate-500 text-sm font-semibold">
+                            Total Saldo Bonus
+                        </p>
+                        <p class="text-xs text-slate-400 mt-1">Cash In</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-green-50 text-green-600 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </div>
+                </div>
+
+                <h3
+                    class="text-2xl font-extrabold text-slate-900 mt-4"
+                    x-text="commissionLoading ? 'Memuat...' : 'Rp ' + Number(totalBonus || 0).toLocaleString('id-ID')">
+                    Rp 0
+                </h3>
+                <p class="text-xs text-slate-400 mt-1"
+                   x-text="businessMode === 'LEVEL_1' ? 'Bonus referral retail dan bonus pribadi bulanan.' : 'Bonus referral retail, bonus referral agen, dan pembagian hasil tahunan.'">
+                </p>
+            </div>
+
+            <div x-show="businessMode === 'LEVEL_1'" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-slate-500 text-sm font-semibold">
+                            Bonus Pribadi Bulanan
+                        </p>
+                        <p class="text-xs text-slate-400 mt-1">Omzet pribadi referral langsung</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+                <h3
+                    class="text-2xl font-extrabold text-slate-900 mt-4"
+                    x-text="commissionLoading ? 'Memuat...' : 'Rp ' + Number(totalMonthlyPersonalBonus || 0).toLocaleString('id-ID')">
+                    Rp 0
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">
+                    Akumulasi bonus bulanan yang sudah diperoleh.
+                </p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-slate-500 text-sm font-semibold">
+                            Total Dibayarkan
+                        </p>
+                        <p class="text-xs text-slate-400 mt-1">Cash Out</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </div>
+                </div>
+
+                <h3
+                    class="text-2xl font-extrabold text-slate-900 mt-4"
+                    x-text="commissionLoading ? 'Memuat...' : 'Rp ' + Number(totalCashOut || 0).toLocaleString('id-ID')">
+                    Rp 0
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">
+                    Total penarikan yang sudah dibayarkan.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Tombol Riwayat Transaksi -->
+        <div class="mb-8">
+            <button
+                type="button"
+                @click="transactionHistoryOpen ? closeTransactionHistory() : openTransactionHistory()"
+                class="w-full sm:w-auto px-5 py-3 rounded-xl border border-brand-200 bg-white text-brand-700 hover:bg-brand-50 font-bold text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span x-text="transactionHistoryOpen ? 'Tutup Riwayat Transaksi' : 'Riwayat Transaksi'"></span>
+                <i class="fa-solid" :class="transactionHistoryOpen ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+            </button>
+        </div>
+
+        <!-- Panel Riwayat Transaksi -->
+        <section
+            x-show="transactionHistoryOpen"
+            x-cloak
+            class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-8">
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">
+                        <i class="fa-solid fa-clock-rotate-left text-brand-600 mr-2"></i>
+                        Riwayat Transaksi
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1"
+                       x-text="businessMode === 'LEVEL_1' ? 'Catatan komisi referral, bonus pribadi, dan penarikan saldo.' : 'Catatan komisi referral retail dan agen, pembagian hasil tahunan, dan penarikan saldo.'">
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    @click="loadTransactionHistory(transactionHistoryPage)"
+                    :disabled="transactionHistoryLoading"
+                    class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                    <i class="fa-solid fa-rotate-right mr-1" :class="transactionHistoryLoading ? 'fa-spin' : ''"></i>
+                    Perbarui
+                </button>
+            </div>
+
+            <div
+                x-show="transactionHistoryLoading && transactionHistory.length === 0"
+                class="text-center py-8 text-sm text-slate-500">
+                <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+                Memuat riwayat transaksi...
+            </div>
+
+            <div
+                x-show="transactionHistoryError"
+                class="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
+                <p class="text-sm text-red-700" x-text="transactionHistoryError"></p>
+                <button
+                    type="button"
+                    @click="loadTransactionHistory(transactionHistoryPage)"
+                    class="text-sm font-bold text-red-800 mt-2 underline">
+                    Coba lagi
+                </button>
+            </div>
+
+            <div
+                x-show="!transactionHistoryLoading && transactionHistory.length === 0 && !transactionHistoryError"
+                class="text-center py-8">
+                <i class="fa-solid fa-receipt text-3xl text-slate-300"></i>
+                <p class="font-semibold text-slate-700 mt-3">
+                    Belum ada transaksi
+                </p>
+                <p class="text-sm text-slate-500 mt-1">
+                    Transaksi Anda akan muncul di sini.
+                </p>
+            </div>
+
+            <div class="space-y-3">
+                <template x-for="transaction in transactionHistory" :key="transaction.id">
+                    <article class="border border-slate-100 rounded-xl p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-bold text-sm text-slate-900" x-text="transaction.type"></p>
+                                <p class="text-xs text-slate-500 mt-1" x-text="transaction.reference || transaction.notes || transaction.description || 'Transaksi member'"></p>
+                                <p class="text-xs text-slate-400 mt-2" x-text="new Date(transaction.createdAt).toLocaleString('id-ID')"></p>
+                            </div>
+
+                            <div class="text-right shrink-0">
+                                <p
+                                    class="font-extrabold text-sm"
+                                    :class="transaction.direction === 'IN' ? 'text-green-600' : transaction.direction === 'OUT' ? 'text-blue-600' : 'text-amber-600'"
+                                    x-text="(transaction.direction === 'IN' ? '+' : '-') + 'Rp ' + Number(transaction.amount || 0).toLocaleString('id-ID')">
+                                </p>
+
+                                <span
+                                    class="inline-flex mt-2 px-2.5 py-1 rounded-full text-[10px] font-bold"
+                                    :class="transaction.status === 'PAID' || transaction.status === 'DIKREDITKAN' || transaction.status === 'TERCATAT'
+                                        ? 'bg-green-50 text-green-700'
+                                        : transaction.status === 'REJECTED'
+                                            ? 'bg-red-50 text-red-700'
+                                            : transaction.status === 'PENDING'
+                                                ? 'bg-amber-50 text-amber-700'
+                                                : 'bg-blue-50 text-blue-700'"
+                                    x-text="transaction.status === 'TERCATAT' ? 'Tercatat' : transaction.status === 'DIKREDITKAN' ? 'Dikreditkan' : transaction.status === 'PAID' ? 'Dibayarkan' : transaction.status === 'PENDING' ? 'Menunggu verifikasi' : transaction.status === 'APPROVED' ? 'Disetujui' : transaction.status === 'REJECTED' ? 'Ditolak' : transaction.status">
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                </template>
+            </div>
+
+            <div
+                x-show="transactionHistoryTotal > 0"
+                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-5 pt-4 border-t border-slate-100">
+
+                <p class="text-xs text-slate-500">
+                    Halaman
+                    <strong x-text="transactionHistoryPage"></strong>
+                    dari
+                    <strong x-text="transactionHistoryTotalPages"></strong>
+                    <span class="mx-1">Â·</span>
+                    <span x-text="transactionHistoryTotal"></span>
+                    transaksi
+                </p>
+
+                <div class="flex gap-2">
+                    <button
+                        type="button"
+                        @click="previousTransactionPage()"
+                        :disabled="transactionHistoryPage <= 1 || transactionHistoryLoading"
+                        class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40">
+                        <i class="fa-solid fa-chevron-left mr-1"></i>
+                        Sebelumnya
+                    </button>
+
+                    <button
+                        type="button"
+                        @click="nextTransactionPage()"
+                        :disabled="transactionHistoryPage >= transactionHistoryTotalPages || transactionHistoryLoading"
+                        class="px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold disabled:opacity-40">
+                        Berikutnya
+                        <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+							
+		<!-- Status dan Riwayat Pembayaran -->
+		<section
+			class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-8"
+			x-init="$watch('dashView', value => {
+			if (value === 'overview' && isLoggedIn) {
+				refreshPaymentStatus();
+			}
+			})"
+		>
+		<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+        <div>
+            <h3 class="text-lg font-extrabold text-slate-900">
+                <i class="fa-solid fa-receipt text-brand-600 mr-2"></i>
+                Status Pembayaran
+            </h3>
+            <p class="text-sm text-slate-500 mt-1">
+                Pantau pesanan ebook dan batas waktu pembayaran Anda.
+            </p>
+        </div>
+        <button
+            type="button"
+            @click="refreshPaymentStatus()"
+            :disabled="ordersLoading"
+            class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        >
+            <i class="fa-solid fa-rotate-right mr-1"
+               :class="ordersLoading ? 'fa-spin' : ''"></i>
+            Perbarui
+        </button>
+		</div>
+		<div x-show="ordersLoading && orders.length === 0"
+         class="text-sm text-slate-500 py-5 text-center">
+        <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+        Memuat status pembayaran...
+		</div>
+
+		<div x-show="ordersError"
+         class="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
+        <p class="text-sm text-red-700" x-text="ordersError"></p>
+        <button type="button"
+                @click="refreshPaymentStatus()"
+                class="text-sm font-bold text-red-800 mt-2 underline">
+            Coba lagi
+        </button>
+		</div>
+
+		<div x-show="!ordersLoading && orders.length === 0 && !ordersError"
+         class="text-center py-8">
+        <i class="fa-solid fa-file-invoice-dollar text-3xl text-slate-300"></i>
+        <p class="font-semibold text-slate-700 mt-3">
+            Belum ada pesanan
+        </p>
+        <p class="text-sm text-slate-500 mt-1">
+            Pesanan ebook Anda akan muncul di sini.
+        </p>
+		</div>
+
+		<div class="space-y-4">
+        <template x-for="order in orders.slice(ordersPage - 1, ordersPage)" :key="order.id">
+            <article class="border border-slate-200 rounded-xl p-4">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-500">ID Pesanan</p>
+                        <p class="font-bold text-slate-900 text-sm break-all"
+                           x-text="order.id"></p>
+
+                        <template x-for="item in order.items" :key="item.ebookId">
+                            <p class="text-sm text-slate-600 mt-2"
+                               x-text="item.ebook?.title || 'Ebook'"></p>
+                        </template>
+
+                        <p class="text-xl font-extrabold text-slate-900 mt-3"
+                           x-text="formatRupiah(order.totalAmount)"></p>
+                    </div>
+
+                    <span
+                        class="inline-flex self-start px-3 py-1.5 rounded-full text-xs font-bold"
+                        :class="orderStatusClass(order.status)"
+                        x-text="orderStatusLabel(order.status)">
+                    </span>
+                </div>
+
+                <div class="border-t border-slate-100 mt-4 pt-4">
+                    <template x-if="order.status === 'PENDING_QRIS'">
+                        <div>
+                            <div class="flex items-center gap-2 text-amber-800">
+                                <i class="fa-solid fa-clock"></i>
+                                <span class="text-sm font-bold">
+                                    Batas pembayaran 24 jam
+                                </span>
+                            </div>
+
+                            <p class="text-sm mt-2">
+                                Sisa waktu:
+                                <strong class="text-amber-800 font-mono"
+                                    x-text="formatCountdown(order.deadline)"></strong>
+                            </p>
+
+                            <p class="text-xs text-slate-500 mt-2">
+                                Jika belum dibayar sampai batas waktu,
+                                pesanan akan kedaluwarsa secara otomatis.
+                            </p>
+
+                            <button
+                                type="button"
+                                @click="const item = order.items?.[0]; if (item) { const book = ebooks.find(b => b.id === item.ebookId); if (book) { checkoutItem = book; currentOrder = order; showCheckoutModal = true; } else { alert('Ebook tidak ditemukan di katalog. Hubungi admin untuk bantuan.'); } }"
+                                class="mt-4 w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold"
+                            >
+                                <i class="fa-solid fa-qrcode mr-1"></i>
+                                Buka Detail Pembayaran
+                            </button>
+                        </div>
+                    </template>
+
+                    <template x-if="order.status === 'WAITING_ADMIN_VERIFICATION'">
+                        <p class="text-sm text-blue-700">
+                            <i class="fa-solid fa-hourglass-half mr-1"></i>
+                            Bukti pembayaran menunggu pemeriksaan admin.
+                        </p>
+                    </template>
+
+                    <template x-if="order.status === 'PAID'">
+                        <p class="text-sm text-green-700">
+                            <i class="fa-solid fa-circle-check mr-1"></i>
+                            Pembayaran telah dikonfirmasi.
+                        </p>
+                    </template>
+
+                    <template x-if="order.status === 'REJECTED'">
+                        <p class="text-sm text-red-700">
+                            <i class="fa-solid fa-circle-xmark mr-1"></i>
+                            Pembayaran ditolak. Silakan hubungi admin.
+                        </p>
+                    </template>
+
+                    <template x-if="order.status === 'EXPIRED'">
+                        <p class="text-sm text-slate-600">
+                            <i class="fa-solid fa-calendar-xmark mr-1"></i>
+                            Waktu pembayaran habis. Buat pesanan baru jika
+                            masih ingin membeli ebook ini.
+                        </p>
+                    </template>
+
+                    <p class="text-xs text-slate-400 mt-3"
+                       x-text="'Dibuat: ' + new Date(order.createdAt).toLocaleString('id-ID')">
+                    </p>
+                </div>
+            </article>
+        </template>
+		</div>
+		                <div
+                    x-show="orders.length > 0"
+                    class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-5 pt-4 border-t border-slate-100">
+
+                    <p class="text-xs text-slate-500">
+                        Pesanan
+                        <strong x-text="ordersPage"></strong>
+                        dari
+                        <strong x-text="orders.length"></strong>
+                    </p>
+
+                    <div class="flex gap-2">
+                        <button
+                            type="button"
+                            @click="ordersPage = Math.max(1, ordersPage - 1)"
+                            :disabled="ordersPage <= 1"
+                            class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40">
+                            <i class="fa-solid fa-chevron-left mr-1"></i>
+                            Sebelumnya
+                        </button>
+
+                        <button
+                            type="button"
+                            @click="ordersPage = Math.min(orders.length, ordersPage + 1)"
+                            :disabled="ordersPage >= orders.length"
+                            class="px-4 py-2 rounded-lg bg-brand-600 text-white text-xs font-bold disabled:opacity-40">
+                            Berikutnya
+                            <i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+</section>
+		<!-- Akhir Status dan Riwayat Pembayaran -->
+    </div>
+
+    
+    <!-- Library -->
+    <div x-show="dashView === 'library'">
+        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900">Perpustakaan Saya</h3>
+                <p class="mt-1 text-sm text-slate-500">Kumpulan ebook yang sudah Anda ambil atau beli. Pilih ebook gratis dari katalog untuk menambahkannya ke sini.</p>
+            </div>
+            <button type="button" @click="loadMyBooks()" :disabled="myBooksLoading" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                <i class="fa-solid fa-rotate" :class="myBooksLoading ? 'fa-spin' : ''"></i>
+                Muat Ulang
+            </button>
+        </div>
+
+        <div class="mb-5 grid grid-cols-3 gap-2">
+            <button type="button" @click="myBooksFilter = 'all'" :class="myBooksFilter === 'all' ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-600'" class="rounded-xl border px-2 py-3 text-center transition">
+                <span class="block text-lg font-extrabold" x-text="myBooks.filter(book => !book.isHidden).length"></span>
+                <span class="text-[11px] font-bold sm:text-xs">Semua Ebook</span>
+            </button>
+            <button type="button" @click="myBooksFilter = 'favorites'" :class="myBooksFilter === 'favorites' ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-slate-200 bg-white text-slate-600'" class="rounded-xl border px-2 py-3 text-center transition">
+                <span class="block text-lg font-extrabold" x-text="myBooks.filter(book => book.isFavorite && !book.isHidden).length"></span>
+                <span class="text-[11px] font-bold sm:text-xs"><i class="fa-solid fa-heart mr-1"></i>Favorit</span>
+            </button>
+            <button type="button" @click="myBooksFilter = 'hidden'" :class="myBooksFilter === 'hidden' ? 'border-amber-300 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-600'" class="rounded-xl border px-2 py-3 text-center transition">
+                <span class="block text-lg font-extrabold" x-text="myBooks.filter(book => book.isHidden).length"></span>
+                <span class="text-[11px] font-bold sm:text-xs"><i class="fa-solid fa-eye-slash mr-1"></i>Tersembunyi</span>
+            </button>
+        </div>
+
+        <div x-show="myBooksLoading" class="rounded-2xl border border-slate-100 bg-white py-10 text-center text-sm text-slate-500">
+            <i class="fa-solid fa-spinner fa-spin mb-2 text-xl text-brand-600"></i>
+            <p>Memuat perpustakaan...</p>
+        </div>
+        <div x-show="myBooksError" class="mb-4 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700" x-text="myBooksError"></div>
+
+        <div x-show="!myBooksLoading" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <template x-for="book in visibleMyBooks()" :key="book.id">
+                <article class="flex min-w-0 gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition hover:border-brand-200 sm:gap-4 sm:p-4">
+                    <div class="h-28 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:h-32 sm:w-24">
+                        <img :src="book.coverUrl || 'https://oueeehmoihvdlijfhpdg.supabase.co/storage/v1/object/public/images/placeholder-ebook.svg'" :alt="book.title" loading="lazy" class="h-full w-full object-cover">
+                    </div>
+                    <div class="flex min-w-0 flex-1 flex-col">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h4 class="line-clamp-2 text-sm font-extrabold leading-snug text-slate-900" x-text="book.title"></h4>
+                                <span class="mt-1 inline-block rounded-md px-2 py-1 text-[10px] font-bold" :class="book.isFree ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'" x-text="book.type"></span>
+                            </div>
+                            <button x-show="!book.isHidden" type="button" @click="toggleEbookFavorite(book)" :disabled="libraryActionLoadingId === book.id" class="shrink-0 rounded-lg p-2 transition hover:bg-rose-50 disabled:opacity-40" :class="book.isFavorite ? 'text-rose-600' : 'text-slate-300 hover:text-rose-500'" :aria-label="book.isFavorite ? 'Hapus dari favorit' : 'Tambahkan ke favorit'">
+                                <i class="fa-solid fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="mt-auto flex flex-wrap gap-2 pt-3">
+                            <button x-show="!book.isHidden" type="button" @click="openPdfViewer(book)" class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-brand-600">
+                                <i class="fa-solid fa-book-open"></i> Baca
+                            </button>
+                            <button x-show="!book.isHidden" type="button" @click="hideLibraryEbook(book)" :disabled="libraryActionLoadingId === book.id" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-40">
+                                <i class="fa-solid fa-eye-slash"></i><span class="hidden sm:inline">Sembunyikan</span><span class="sm:hidden">Hapus</span>
+                            </button>
+                            <button x-show="book.isHidden" type="button" @click="restoreLibraryEbook(book)" :disabled="libraryActionLoadingId === book.id" class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-40">
+                                <i class="fa-solid fa-rotate-left"></i> Kembalikan
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            </template>
+        </div>
+
+        <div x-show="!myBooksLoading && visibleMyBooks().length === 0" class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+            <i class="fa-solid mb-3 text-3xl text-slate-300" :class="myBooksFilter === 'favorites' ? 'fa-heart' : (myBooksFilter === 'hidden' ? 'fa-eye-slash' : 'fa-book-open')"></i>
+            <h4 class="font-bold text-slate-700" x-text="myBooksFilter === 'favorites' ? 'Belum ada ebook favorit' : (myBooksFilter === 'hidden' ? 'Tidak ada ebook tersembunyi' : 'Perpustakaan Anda masih kosong')"></h4>
+            <p class="mt-1 text-sm text-slate-500" x-text="myBooksFilter === 'all' ? 'Kunjungi katalog ebook dan tekan Ambil pada ebook gratis yang ingin Anda simpan.' : 'Ebook yang sesuai dengan pilihan ini akan tampil di sini.'"></p>
+            <button x-show="myBooksFilter === 'all'" type="button" @click="currentView = 'ebook'" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700">
+                <i class="fa-solid fa-store"></i> Jelajahi Katalog Ebook
+            </button>
+        </div>
+    </div>
+
+    <!-- Marketing Kit -->
+    <section x-show="dashView === 'marketing'" x-cloak>
+      <div class="mb-6 rounded-2xl bg-gradient-to-r from-slate-900 to-brand-800 p-6 text-white">
+        <p class="text-xs font-bold uppercase tracking-widest text-brand-100">Marketing Kit Otomatis</p>
+        <h2 class="mt-2 text-2xl font-extrabold">Pilih produk dari etalase</h2>
+        <p class="mt-2 max-w-2xl text-sm text-slate-200">Pilih ebook yang ingin Anda promosikan. Caption dan tautan referral dibuat otomatis sesuai produk dan akun Anda.</p>
+      </div>
+
+      <div x-show="marketingAssetsLoading" class="rounded-xl bg-white p-8 text-center text-sm text-slate-500">Memuat produk etalase dan materi promosi...</div>
+      <div x-show="marketingAssetsError" class="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-700" x-text="marketingAssetsError"></div>
+
+      <div class="mb-5 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <label for="marketing-product-select" class="mb-2 block text-sm font-bold text-slate-800">Pilih produk ebook</label>
+        <select id="marketing-product-select" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" :value="marketingSelectedProductId" @change="selectMarketingProduct(marketingProducts.find(item => item.id === $event.target.value))">
+          <option value="">-- Pilih produk dari etalase --</option>
+          <template x-for="product in marketingProducts" :key="product.id">
+            <option :value="product.id" x-text="product.title + (product.isFree ? ' · Gratis' : '')"></option>
+          </template>
+        </select>
+        <p class="mt-2 text-xs text-slate-500" x-text="marketingProducts.length + ' produk tersedia dari etalase ebook aktif.'"></p>
+      </div>
+
+      <div x-show="marketingProduct" x-cloak class="space-y-5">
+        <div class="flex flex-col gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:flex-row">
+          <img :src="marketingProduct ? marketingProduct.coverUrl : ''" :alt="marketingProduct ? marketingProduct.title : 'Sampul ebook'" class="h-48 w-36 rounded-xl bg-slate-100 object-cover">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold uppercase tracking-wide text-brand-700" x-text="marketingProduct ? marketingProduct.categoryLabel : ''"></p>
+            <h3 class="mt-2 text-xl font-extrabold text-slate-900" x-text="marketingProduct ? marketingProduct.title : ''"></h3>
+            <p class="mt-2 text-sm leading-6 text-slate-600" x-text="marketingProduct ? marketingProduct.description : ''"></p>
+            <p class="mt-3 text-sm font-bold text-slate-800" x-text="marketingProduct ? (marketingProduct.isFree ? 'Gratis' : 'Rp' + Number(marketingProduct.discountPrice || marketingProduct.price || 0).toLocaleString('id-ID')) : ''"></p>
+            <a x-show="marketingProduct" :href="marketingProduct ? marketingProduct.productLink : '#'" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex text-xs font-semibold text-brand-700 underline">Lihat produk dengan tautan referral saya</a>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <h3 class="font-bold text-slate-900">Materi promosi otomatis</h3>
+          <p class="mt-1 text-xs text-slate-500">Dibuat dari judul, deskripsi, kategori, dan harga produk yang dipilih.</p>
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <template x-for="material in marketingGeneratedMaterials" :key="material.id">
+              <button type="button" @click="marketingSelectedMaterialId = material.id" class="rounded-xl border p-3 text-left transition" :class="marketingSelectedMaterialId === material.id ? 'border-brand-500 bg-brand-50' : 'border-slate-200 hover:border-brand-300'">
+                <span class="text-sm font-bold text-slate-800" x-text="material.label"></span>
+                <span class="mt-1 block text-xs text-slate-500">Pilih untuk melihat dan membagikan</span>
+              </button>
+            </template>
+          </div>
+          <div x-show="getMarketingMaterial(marketingSelectedMaterialId)" class="mt-4 rounded-xl bg-slate-50 p-4">
+            <p class="mb-2 text-sm font-bold text-slate-800" x-text="getMarketingMaterial(marketingSelectedMaterialId)?.label"></p>
+            <pre class="whitespace-pre-wrap text-sm leading-6 text-slate-700" x-text="getMarketingMaterial(marketingSelectedMaterialId)?.content"></pre>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" @click="copyMarketingGeneratedMaterial(getMarketingMaterial(marketingSelectedMaterialId))" class="rounded-lg bg-brand-700 px-4 py-2 text-xs font-bold text-white">Salin Materi</button>
+              <button type="button" @click="shareMarketingGeneratedMaterial('whatsapp', getMarketingMaterial(marketingSelectedMaterialId))" class="rounded-lg bg-green-600 px-4 py-2 text-xs font-bold text-white">WhatsApp</button>
+              <button type="button" @click="shareMarketingGeneratedMaterial('facebook', getMarketingMaterial(marketingSelectedMaterialId))" class="rounded-lg bg-blue-700 px-4 py-2 text-xs font-bold text-white">Facebook</button>
+              <button type="button" @click="shareMarketingGeneratedMaterial('telegram', getMarketingMaterial(marketingSelectedMaterialId))" class="rounded-lg bg-sky-600 px-4 py-2 text-xs font-bold text-white">Telegram</button>
+              <button type="button" @click="shareMarketingGeneratedMaterial('x', getMarketingMaterial(marketingSelectedMaterialId))" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white">X</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <h3 class="font-bold text-slate-900">Video dan banner dari admin</h3>
+        <p class="mt-1 text-xs text-slate-500">Video Reels/TikTok/Shorts dan banner tetap disediakan admin sebagai aset siap pakai.</p>
+        <div x-show="marketingAssets.length === 0" class="mt-4 rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-500">Belum ada video atau banner yang diterbitkan admin.</div>
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <template x-for="asset in marketingAssets" :key="asset.id">
+            <article class="overflow-hidden rounded-xl border border-slate-100">
+              <img x-show="asset.thumbnailUrl || asset.type === 'BANNER' || asset.type === 'EBOOK_MOCKUP' || asset.type === 'QUOTE_POSTER'" :src="asset.thumbnailUrl || asset.fileUrl" :alt="asset.title" class="h-40 w-full object-cover">
+              <div class="p-4">
+                <span class="rounded-full bg-brand-50 px-2 py-1 text-[10px] font-bold uppercase text-brand-700" x-text="String(asset.type || '').replaceAll('_',' ')"></span>
+                <h4 class="mt-2 font-bold text-slate-900" x-text="asset.title"></h4>
+                <p class="mt-1 text-sm text-slate-500" x-text="asset.description || ''"></p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <a x-show="asset.fileUrl" :href="asset.fileUrl" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700" x-text="asset.type === 'SHORT_VIDEO' ? 'Tonton Video YouTube' : 'Lihat / Unduh'"></a>
+                  <button x-show="asset.content" type="button" @click="copyMarketingContent(asset)" class="rounded-lg bg-brand-700 px-3 py-2 text-xs font-bold text-white">Salin Caption</button>
+                  <button type="button" @click="shareMarketingAsset(asset)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Bagikan</button>
+                </div>
+                <div x-show="marketingShareAssetId === asset.id" x-cloak class="mt-3 flex flex-wrap gap-2">
+                  <button type="button" @click="shareMarketingAssetTo('whatsapp', asset)" class="rounded-lg bg-green-600 px-3 py-2 text-xs font-bold text-white">WhatsApp</button>
+                  <button type="button" @click="shareMarketingAssetTo('facebook', asset)" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white">Facebook</button>
+                  <button type="button" @click="shareMarketingAssetTo('telegram', asset)" class="rounded-lg bg-sky-600 px-3 py-2 text-xs font-bold text-white">Telegram</button>
+                  <button type="button" @click="shareMarketingAssetTo('x', asset)" class="rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white">X</button>
+                  <button type="button" @click="shareMarketingAssetTo('instagram', asset)" class="rounded-lg bg-pink-600 px-3 py-2 text-xs font-bold text-white">Instagram</button>
+                  <button type="button" @click="shareMarketingAssetTo('tiktok', asset)" class="rounded-lg bg-slate-950 px-3 py-2 text-xs font-bold text-white">TikTok</button>
+                  <button type="button" @click="shareMarketingAssetTo('youtube', asset)" class="rounded-lg bg-red-600 px-3 py-2 text-xs font-bold text-white">YouTube Shorts</button>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+      </div>
+    </section>
+	<!-------------------------------->
+	<!-- Referral dan informasi bonus -->
+	<div x-show="dashView === 'referral'">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 mb-8">
+        <h3 class="font-bold text-slate-900 mb-2">Link Referral Unik Anda</h3>
+        <p class="text-sm text-slate-500 mb-4">
+            Bagikan tautan ini kepada orang yang mungkin tertarik dengan produk dan materi IdeBisnisPro.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2">
+            <input
+                type="text"
+                :value="getReferralLink()"
+                readonly
+                class="w-full min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-600 text-sm font-mono outline-none"
+            >
+            <button
+                type="button"
+                @click="copyReferralLink()"
+                class="bg-brand-600 text-white px-6 py-3 rounded-xl text-sm font-bold hover:bg-brand-700 transition whitespace-nowrap"
+            >
+                <span x-text="referralLinkCopied ? 'Tersalin!' : 'Copy Link'"></span>
+            </button>
+        </div>
+        <p class="text-xs text-slate-500 mt-3">
+            Gunakan tautan ini untuk mengundang anggota baru bergabung di IdeBisnisPro.
+        </p>
+        <p
+            x-show="!currentUser || !currentUser.referralCode"
+            class="text-sm text-amber-600 mt-2"
+        >
+            Kode referral belum tersedia. Silakan login kembali.
+        </p>
+    </div>                
+
+
+<!-- POSISI BONUS REFERRAL MODE 1 -->
+<div x-show="businessMode === 'LEVEL_1' && referralPosition && referralPosition.isModeOne" class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-blue-100 mb-6">
+  <div class="flex items-center gap-3 mb-3">
+    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></div>
+    <div><h3 class="font-bold text-slate-900">Posisi Bonus Referral Anda</h3><p class="text-xs text-slate-500">Tarif bonus retail yang berlaku untuk referral langsung.</p></div>
+  </div>
+  <div class="grid grid-cols-2 gap-3">
+    <div class="rounded-xl bg-slate-50 p-3">
+      <p class="text-xs text-slate-500">Status anggota</p>
+      <p class="mt-1 font-bold text-slate-900" x-text="referralPosition.memberStatus === 'AKTIF' ? 'Active Member' : 'Free Member'"></p>
+    </div>
+    <div class="rounded-xl bg-blue-50 p-3">
+      <p class="text-xs text-blue-700">Bonus referral saat ini</p>
+      <p class="mt-1 text-2xl font-extrabold text-blue-700" x-text="Number(referralPosition.rate || 0) + '%'"></p>
+    </div>
+  </div>
+  <template x-if="referralPosition.memberStatus === 'FREE'">
+    <p class="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">Tarif Free Member mengikuti pengaturan Admin. Pembelian ebook tidak menaikkan tarif selama status keanggotaan masih FREE. Setelah menjadi Active Member, riwayat pembelian berstatus PAID akan menentukan posisi bonus.</p>
+  </template>
+  <template x-if="referralPosition.memberStatus === 'AKTIF'">
+    <div class="mt-3 rounded-lg bg-slate-50 p-3">
+      <p class="text-xs text-slate-500">Kategori tertinggi yang sudah dicapai</p>
+      <p class="font-bold text-slate-900 mt-1" x-text="referralPosition.categoryLabel || '-'"></p>
+      <template x-if="referralPosition.nextCategoryKey">
+        <p class="text-xs text-slate-600 mt-2">Target berikutnya: <strong x-text="referralPosition.nextCategoryLabel"></strong> — bonus <strong x-text="Number(referralPosition.nextRate || 0) + '%'"></strong></p>
+      </template>
+      <p class="text-[11px] text-slate-500 mt-2">Posisi dihitung dari kategori tertinggi seluruh pembelian PAID Anda, termasuk produk dalam paket bundel. Tarif tertinggi yang pernah dicapai tetap berlaku dan tidak turun karena pembelian kategori lebih rendah.</p>
+    </div>
+  </template>
+</div>
+<!-- AKHIR POSISI BONUS REFERRAL MODE 1 -->
+
+<!-- DAFTAR ANGGOTA REFERRAL -->
+<div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 mb-6" x-init="$watch('dashView', value => { if (value === 'referral' && isLoggedIn) loadReferralLevels(); })">
+	<div class="flex items-center justify-between gap-3 mb-4">
+		<div><h3 class="font-bold text-slate-900 text-base">Daftar Anggota Referral</h3><p class="text-xs text-slate-500 mt-1">Seluruh anggota yang bergabung melalui tautan referral Anda.</p></div>
+		<button type="button" @click="loadReferralLevels()" :disabled="referralLoading" class="shrink-0 px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold disabled:opacity-50"><span x-text="referralLoading ? 'Memuat...' : 'Muat Ulang'"></span></button>
+	</div>
+	<div class="flex flex-wrap gap-2 mb-4 text-xs"><div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">Total anggota: <strong x-text="totalReferralMembers"></strong></div><div class="px-3 py-2 rounded-lg bg-green-50 border border-green-100 text-green-700">Anggota aktif: <strong x-text="activeReferralMembers"></strong></div></div>
+	<div x-show="referralLoading && referralMembers.length === 0" class="py-4 text-center text-sm text-slate-500">Memuat data anggota...</div>
+	<div x-show="referralError" class="mb-3 p-3 rounded-lg bg-red-50 text-red-700 text-sm" x-text="referralError"></div>
+	<div class="space-y-4">
+        <template x-for="group in referralLevels" :key="'referral-level-' + group.level">
+            <section class="rounded-xl border border-slate-100 overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3">
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-800" x-text="businessMode === 'LEVEL_1' ? 'Anggota Referral Langsung' : 'Level ' + group.level + ' · ' + group.name"></h4>
+                        <p class="text-xs text-slate-500 mt-0.5" x-text="group.total + ' anggota' + (businessMode === 'LEVEL_4' ? ' · Komisi ' + Number(group.rate || 0) + '%' : '')"></p>
+                    </div>
+                    <div class="flex gap-2 text-[11px]">
+                        <span class="rounded-md bg-green-50 px-2 py-1 text-green-700">Aktif: <strong x-text="group.active"></strong></span>
+                        <span class="rounded-md bg-slate-200 px-2 py-1 text-slate-600">Free: <strong x-text="group.free"></strong></span>
+                    </div>
+                </div>
+                <div class="divide-y divide-slate-100 px-4">
+                    <template x-for="member in group.members" :key="member.id">
+                        <div class="flex items-center justify-between gap-3 py-3">
+                            <div class="min-w-0">
+                                <p class="font-medium text-sm text-slate-800 truncate" x-text="member.name || '-'"></p>
+                                <p class="text-xs text-slate-500" x-text="member.createdAt ? new Date(member.createdAt).toLocaleDateString('id-ID') : ''"></p>
+                            </div>
+                            <span class="shrink-0 text-xs font-semibold px-2 py-1 rounded-md" :class="(member.status || 'FREE').toUpperCase() === 'AKTIF' ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'" x-text="(member.status || 'FREE').toUpperCase()"></span>
+                        </div>
+                    </template>
+                    <p x-show="group.members.length === 0" class="py-4 text-center text-xs text-slate-400">Belum ada anggota pada bagian ini.</p>
+                </div>
+            </section>
+        </template>
+    </div>
+	<div x-show="!referralLoading && !referralError && referralMembers.length === 0" class="py-4 text-center text-sm text-slate-500">Belum ada anggota yang bergabung melalui tautan referral Anda.</div>
+</div>
+<!-- AKHIR DAFTAR ANGGOTA REFERRAL -->
+
+	<!-- RINGKASAN BONUS BERDASARKAN SUMBER TRANSAKSI -->
+	<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+		<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+			<div class="flex items-center gap-2 mb-2"><div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-book-open"></i></div><h3 class="font-bold text-slate-900">Bonus Referral Retail</h3></div>
+			<p class="text-xs text-slate-500 mb-3">Komisi yang berasal dari transaksi penjualan ebook.</p>
+			<p class="text-2xl font-extrabold text-slate-900" x-text="'Rp ' + Number(retailReferralBonus || 0).toLocaleString('id-ID')">Rp 0</p>
+		</div>
+		<div x-show="businessMode === 'LEVEL_4'" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+			<div class="flex items-center gap-2 mb-2"><div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-handshake"></i></div><h3 class="font-bold text-slate-900">Bonus Referral Agen</h3></div>
+			<p class="text-xs text-slate-500 mb-3">Komisi yang berasal dari pembelian paket agen.</p>
+			<p class="text-2xl font-extrabold text-slate-900" x-text="'Rp ' + Number(agentReferralBonus || 0).toLocaleString('id-ID')">Rp 0</p>
+		</div>
+	</div>
+	<!-- AKHIR RINGKASAN BONUS -->
+
+
+
+
+	<!-- RIWAYAT KOMISI -->
+	<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-6">
+    <!-- Header Card -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-5 border-b border-slate-100">
+        <div>
+            <h3 class="font-bold text-slate-900 text-base">
+                Riwayat Komisi
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+                Seluruh komisi yang tercatat, termasuk komisi penjualan ebook dan pembelian paket agen.
+            </p>
+        </div>
+        <button
+            type="button"
+            @click="loadCommissionHistory()"
+            :disabled="historyLoading"
+            class="self-start sm:self-auto px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 disabled:opacity-50"
+        >
+            <span x-text="historyLoading ? 'Memuat...' : 'Muat Ulang'"></span>
+        </button>
+    </div>
+
+    <!-- Tabel Riwayat -->
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-100">
+                <tr>
+                    <th class="px-4 sm:px-6 py-3 whitespace-nowrap">ID Pesanan</th>
+                    <th class="px-4 sm:px-6 py-3 whitespace-nowrap">Jenis Komisi</th>
+                    <th class="px-4 sm:px-6 py-3 whitespace-nowrap">Tanggal</th>
+                    <th class="px-4 sm:px-6 py-3 whitespace-nowrap">Jumlah Komisi</th>
+                    <th class="px-4 sm:px-6 py-3 whitespace-nowrap">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                <!-- Loading -->
+                <template x-if="historyLoading">
+                    <tr>
+                        <td colspan="5" class="px-4 sm:px-6 py-8 text-center text-slate-500">
+                            Memuat riwayat komisi...
+                        </td>
+                    </tr>
+                </template>
+
+                <!-- Error -->
+                <template x-if="!historyLoading && historyError">
+                    <tr>
+                        <td
+                            colspan="5"
+                            class="px-4 sm:px-6 py-8 text-center text-red-600"
+                            x-text="historyError"
+                        ></td>
+                    </tr>
+                </template>
+
+                <!-- Data kosong -->
+                <template x-if="!historyLoading && !historyError && commissionHistory.length === 0">
+                    <tr>
+                        <td colspan="5" class="px-4 sm:px-6 py-8 text-center text-slate-500">
+                            Belum ada riwayat komisi.
+                        </td>
+                    </tr>
+                </template>
+
+                <!-- Data komisi -->
+                <template x-for="item in commissionHistory" :key="item.id">
+                    <tr class="hover:bg-slate-50">
+
+                        <td
+                            class="px-4 sm:px-6 py-4 font-medium text-slate-900 whitespace-nowrap"
+                            x-text="item.orderId || '-'"
+                        ></td>
+
+                        <td
+                            class="px-4 sm:px-6 py-4 text-slate-600 whitespace-nowrap"
+                            x-text="item.sourceLabel || item.type || '-'"
+                        ></td>
+
+                        <td
+                            class="px-4 sm:px-6 py-4 text-slate-600 whitespace-nowrap"
+                            x-text="item.createdAt ? new Date(item.createdAt).toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'}) : '-'"
+                        ></td>
+
+                        <td
+                            class="px-4 sm:px-6 py-4 font-bold text-green-600 whitespace-nowrap"
+                            x-text="'Rp ' + Number(item.amount || 0).toLocaleString('id-ID')"
+                        ></td>
+
+                        <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
+                            <span class="inline-block px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-semibold">
+                                Tercatat
+                            </span>
+                        </td>
+
+                    </tr>
+                </template>
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+<!-- AKHIR RIWAYAT KOMISI -->
+
+
+
+
+</div>
+
+
+                <!-- Agent Status -->
+                
+<!-- AGENT STATUS DINAMIS -->
+<div
+    x-show="dashView === 'agent' && agentProgramEnabled"
+    x-cloak
+    x-init="setInterval(() => paymentNow = Date.now(), 60000)"
+>
+
+    <!-- Loading -->
+    <div
+        x-show="agentStatusLoading"
+        class="bg-white p-8 rounded-2xl border border-slate-100 text-center"
+    >
+        <i class="fa-solid fa-spinner fa-spin text-3xl text-blue-600 mb-3"></i>
+        <p class="text-sm text-slate-500">Memuat status kemitraan...</p>
+    </div>
+
+    <!-- Error -->
+    <div
+        x-show="agentStatusError"
+        class="bg-red-50 border border-red-200 rounded-2xl p-5 text-red-700"
+    >
+        <i class="fa-solid fa-circle-exclamation mr-2"></i>
+        <span x-text="agentStatusError"></span>
+        <button
+            @click="loadAgentStatus()"
+            class="block mt-3 text-sm font-bold underline"
+        >
+            Coba Muat Ulang
+        </button>
+    </div>
+
+    <template x-if="agentStatus && !agentStatusLoading && !agentStatusError">
+        <div class="space-y-6">
+
+            <!-- KONTRAK AKTIF -->
+            <template x-if="agentStatus.hasActiveContract && agentStatus.currentContract">
+                <div class="space-y-6">
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+
+                        <div class="bg-gradient-to-r from-blue-700 to-blue-500 p-6 text-white">
+                            <div class="flex items-center justify-between flex-wrap gap-3">
+                                <div>
+                                    <p class="text-blue-100 text-sm font-medium mb-1">
+                                        Status Kemitraan
+                                    </p>
+                                    <h3
+                                        class="text-2xl font-extrabold"
+                                        x-text="'Agen ' + agentStatus.currentContract.packageName"
+                                    ></h3>
+                                </div>
+
+                                <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-bold">
+                                    <i class="fa-solid fa-circle-check mr-1"></i>
+                                    Aktif
+                                </span>
+                            </div>
+
+                            <p class="text-blue-100 text-sm mt-4">
+                                Kontrak kemitraan Anda sedang berjalan.
+                            </p>
+                        </div>
+
+                        <div class="p-6">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+
+                                <div class="bg-slate-50 rounded-xl p-4">
+                                    <p class="text-xs text-slate-500 mb-1">
+                                        Tanggal Mulai
+                                    </p>
+                                    <p
+                                        class="font-bold text-slate-900"
+                                        x-text="new Date(agentStatus.currentContract.startAt).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})"
+                                    ></p>
+                                </div>
+
+                                <div class="bg-slate-50 rounded-xl p-4">
+                                    <p class="text-xs text-slate-500 mb-1">
+                                        Kontrak Berakhir
+                                    </p>
+                                    <p
+                                        class="font-bold text-slate-900"
+                                        x-text="new Date(agentStatus.currentContract.endAt).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})"
+                                    ></p>
+                                </div>
+
+                            </div>
+							<!-- INFORMASI PERPANJANGAN KONTRAK -->
+<div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+    <div class="flex items-start gap-3">
+        <i class="fa-solid fa-calendar-check text-blue-600 text-xl mt-1"></i>
+        <div class="flex-1">
+            <p class="font-bold text-blue-900">
+                Masa Perpanjangan Kontrak
+            </p>
+            <p class="text-sm text-blue-800 mt-1">
+                Setelah kontrak berakhir, tersedia masa tenggang
+                selama 30 hari untuk melakukan perpanjangan.
+            </p>
+            <p class="text-sm font-bold text-blue-900 mt-2">
+                Batas perpanjangan:
+                <span
+                    x-text="new Date(agentStatus.currentContract.renewalDeadline).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})"
+                ></span>
+            </p>
+            <p class="text-xs text-blue-700 mt-2">
+                Perpanjangan dalam masa tenggang memungkinkan
+                sisa kuota kontrak sebelumnya dibawa ke kontrak baru.
+            </p>
+        </div>
+    </div>
+</div>
+                            <h4 class="font-bold text-slate-900 mb-4">
+                                Ringkasan Kuota Ebook
+                            </h4>
+
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+
+                                <div class="bg-blue-50 rounded-xl p-4">
+                                    <p class="text-xs text-blue-600 mb-1">Kuota Awal</p>
+                                    <p
+                                        class="text-2xl font-extrabold text-blue-800"
+                                        x-text="agentStatus.quota.quotaGranted"
+                                    ></p>
+                                </div>
+
+                                <div class="bg-amber-50 rounded-xl p-4">
+                                    <p class="text-xs text-amber-700 mb-1">Kuota Tambahan</p>
+                                    <p
+                                        class="text-2xl font-extrabold text-amber-800"
+                                        x-text="agentStatus.quota.quotaCarryIn"
+                                    ></p>
+                                </div>
+
+                                <div class="bg-purple-50 rounded-xl p-4">
+                                    <p class="text-xs text-purple-700 mb-1">Terpakai</p>
+                                    <p
+                                        class="text-2xl font-extrabold text-purple-800"
+                                        x-text="agentStatus.quota.quotaUsed"
+                                    ></p>
+                                </div>
+
+                                <div class="bg-green-50 rounded-xl p-4">
+                                    <p class="text-xs text-green-700 mb-1">Kuota Tersisa</p>
+                                    <p
+                                        class="text-2xl font-extrabold text-green-800"
+                                        x-text="agentStatus.quota.quotaRemaining"
+                                    ></p>
+                                </div>
+
+                            </div>
+
+                            <div class="bg-slate-50 rounded-xl p-5">
+
+                                <div class="flex justify-between items-center gap-2 mb-2">
+                                    <span class="text-sm font-bold text-slate-700">
+                                        Penggunaan Kuota
+                                    </span>
+                                    <span
+                                        class="text-sm font-extrabold text-blue-700"
+                                        x-text="(agentStatus.quota.quotaTotal > 0 ? Math.round(agentStatus.quota.quotaUsed / agentStatus.quota.quotaTotal * 100) : 0) + '%'"
+                                    ></span>
+                                </div>
+
+                                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                                    <div
+                                        class="bg-blue-600 h-3 rounded-full transition-all duration-500"
+                                        :style="'width:' + (agentStatus.quota.quotaTotal > 0 ? Math.min(100, agentStatus.quota.quotaUsed / agentStatus.quota.quotaTotal * 100) : 0) + '%'"
+                                    ></div>
+                                </div>
+
+                                <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                    <span>
+                                        <span x-text="agentStatus.quota.quotaUsed"></span>
+                                        terpakai
+                                    </span>
+                                    <span>
+                                        Total:
+                                        <span x-text="agentStatus.quota.quotaTotal"></span>
+                                    </span>
+                                </div>
+
+                                <p class="text-xs text-slate-500 mt-4">
+                                    <i class="fa-solid fa-clock mr-1"></i>
+                                    Kuota dalam reservasi:
+                                    <strong x-text="agentStatus.quota.quotaReserved"></strong>
+                                </p>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </template>
+
+            <!-- TIDAK ADA KONTRAK AKTIF -->
+            <template x-if="!agentStatus.hasActiveContract">
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+					<!-- KONTRAK DALAM MASA TENGGANG -->
+<template x-if="
+    agentStatus.currentContract &&
+    ['ACTIVE', 'EXPIRED'].includes(agentStatus.currentContract.status) &&
+    new Date(agentStatus.currentContract.endAt).getTime() <= paymentNow &&
+    new Date(agentStatus.currentContract.renewalDeadline).getTime() >= paymentNow
+">
+    <div class="bg-amber-50 border border-amber-300 rounded-2xl p-5 mb-6">
+        <div class="flex items-start gap-3">
+            <i class="fa-solid fa-clock text-amber-600 text-2xl mt-1"></i>
+            <div>
+                <h3 class="font-extrabold text-amber-900">
+                    Kontrak Memasuki Masa Tenggang
+                </h3>
+
+                <p class="text-sm text-amber-800 mt-2">
+                    Kontrak Agen Anda telah berakhir.
+                    Anda masih memiliki kesempatan memperpanjang
+                    kontrak dalam masa tenggang 30 hari.
+                </p>
+
+                <p class="text-2xl font-extrabold text-amber-700 mt-3">
+                    <span x-text="Math.ceil((new Date(agentStatus.currentContract.renewalDeadline).getTime() - paymentNow) / 86400000)"></span>
+                    hari tersisa
+                </p>
+
+                <p class="text-xs text-amber-800 mt-2">
+                    Batas perpanjangan:
+                    <strong x-text="new Date(agentStatus.currentContract.renewalDeadline).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})"></strong>
+                </p>
+
+                <p class="text-xs text-amber-800 mt-2">
+                    Segera perpanjang agar sisa kuota sebelumnya
+                    tetap dapat dibawa ke kontrak berikutnya.
+                </p>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- MASA TENGGANG SUDAH BERAKHIR -->
+<template x-if="
+    agentStatus.currentContract &&
+    ['ACTIVE', 'EXPIRED'].includes(agentStatus.currentContract.status) &&
+    new Date(agentStatus.currentContract.endAt).getTime() <= paymentNow &&
+    new Date(agentStatus.currentContract.renewalDeadline).getTime() < paymentNow
+">
+    <div class="bg-red-50 border border-red-200 rounded-2xl p-5 mb-6">
+        <div class="flex items-start gap-3">
+            <i class="fa-solid fa-circle-exclamation text-red-600 text-2xl mt-1"></i>
+            <div>
+                <h3 class="font-extrabold text-red-900">
+                    Masa Tenggang Telah Berakhir
+                </h3>
+
+                <p class="text-sm text-red-800 mt-2">
+                    Masa tenggang perpanjangan kontrak Anda telah
+                    berakhir. Anda dapat membeli paket kemitraan
+                    kembali sesuai ketentuan yang berlaku.
+                </p>
+
+                <p class="text-sm font-bold text-red-800 mt-2">
+                    Sisa kuota dari kontrak sebelumnya tidak dapat
+                    dibawa ke kontrak baru.
+                </p>
+            </div>
+        </div>
+    </div>
+</template>
+                    <div class="text-center max-w-xl mx-auto">
+
+                        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+
+                        <h3 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-2">
+                            Mulai Kemitraan Agen
+                        </h3>
+
+                        <p class="text-sm text-slate-500 mb-6">
+                            Bergabunglah dalam program kemitraan IdeBisnisPro dan kembangkan jaringan bisnis Anda.
+                        </p>
+
+                    </div>
+
+                    <template x-if="agentStatus.nextPackage">
+
+                        <div class="max-w-lg mx-auto border border-blue-200 rounded-2xl overflow-hidden">
+
+                            <div class="bg-blue-600 text-white p-5">
+                                <p class="text-sm text-blue-100">
+                                    Paket Kemitraan Tersedia
+                                </p>
+                                <h4
+                                    class="text-2xl font-extrabold mt-1"
+                                    x-text="'Agen ' + agentStatus.nextPackage.name"
+                                ></h4>
+                            </div>
+
+                            <div class="p-5">
+
+                                <p
+                                    class="text-3xl font-extrabold text-slate-900 mb-4"
+                                    x-text="'Rp ' + Number(agentStatus.nextPackage.price).toLocaleString('id-ID')"
+                                ></p>
+
+                                <div class="grid grid-cols-2 gap-3 mb-5">
+                                    <div class="bg-slate-50 rounded-xl p-3">
+                                        <p class="text-xs text-slate-500">Kuota Ebook</p>
+                                        <p
+                                            class="font-bold text-slate-900"
+                                            x-text="agentStatus.nextPackage.quota + ' ebook'"
+                                        ></p>
+                                    </div>
+
+                                    <div class="bg-slate-50 rounded-xl p-3">
+                                        <p class="text-xs text-slate-500">Komisi Paket</p>
+                                        <p
+                                            class="font-bold text-slate-900"
+                                            x-text="agentStatus.nextPackage.commissionRate + '%'"
+                                        ></p>
+                                    </div>
+                                </div>
+
+                                <button
+                                    @click="dashView = 'agen'"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition"
+                                >
+                                    Lihat Paket Kemitraan
+                                    <i class="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </template>
+
+                    <p
+                        x-show="!agentStatus.nextPackage"
+                        class="text-center text-sm text-slate-500"
+                    >
+                        Saat ini belum ada paket kemitraan yang tersedia.
+                    </p>
+
+                </div>
+
+            </template>
+
+            <!-- TAWARAN UPGRADE -->
+            <template x-if="agentStatus.hasActiveContract && agentStatus.nextPackage">
+
+                <div class="bg-white rounded-2xl border border-amber-200 p-6">
+
+                    <div class="flex items-start gap-4">
+
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+
+                        <div class="flex-1">
+
+                            <p class="text-xs font-bold text-amber-700 uppercase tracking-wide mb-1">
+                                Kesempatan Pengembangan Kemitraan
+                            </p>
+
+                            <h4 class="text-lg font-extrabold text-slate-900 mb-2">
+                                Tingkatkan Level Kemitraan Anda
+                            </h4>
+
+                            <p class="text-sm text-slate-600 mb-4">
+                                Anda dapat meningkatkan kemitraan ke
+                                <strong
+                                    x-text="'Agen ' + agentStatus.nextPackage.name"
+                                ></strong>
+                                dengan kuota dan fasilitas paket yang lebih tinggi.
+                            </p>
+
+                            <button
+    @click="navigateToView('agen')"
+    class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-3 rounded-xl text-sm transition"
+>
+    Lihat Paket Upgrade
+    <i class="fa-solid fa-arrow-right ml-2"></i>
+</button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </template>
+
+        </div>
+    </template>
+
+</div>
+<!-- AKHIR AGENT STATUS DINAMIS -->
+
+
+                <!-- Etalase Tools Bisnis -->
+                <div x-show="dashView === 'tools'" x-cloak>
+                    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Etalase Tools Bisnis</h3>
+                            <p class="mt-1 text-sm leading-6 text-slate-500">Pilih perangkat kerja sesuai tahap perkembangan bisnis. Setiap tool terkunci secara default dan hanya dapat dibuka jika hak akses sudah diberikan.</p>
+                        </div>
+                        <button type="button" @click="loadBusinessTools(true)" :disabled="businessToolsLoading" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                            <i class="fa-solid fa-rotate mr-2"></i><span x-text="businessToolsLoading ? 'Memuat...' : 'Perbarui Status Akses'"></span>
+                        </button>
+                    </div>
+                    <div x-show="businessToolsLoading" class="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-700">Memeriksa hak akses Tools Bisnis...</div>
+                    <div x-show="businessToolsError" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700" x-text="businessToolsError"></div>
+                    <template x-for="stage in businessToolStages" :key="stage.title">
+                        <section class="mb-8">
+                            <div class="mb-4 flex items-center gap-3">
+                                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 text-lg"><i :class="stage.icon"></i></div>
+                                <div>
+                                    <h4 class="font-extrabold text-slate-900" x-text="stage.title"></h4>
+                                    <p class="text-xs text-slate-500" x-text="stage.subtitle"></p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                                <template x-for="tool in stage.tools" :key="tool.key">
+                                    <article class="relative flex h-full flex-col rounded-2xl border bg-white p-5 shadow-sm transition" :class="hasBusinessToolAccess(tool.key) ? 'border-emerald-200 hover:shadow-md' : 'border-slate-200'">
+                                        <div class="mb-4 flex items-start justify-between gap-3">
+                                            <div class="flex h-11 w-11 items-center justify-center rounded-xl" :class="hasBusinessToolAccess(tool.key) ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'"><i class="text-lg" :class="tool.icon"></i></div>
+                                            <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold" :class="hasBusinessToolAccess(tool.key) ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'">
+                                                <i :class="hasBusinessToolAccess(tool.key) ? 'fa-solid fa-unlock' : 'fa-solid fa-lock'"></i>
+                                                <span x-text="hasBusinessToolAccess(tool.key) ? 'AKSES TERSEDIA' : 'TERKUNCI'"></span>
+                                            </span>
+                                        </div>
+                                        <h5 class="font-bold leading-snug text-slate-900" x-text="tool.name"></h5>
+                                        <p class="mt-2 flex-1 text-sm leading-6 text-slate-500" x-text="tool.description"></p>
+                                        <p class="mt-4 text-xs font-semibold text-slate-400"><i class="fa-solid fa-file-arrow-down mr-1"></i><span x-text="tool.format"></span></p>
+                                        <button type="button" @click="openBusinessTool(tool)" :disabled="!hasBusinessToolAccess(tool.key)" class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition" :class="hasBusinessToolAccess(tool.key) ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'cursor-not-allowed bg-slate-100 text-slate-400'">
+                                            <i :class="hasBusinessToolAccess(tool.key) ? 'fa-solid fa-arrow-up-right-from-square' : 'fa-solid fa-lock'"></i>
+                                            <span x-text="hasBusinessToolAccess(tool.key) ? 'Buka Tool' : 'Belum Memiliki Akses'"></span>
+                                        </button>
+                                    </article>
+                                </template>
+                            </div>
+                        </section>
+                    </template>
+
+                    <section class="mb-8">
+                        <div class="mb-4 flex items-center gap-3">
+                            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700 text-lg"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <h4 class="font-extrabold text-slate-900">Tool Bisnis Utama</h4>
+                                <p class="text-xs text-slate-500">Perangkat analisis strategis yang tersedia di luar kelompok tahap bisnis.</p>
+                            </div>
+                        </div>
+                        <article class="relative flex max-w-2xl flex-col rounded-2xl border bg-white p-5 shadow-sm transition" :class="hasBusinessToolAccess('tools-bisnis-lokasi-bisnis') ? 'border-emerald-200 hover:shadow-md' : 'border-slate-200'">
+                            <div class="mb-4 flex items-start justify-between gap-3">
+                                <div class="flex h-11 w-11 items-center justify-center rounded-xl" :class="hasBusinessToolAccess('tools-bisnis-lokasi-bisnis') ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'"><i class="fa-solid fa-location-dot text-lg"></i></div>
+                                <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold" :class="hasBusinessToolAccess('tools-bisnis-lokasi-bisnis') ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'">
+                                    <i :class="hasBusinessToolAccess('tools-bisnis-lokasi-bisnis') ? 'fa-solid fa-unlock' : 'fa-solid fa-lock'"></i>
+                                    <span x-text="hasBusinessToolAccess('tools-bisnis-lokasi-bisnis') ? 'AKSES TERSEDIA' : 'TERKUNCI'"></span>
+                                </span>
+                            </div>
+                            <h5 class="font-bold leading-snug text-slate-900">AI Lokasi Bisnis Generator</h5>
+                            <p class="mt-2 flex-1 text-sm leading-6 text-slate-500">Analisis rekomendasi area, target pelanggan, potensi pasar, persaingan, model bisnis, dan estimasi modal awal.</p>
+                            <p class="mt-4 text-xs font-semibold text-slate-400"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AI Generator · Tanpa poin</p>
+                            <button type="button" @click="openBusinessTool({ key: 'tools-bisnis-lokasi-bisnis', name: 'AI Lokasi Bisnis Generator' })" :disabled="!hasBusinessToolAccess('tools-bisnis-lokasi-bisnis')" class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition" :class="hasBusinessToolAccess('tools-bisnis-lokasi-bisnis') ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'cursor-not-allowed bg-slate-100 text-slate-400'">
+                                <i :class="hasBusinessToolAccess('tools-bisnis-lokasi-bisnis') ? 'fa-solid fa-arrow-up-right-from-square' : 'fa-solid fa-lock'"></i>
+                                <span x-text="hasBusinessToolAccess('tools-bisnis-lokasi-bisnis') ? 'Buka Tool' : 'Belum Memiliki Akses'"></span>
+                            </button>
+                        </article>
+                    </section>
+
+                    <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs leading-6 text-blue-800">
+                        Hak akses dapat diberikan oleh Admin secara manual atau otomatis sebagai bonus produk paket setelah pembayaran terverifikasi. Tool yang sudah tersedia dibuka sebagai aplikasi web dan data kerja tersimpan pada akun masing-masing anggota.
+                    </div>
+                </div>
+                <!-- Akhir Etalase Tools Bisnis -->
+                <!-- Pengaturan Profil Member -->
+                <!-- Voucher Diskon dari Bonus Pribadi -->
+                <div x-show="dashView === 'vouchers'" x-cloak>
+                    <div class="mb-6">
+                        <h3 class="text-xl font-bold text-slate-900">Voucher Diskon Konsumen</h3>
+                        <p class="mt-2 text-sm text-slate-500">Buat kode diskon untuk konsumen menggunakan sebagian hak bonus yang sudah Anda peroleh.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
+                        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                            <p class="text-xs font-semibold text-slate-500">Bonus tersedia</p>
+                            <p class="mt-2 text-xl font-extrabold text-slate-900" x-text="'Rp ' + Number(bonusVoucherWallet.available || 0).toLocaleString('id-ID')">Rp 0</p>
+                        </div>
+                        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                            <p class="text-xs font-semibold text-slate-500">Maksimal nilai dasar voucher</p>
+                            <p class="mt-2 text-xl font-extrabold text-brand-700" x-text="'Rp ' + Number(bonusVoucherWallet.maxVoucherBase || 0).toLocaleString('id-ID')">Rp 0</p>
+                            <p class="mt-1 text-xs text-slate-400">Maksimal 50% dari bonus tersedia</p>
+                        </div>
+                        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                            <p class="text-xs font-semibold text-slate-500">Diskon yang sudah digunakan</p>
+                            <p class="mt-2 text-xl font-extrabold text-amber-700" x-text="'Rp ' + Number(bonusVoucherWallet.spentOnVouchers || 0).toLocaleString('id-ID')">Rp 0</p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 mb-6">
+                        <h4 class="font-bold text-slate-900 mb-1">Buat Voucher Baru</h4>
+                        <p class="text-xs text-slate-500 mb-5">Nilai dasar voucher maksimal 50% dari bonus tersedia. Total batas diskon dihitung dari nilai dasar × persentase diskon. Contoh: Rp50.000 × 10% = Rp5.000. Diskon yang digunakan akan mengurangi saldo bonus Anda.</p>
+                        <form @submit.prevent="createBonusVoucher()" class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold text-slate-700">Nilai dasar voucher (Rp)</label>
+                                <input type="number" min="1" step="1" required x-model.number="bonusVoucherForm.bonusBaseAmount" :max="bonusVoucherWallet.maxVoucherBase" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100" placeholder="Contoh: 50000">
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold text-slate-700">Persentase diskon</label>
+                                <select x-model.number="bonusVoucherForm.discountRate" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-brand-500">
+                                    <option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="50">50%</option><option value="100">100%</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-semibold text-slate-700">Masa berlaku</label>
+                                <select x-model.number="bonusVoucherForm.expiryDays" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-brand-500">
+                                    <option value="7">7 hari</option><option value="14">14 hari</option><option value="30">30 hari</option><option value="60">60 hari</option><option value="90">90 hari</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-3 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                                <p class="text-sm text-slate-600">Maksimal diskon voucher: <strong class="text-brand-700" x-text="'Rp ' + Math.floor((Number(bonusVoucherForm.bonusBaseAmount || 0) * Number(bonusVoucherForm.discountRate || 0)) / 100).toLocaleString('id-ID')">Rp 0</strong></p>
+                                <button type="submit" :disabled="bonusVoucherSubmitting || bonusVoucherLoading || Number(bonusVoucherForm.bonusBaseAmount || 0) <= 0 || Number(bonusVoucherForm.bonusBaseAmount || 0) > Number(bonusVoucherWallet.maxVoucherBase || 0)" class="rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50">
+                                    <span x-show="!bonusVoucherSubmitting"><i class="fa-solid fa-ticket mr-2"></i>Buat Voucher</span>
+                                    <span x-show="bonusVoucherSubmitting">Membuat voucher...</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div x-show="bonusVoucherError" class="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" x-text="bonusVoucherError"></div>
+                    <div x-show="bonusVoucherMessage" class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700" x-text="bonusVoucherMessage"></div>
+
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                        <div class="mb-4 flex items-center justify-between gap-3">
+                            <div><h4 class="font-bold text-slate-900">Voucher Saya</h4><p class="text-xs text-slate-500 mt-1">Bagikan kode kepada konsumen saat membeli ebook.</p></div>
+                            <button type="button" @click="loadBonusVouchers()" :disabled="bonusVoucherLoading" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"><i class="fa-solid fa-rotate mr-1"></i>Muat ulang</button>
+                        </div>
+                        <div x-show="bonusVoucherLoading && bonusVouchers.length === 0" class="py-8 text-center text-sm text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat voucher...</div>
+                        <div x-show="!bonusVoucherLoading && bonusVouchers.length === 0" class="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">Belum ada voucher. Buat voucher pertama Anda di atas.</div>
+                        <div class="space-y-3">
+                            <template x-for="voucher in bonusVouchers" :key="voucher.id">
+                                <div class="rounded-xl border border-slate-200 p-4">
+                                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="font-mono text-base font-extrabold tracking-wide text-brand-700" x-text="voucher.code"></span>
+                                                <span class="rounded-full px-2.5 py-1 text-[10px] font-bold" :class="voucher.isActive && (!voucher.expiresAt || new Date(voucher.expiresAt) > new Date()) ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'" x-text="voucher.isActive && (!voucher.expiresAt || new Date(voucher.expiresAt) > new Date()) ? 'Aktif' : 'Tidak aktif'"></span>
+                                            </div>
+                                            <p class="mt-1 text-xs text-slate-500" x-text="'Nilai dasar Rp' + Number(voucher.bonusBaseAmount).toLocaleString('id-ID') + ' · Diskon ' + Number(voucher.discountRate) + '%'"></p>
+                                            <p class="mt-1 text-xs text-slate-500" x-text="'Batas diskon Rp' + Number(voucher.maxDiscountAmount).toLocaleString('id-ID') + ' · Terpakai Rp' + Number(voucher.usedDiscountAmount).toLocaleString('id-ID') + ' · Sisa Rp' + Math.max(0, Number(voucher.maxDiscountAmount) - Number(voucher.usedDiscountAmount)).toLocaleString('id-ID')"></p>
+                                            <p class="mt-1 text-xs text-slate-400" x-text="'Berlaku sampai ' + (voucher.expiresAt ? new Date(voucher.expiresAt).toLocaleDateString('id-ID') : 'tanpa batas')"></p>
+                                        </div>
+                                        <div class="flex shrink-0 gap-2">
+                                            <button type="button" @click="copyBonusVoucher(voucher.code)" class="rounded-lg border border-brand-200 px-3 py-2 text-xs font-bold text-brand-700 hover:bg-brand-50"><i class="fa-solid fa-copy mr-1"></i>Salin</button>
+                                            <button type="button" x-show="voucher.isActive && (!voucher.expiresAt || new Date(voucher.expiresAt) > new Date())" @click="deactivateBonusVoucher(voucher.id)" class="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50">Nonaktifkan</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <div x-show="dashView === 'settings'" x-cloak>
+                    <div class="mb-6">
+                        <h3 class="text-xl font-bold text-slate-900">Pengaturan Profil</h3>
+                        <p class="mt-2 text-sm text-slate-500">
+                            Perbarui informasi pribadi dan rekening bank Anda.
+                        </p>
+                    </div>
+
+                   
+					<div class="mx-auto max-w-5xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+                        <form @submit.prevent="saveSettings()" class="space-y-6">
+                            <div>
+                                <h4 class="mb-4 font-bold text-slate-900">Informasi Pribadi</h4>
+
+                                <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                                            Nama Lengkap *
+                                        </label>
+                                        <input
+                                            type="text"
+                                            x-model="profileForm.name"
+                                            maxlength="120"
+                                            required
+                                            autocomplete="name"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                            placeholder="Masukkan nama lengkap"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                                            Email
+                                        </label>
+                                        <input
+                                            type="email"
+                                            x-model="profileForm.email"
+                                            readonly
+                                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500"
+                                        >
+                                        <p class="mt-1 text-xs text-slate-500">Email tidak dapat diubah di halaman ini.</p>
+                                    </div>
+
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                                            Nomor WhatsApp
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            x-model="profileForm.phone"
+                                            maxlength="30"
+                                            autocomplete="tel"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                            placeholder="Contoh: 081234567890"
+                                        >
+                                    </div>
+
+                                    <div class="md:col-span-2">
+                                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                                            Alamat
+                                        </label>
+                                        <textarea
+                                            x-model="profileForm.address"
+                                            maxlength="1000"
+                                            rows="3"
+                                            autocomplete="street-address"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                            placeholder="Masukkan alamat lengkap"
+                                        ></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="border-t border-slate-100 pt-6">
+                                <h4 class="mb-4 font-bold text-slate-900">Informasi Rekening Bank</h4>
+
+                                <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                                            Nama Bank
+                                        </label>
+                                        <input
+                                            type="text"
+                                            x-model="profileForm.bankName"
+                                            maxlength="100"
+                                            autocomplete="off"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                            placeholder="Contoh: BCA, BRI, Mandiri"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                                            Nomor Rekening
+                                        </label>
+                                        <input
+                                            type="text"
+                                            x-model="profileForm.bankAccountNumber"
+                                            maxlength="50"
+                                            inputmode="numeric"
+                                            autocomplete="off"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                            placeholder="Masukkan nomor rekening"
+                                        >
+                                    </div>
+
+                                    <div class="md:col-span-2">
+                                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                                            Nama Pemilik Rekening
+                                        </label>
+                                        <input
+                                            type="text"
+                                            x-model="profileForm.bankAccountName"
+                                            maxlength="120"
+                                            autocomplete="off"
+                                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                            placeholder="Sesuai nama pada rekening bank"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                x-show="settingsMessage"
+                                x-text="settingsMessage"
+                                :class="settingsMessageType === 'success'
+                                    ? 'rounded-xl bg-green-50 p-4 text-sm text-green-700'
+                                    : 'rounded-xl bg-red-50 p-4 text-sm text-red-700'"
+                                role="status"
+                                aria-live="polite"
+                            ></div>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                <button
+                                    type="submit"
+                                    :disabled="settingsSaving || settingsLoading"
+                                    class="rounded-xl bg-green-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    <span x-show="!settingsSaving">
+                                        <i class="fa-solid fa-floppy-disk mr-2"></i>
+                                        Simpan Pengaturan
+                                    </span>
+                                    <span x-show="settingsSaving">Menyimpan...</span>
+                                </button>
+
+                                <span
+                                    x-show="settingsLoading"
+                                    class="text-sm text-slate-500"
+                                >Memuat data profil...</span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <!-- Akhir Pengaturan Profil Member --> 
+				
+                <!-- Modal Tarik Saldo -->
+                <div
+                    x-show="withdrawalModalOpen"
+                    x-cloak
+                    @keydown.escape.window="closeWithdrawalModal()"
+                    class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4"
+                    style="display: none;"
+                >
+                    <div
+                        @click.outside="closeWithdrawalModal()"
+                        class="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+                    >
+                        <div class="flex items-center justify-between border-b border-slate-200 p-5">
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-900">
+                                    <i class="fa-solid fa-wallet mr-2 text-green-700"></i>
+                                    Tarik Saldo
+                                </h2>
+                                <p class="mt-1 text-sm text-slate-500">
+                                    Ajukan penarikan saldo komisi Anda.
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                @click="closeWithdrawalModal()"
+                                class="rounded-lg px-3 py-2 text-slate-500 hover:bg-slate-100"
+                                aria-label="Tutup modal"
+                            >
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+
+                        <div class="space-y-5 p-5">
+                            <div class="rounded-xl bg-green-50 p-5">
+                                <p class="text-sm font-medium text-green-800">
+                                    Saldo tersedia untuk ditarik
+                                </p>
+                                <p
+                                    class="mt-2 text-2xl font-bold text-green-900"
+                                    x-text="formatWithdrawalCurrency(withdrawalBalance)"
+                                ></p>
+                                <p class="mt-2 text-xs text-green-800">
+                                    Minimal penarikan:
+                                    <span x-text="formatWithdrawalCurrency(withdrawalMinimum)"></span>
+                                </p>
+                            </div>
+
+                            <div
+                                x-show="withdrawalLoading"
+                                class="py-4 text-center text-sm text-slate-500"
+                            >
+                                <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+                                Memuat saldo dan riwayat penarikan...
+                            </div>
+
+                            <div
+                                x-show="withdrawalError"
+                                x-text="withdrawalError"
+                                role="alert"
+                                class="rounded-xl bg-red-50 p-4 text-sm text-red-700"
+                            ></div>
+
+                            <div
+                                x-show="withdrawalMessage"
+                                x-text="withdrawalMessage"
+                                role="status"
+                                aria-live="polite"
+                                class="rounded-xl bg-green-50 p-4 text-sm text-green-700"
+                            ></div>
+
+                            <form
+                                @submit.prevent="submitWithdrawal()"
+                                class="space-y-4"
+                            >
+                                <div>
+                                    <label class="mb-2 block text-sm font-semibold text-slate-700">
+                                        Jumlah penarikan (Rp)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        x-model="withdrawalAmount"
+                                        min="50000"
+                                        step="1"
+                                        :max="withdrawalBalance"
+                                        required
+                                        inputmode="numeric"
+                                        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                                        placeholder="Contoh: 50000"
+                                    >
+
+                                    <p class="mt-2 text-xs text-slate-500">
+                                        Masukkan nominal minimal Rp50.000 dan tidak melebihi saldo tersedia.
+										Setiap penarikan dikenakan biaya transfer mengikuti tarif ATM bersama.  
+                                    </p>
+                                </div>
+
+                                <div class="flex flex-wrap gap-3">
+                                    <button
+                                        type="submit"
+                                        :disabled="withdrawalSubmitting || withdrawalLoading || withdrawalBalance < withdrawalMinimum"
+                                        class="rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        <span x-show="!withdrawalSubmitting">
+                                            <i class="fa-solid fa-paper-plane mr-2"></i>
+                                            Ajukan Penarikan
+                                        </span>
+                                        <span x-show="withdrawalSubmitting">
+                                            Mengirim pengajuan...
+                                        </span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        @click="closeWithdrawalModal()"
+                                        class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                                    >
+                                        Tutup
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div class="border-t border-slate-200 pt-5">
+                                <h3 class="mb-3 font-bold text-slate-900">
+                                    Riwayat Penarikan
+                                </h3>
+
+                                <div
+                                    x-show="!withdrawalLoading && withdrawalHistory.length === 0"
+                                    class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500"
+                                >
+                                    Belum ada riwayat penarikan.
+                                </div>
+
+                                <div class="space-y-3">
+                                    
+								<template x-for="item in withdrawalHistory.slice(0, withdrawalShowAllHistory ? withdrawalHistory.length : 5)" :key="item.id">
+									<div class="rounded-xl border border-slate-200 p-4">
+										<div class="flex flex-wrap items-start justify-between gap-3">
+											<div>
+											<p
+											class="font-semibold text-slate-900"
+											x-text="formatWithdrawalCurrency(item.amount)"
+											></p>
+
+											<p
+											class="mt-1 text-xs text-slate-500"
+											x-text="'Tanggal pengajuan: ' + (item.createdAt ? new Date(item.createdAt).toLocaleString('id-ID') : '-')"
+											></p>
+											</div>
+
+											<span
+											class="rounded-full px-3 py-1 text-xs font-semibold"
+											:class="item.status === 'PENDING'
+											? 'bg-amber-100 text-amber-800'
+											: item.status === 'APPROVED'
+											? 'bg-emerald-100 text-emerald-800'
+											: item.status === 'REJECTED'
+											? 'bg-rose-100 text-rose-800'
+											: 'bg-slate-100 text-slate-700'"
+											x-text="item.status === 'PENDING'
+											? 'Menunggu verifikasi'
+											: item.status === 'APPROVED'
+											? 'Disetujui'
+											: item.status === 'REJECTED'
+											? 'Ditolak'
+											: item.status"
+											></span>
+										</div>
+
+										<div
+										x-show="item.processedAt"
+										class="mt-3 text-xs text-slate-500"
+										>
+										<span class="font-semibold">Waktu pemrosesan:</span>
+										<span
+										x-text="item.processedAt ? new Date(item.processedAt).toLocaleString('id-ID') : '-'"
+										></span>
+										</div>
+
+										<div
+										x-show="item.status === 'REJECTED' && item.notes"
+										class="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-800"
+										>
+										<p class="font-semibold">Alasan penolakan</p>
+										<p class="mt-1" x-text="item.notes || '-'"></p>
+										</div>
+									</div>
+								</template>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Akhir Modal Tarik Saldo -->
+
+            </main>
+        </div>
+    </div>

@@ -1,0 +1,64 @@
+.admin-points-page{width:100%;max-width:1180px;margin:0 auto;padding:4px 0 48px;color:#172b22;font-family:inherit}
+.admin-points-page *{box-sizing:border-box}
+.admin-points-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 25px}
+.admin-points-eyebrow,.admin-points-kicker{display:block;color:#258052;font-size:10px;font-weight:800;letter-spacing:.13em}
+.admin-points-heading h1{margin:7px 0 0;color:#173b2b;font-size:clamp(23px,3vw,30px);font-weight:850;line-height:1.2}
+.admin-points-heading p,.admin-points-section-heading p{margin:8px 0 0;color:#718078;font-size:13px;line-height:1.65}
+.admin-points-version{padding:8px 12px;border:1px solid #dce9df;border-radius:99px;background:#f5faf6;color:#31714c;font-size:11px;font-weight:750;white-space:nowrap}
+.admin-ai-status{display:flex;align-items:flex-start;gap:12px;margin:0 0 22px;padding:15px 17px;border:1px solid #cce8d5;border-radius:12px;background:#f2fbf5}
+.admin-ai-status.is-warning{border-color:#f2dfb5;background:#fffaf0}
+.admin-ai-status-dot{flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:#16834b}
+.admin-ai-status.is-warning .admin-ai-status-dot{background:#d18a19}
+.admin-ai-status strong{display:block;color:#245b3b;font-size:13px}
+.admin-ai-status.is-warning strong{color:#8b5c13}
+.admin-ai-status p{margin:4px 0 0;color:#617468;font-size:12px;line-height:1.6}
+.admin-points-alert{margin:0 0 18px;padding:12px 14px;border-radius:9px;font-size:13px}
+.admin-points-alert.is-success{background:#effaf2;color:#21633b;border:1px solid #d1ebd9}
+.admin-points-alert.is-error{background:#fff3f1;color:#a5362b;border:1px solid #f3d2cd}
+.admin-points-section{margin:0 0 28px}
+.admin-points-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:0 0 13px}
+.admin-points-section-heading h2{margin:5px 0 0;color:#193d2d;font-size:19px;font-weight:800;line-height:1.35}
+.admin-points-card{min-width:0;padding:21px;border:1px solid #e1e9e3;border-radius:15px;background:#fff;box-shadow:0 4px 18px rgba(22,55,39,.045)}
+.admin-points-card h3{margin:0;color:#193d2d;font-size:16px;font-weight:800}
+.admin-points-card label{display:block;margin:0 0 14px;color:#40564a;font-size:12px;font-weight:700;line-height:1.5}
+.admin-points-card label>span{display:block;margin-top:2px;color:#829087;font-size:11px;font-weight:400}
+.admin-points-card input:not([type=checkbox]){display:block;width:100%;min-height:42px;margin-top:7px;padding:10px 12px;border:1px solid #d5e0d8;border-radius:8px;background:#fff;color:#1f2937;font:inherit;font-size:13px;font-weight:400;outline:none}
+.admin-points-card input:focus{border-color:#278153;box-shadow:0 0 0 3px rgba(39,129,83,.12)}
+.admin-points-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.admin-points-settings .admin-points-url,.admin-points-switches,.admin-points-actions{grid-column:1/-1}
+.admin-points-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-points-card .admin-points-switch{display:flex;align-items:flex-start;gap:10px;margin:0;padding:13px;border:1px solid #e5ece7;border-radius:10px;background:#fafcfb}
+.admin-points-switch input{width:16px;height:16px;margin:2px 0 0;accent-color:#24764c}
+.admin-points-switch span{display:block}
+.admin-points-switch b{display:block;color:#30483a;font-size:12px}
+.admin-points-switch small{display:block;margin-top:3px;color:#7b8980;font-size:11px;font-weight:400}
+.admin-points-actions{display:flex;justify-content:flex-end;padding-top:2px}
+.admin-points-page .admin-btn{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:9px 14px;border:1px solid #d6e1d9;border-radius:8px;background:#fff;color:#31473a;font-size:12px;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+.admin-points-page .admin-btn:disabled{cursor:not-allowed;opacity:.55}
+.admin-points-page .admin-btn-primary{border-color:#2563eb;background:#2563eb;color:#fff}
+.admin-points-page .admin-btn-primary:hover:not(:disabled){border-color:#1d4ed8;background:#1d4ed8}
+.admin-points-page .admin-btn-success{border-color:#15803d;background:#15803d;color:#fff}
+.admin-points-page .admin-btn-outline:hover:not(:disabled){border-color:#c7d4ca;background:#f7faf8}
+.admin-points-two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.admin-points-help{margin:6px 0 17px;color:#7a887e;font-size:12px;line-height:1.6}
+.admin-form-grid{display:grid;grid-template-columns:1.2fr .8fr .9fr;gap:10px}
+.admin-package-list{margin-top:17px;border-top:1px solid #e8eee9}
+.admin-package-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf1ee}
+.admin-package-row strong,.admin-package-row small{display:block}
+.admin-package-row strong{color:#2b4435;font-size:12px}
+.admin-package-row small{margin-top:4px;color:#7c8980;font-size:11px}
+.admin-pill{padding:5px 9px;border-radius:99px;background:#f2f4f3;color:#718078;font-size:10px;font-weight:750}
+.admin-pill.is-active{background:#eaf7ee;color:#237143}
+.admin-points-empty{padding:17px 4px;color:#7a887e;font-size:12px;line-height:1.6}
+.admin-points-count{padding:6px 10px;border-radius:99px;background:#f2f6f3;color:#54705d;font-size:11px;font-weight:750;white-space:nowrap}
+.admin-purchase-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(140px,.8fr) auto;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid #edf1ee}
+.admin-purchase-row:last-child{border-bottom:0}
+.admin-purchase-member>*{display:block}
+.admin-purchase-member strong{color:#233f2f;font-size:13px}
+.admin-purchase-member span,.admin-purchase-member small{margin-top:3px;color:#78867d;font-size:11px}
+.admin-purchase-value>*{display:block}
+.admin-purchase-value strong{color:#234b34;font-size:13px}
+.admin-purchase-value span{margin-top:4px;color:#829087;font-size:10px}
+.admin-purchase-actions{display:flex;gap:7px}
+@media(max-width:800px){.admin-points-two-col{grid-template-columns:1fr}.admin-form-grid{grid-template-columns:1fr 1fr}.admin-form-grid label:first-child{grid-column:1/-1}}
+@media(max-width:600px){.admin-points-page{padding-bottom:28px}.admin-points-heading{align-items:flex-start}.admin-points-version{display:none}.admin-points-card{padding:16px}.admin-points-settings,.admin-points-switches{grid-template-columns:1fr}.admin-points-settings .admin-points-url,.admin-points-switches,.admin-points-actions{grid-column:auto}.admin-points-actions .admin-btn{width:100%}.admin-purchase-row{grid-template-columns:1fr 1fr;gap:10px}.admin-purchase-actions{grid-column:1/-1}.admin-purchase-actions .admin-btn{flex:1}.admin-purchase-value{text-align:right}.admin-form-grid{grid-template-columns:1fr}.admin-form-grid label:first-child{grid-column:auto}.admin-points-section-heading h2{font-size:17px}}

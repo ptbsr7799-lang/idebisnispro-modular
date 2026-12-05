@@ -1,0 +1,27 @@
+.marketing-kit-page{width:100%;max-width:1180px;margin:0 auto;color:#19372b}
+.marketing-kit-page .dashboard-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.marketing-kit-page .dashboard-eyebrow{display:inline-block;color:#258052;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.marketing-kit-page h1{margin:7px 0;font-size:28px;line-height:1.25;color:#19372b}
+.marketing-kit-page h2{margin:0;color:#19372b;font-size:18px}
+.marketing-kit-page p{color:#718078;font-size:13px;line-height:1.6}
+.marketing-kit-page .dashboard-card{padding:24px;border:1px solid #e1e9e3;border-radius:14px;background:#fff;box-shadow:0 4px 18px #173d2b08}
+.marketing-kit-page form{display:grid;gap:14px;margin-top:16px}
+.marketing-kit-page label{display:grid;gap:7px;color:#4d6255;font-size:12px;font-weight:700}
+.marketing-kit-page .dashboard-input{display:block;width:100%;min-height:42px;padding:10px 12px;border:1px solid #d8e2dc;border-radius:8px;background:#fff;color:#19372b;font:inherit;font-size:13px;outline:none}
+.marketing-kit-page textarea.dashboard-input{min-height:130px;resize:vertical;line-height:1.6}
+.marketing-kit-page .dashboard-input:focus{border-color:#258052;box-shadow:0 0 0 3px #25805218}
+.marketing-kit-page input[type=file].dashboard-input{padding:8px}
+.marketing-kit-page label:has(input[type=checkbox]){display:flex;align-items:center;gap:9px;font-weight:600}
+.marketing-kit-page input[type=checkbox]{width:16px;height:16px;accent-color:#258052}
+.marketing-kit-page button{min-height:38px;padding:9px 13px;border:1px solid #d6e1d9;border-radius:8px;background:#fff;color:#31473a;font-size:12px;font-weight:700;cursor:pointer}
+.marketing-kit-page button:hover{border-color:#258052;background:#f5faf7}
+.marketing-kit-page button:disabled{cursor:wait;opacity:.6}
+.marketing-kit-page .dashboard-primary-button{min-height:43px;border:1px solid #216b49;background:#216b49;color:#fff}
+.marketing-kit-page .dashboard-primary-button:hover{background:#18583b}
+.marketing-kit-page article{border:1px solid #e1e9e3!important;border-radius:12px;background:#fff}
+.marketing-kit-page article strong{color:#19372b;font-size:14px}
+.marketing-kit-page article p{margin:6px 0;font-size:12px}
+.marketing-kit-page article a{color:#216b49;font-size:12px;font-weight:700;text-decoration:none}
+.marketing-kit-page article a:hover{text-decoration:underline}
+.marketing-kit-page [role=status]{padding:10px 12px;border-radius:8px;background:#edf8f0;color:#21633b;font-size:13px}
+@media(max-width:640px){.marketing-kit-page h1{font-size:23px}.marketing-kit-page .dashboard-card{padding:17px!important}.marketing-kit-page article>div:last-child{width:100%;flex-wrap:wrap}.marketing-kit-page article>div:last-child button{flex:1 1 auto}}

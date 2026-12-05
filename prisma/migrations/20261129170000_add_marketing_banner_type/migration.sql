@@ -1,0 +1,1 @@
+ALTER TYPE "MarketingAssetType" ADD VALUE IF NOT EXISTS 'BANNER';
