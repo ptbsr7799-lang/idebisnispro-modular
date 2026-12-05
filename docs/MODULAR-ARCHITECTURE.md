@@ -118,7 +118,7 @@ Layanan bersama yang sebelumnya berada di `src/lib` telah dipindahkan ke kepemil
 - Admin Console: content moderation/filter.
 - Database: Prisma client dan Supabase admin client.
 
-File lama di `src/lib` sekarang menjadi compatibility re-export agar API route dan halaman lama tidak perlu diubah sekaligus. Ini menjaga migrasi bertahap tanpa memutus impor yang sudah berjalan. Setiap modul memiliki `server/index.ts` sebagai entry point layanan server; registry checker memastikan seluruh entry point yang terdaftar benar-benar ada.
+File lama di `src/lib` sekarang menjadi compatibility re-export agar API route dan halaman lama tidak perlu diubah sekaligus. Ini menjaga migrasi bertahap tanpa memutus impor yang sudah berjalan. Setiap modul memiliki `server/index.ts` sebagai entry point layanan server; registry checker memastikan seluruh entry point yang terdaftar benar-benar ada. Kode di dalam `src/modules/**/server/` wajib mengimpor layanan dari modul pemiliknya secara langsung dan tidak boleh kembali melalui compatibility wrapper `@/lib/*`; pemeriksaan registry kini menegakkan batas ini untuk seluruh modul server.
 
 
 ## Kepemilikan model database
