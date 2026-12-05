@@ -1405,8 +1405,9 @@ const authenticationModuleSource = readFileSync(new URL("../public/js/modules/au
 assert.ok(authenticationModuleSource.includes('isProjectModuleEnabled("member-library")') &&
   authenticationModuleSource.includes('isProjectModuleEnabled("member-dashboard")') &&
   authenticationModuleSource.includes('isProjectModuleEnabled("agent-referral")') &&
-  authenticationModuleSource.includes('isProjectModuleEnabled("payments")'),
-  "Login and registration must load feature data only for enabled modules");
+  authenticationModuleSource.includes('isProjectModuleEnabled("payments")') &&
+  authenticationModuleSource.includes('if (this.checkoutItem && !isProjectModuleEnabled("payments"))'),
+  "Login, registration, and checkout continuation must respect feature module status");
 
 assert.ok(moduleRuntimeSource.includes('"artikel-detail": "content-publishing"') &&
   moduleRuntimeSource.includes('"berita-detail": "news-publishing"') &&
