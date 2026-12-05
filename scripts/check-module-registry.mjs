@@ -743,10 +743,17 @@ const adminConsoleRouteMappings = [
   { route: "admin/positions", module: "positions" },
   { route: "admin/database/tables", module: "database/tables" },
   { route: "admin/database/[tableName]", module: "database/[tableName]" },
-  { route: "admin/financial-reports", module: "financial-reports" },
   { route: "admin/content-filter-words", module: "content-filter-words" },
   { route: "admin/content-filter-words/[id]", module: "content-filter-words/[id]" },
 ];
+const financialReportingAdapterPath = new URL("../src/app/api/admin/financial-reports/route.ts", import.meta.url);
+const financialReportingModulePath = new URL("../src/modules/financial-reporting/server/routes/financial-reports.ts", import.meta.url);
+assert.ok(existsSync(financialReportingModulePath), "Financial Reporting route implementation must be module-owned");
+const financialReportingAdapterSource = readFileSync(financialReportingAdapterPath, "utf8");
+assert.ok(financialReportingAdapterSource.includes("@/modules/financial-reporting/server/routes/financial-reports") &&
+  financialReportingAdapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+  "Financial Reporting App Router API file must be a thin module adapter");
+
 for (const item of adminConsoleRouteMappings) {
   const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
   const modulePath = new URL(`../src/modules/admin-console/server/routes/${item.module}.ts`, import.meta.url);
