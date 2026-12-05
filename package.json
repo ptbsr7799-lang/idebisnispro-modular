@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "prebuild": "prisma generate",
+    "prebuild": "npm run modules:check && prisma generate",
     "modules:check": "node --experimental-strip-types scripts/check-module-registry.mjs",
     "module:create": "node scripts/create-module.mjs",
     "module:remove:check": "node --experimental-strip-types scripts/check-module-removal.mjs"
