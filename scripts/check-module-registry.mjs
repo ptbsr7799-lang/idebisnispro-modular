@@ -82,6 +82,12 @@ const browserModuleSpecs = [
     methods: ["openArticle", "articleCategoryLabel", "formatArticleDate", "articleReadingMinutes", "articleExcerpt", "loadArticleRelated", "buildArticleToc", "jumpToArticleHeading", "getArticleShareUrl", "copyTextToClipboard", "copyArticleLink", "shareArticle", "toggleArticleLike", "submitArticleComment", "backToArticles", "loadArticles", "searchArticles", "filterArticles", "changeArticlePage"],
     state: ["articleDetail", "articleDetailLoading", "articleDetailSlug", "articles", "articlesLoading", "articleSearchQuery", "articleSelectedCategory", "articlePagination", "articleCategories"],
   },
+  {
+    path: "payments.js",
+    factory: "payments",
+    methods: ["loadOrders", "refreshPaymentStatus", "formatCountdown", "orderStatusLabel", "orderStatusClass", "formatRupiah", "openQris", "processPayment", "submitManualProof", "openCheckout"],
+    state: ["showCheckoutModal", "showAlreadyOwnedModal", "checkoutItem", "qrisImageUrl", "paymentStatus", "currentOrder", "orderLoading", "orderError", "paymentStep", "manualProofFile", "orders", "ordersLoading", "ordersError", "paymentNow", "ordersPage"],
+  },
 ];
 const browserWindow = {};
 for (const spec of browserModuleSpecs) {
