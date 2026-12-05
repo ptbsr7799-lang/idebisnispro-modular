@@ -554,8 +554,8 @@ for (const item of businessToolAdminRouteMappings) {
   assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
     `Business Tools admin App Router adapter contains business logic: ${item.route}`);
 }
-const businessToolRouteIndex = readFileSync(new URL("../src/modules/business-tools/server/routes/index.ts", import.meta.url), "utf8");
-assert.ok(businessToolAdminRouteMappings.every((item) => businessToolRouteIndex.includes(`from "./${item.module}"`)),
+const businessToolAdminRouteIndex = readFileSync(new URL("../src/modules/business-tools/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(businessToolAdminRouteMappings.every((item) => businessToolAdminRouteIndex.includes(`from "./${item.module}"`)),
   "Business Tools module route index must expose every owned admin route");
 
 const businessToolRouteMappings = [
