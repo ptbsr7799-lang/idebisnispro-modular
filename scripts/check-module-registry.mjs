@@ -414,12 +414,24 @@ const forumServerContracts = [
   ["src/modules/community-forum/server/forum-posts-api.ts", ["POST"]],
   ["src/modules/community-forum/server/admin-forum-api.ts", ["GET", "PATCH"]],
 ];
+const forumServerSources = new Map();
 for (const [path, methods] of forumServerContracts) {
   const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  forumServerSources.set(path, source);
   for (const method of methods) {
     assert.ok(source.includes(`export async function ${method}`), `Forum server contract missing ${method}: ${path}`);
   }
 }
+assert.ok(forumServerSources.get("src/modules/community-forum/server/forum-api.ts")?.includes("verifySessionToken"),
+  "Creating a forum thread must verify a member session");
+assert.ok(forumServerSources.get("src/modules/community-forum/server/forum-posts-api.ts")?.includes("verifySessionToken"),
+  "Creating a forum post must verify a member session");
+assert.ok(forumServerSources.get("src/modules/community-forum/server/forum-api.ts")?.includes("contentNeedsReview"),
+  "Forum threads must pass the shared content moderation filter");
+assert.ok(forumServerSources.get("src/modules/community-forum/server/forum-posts-api.ts")?.includes("contentNeedsReview"),
+  "Forum posts must pass the shared content moderation filter");
+assert.ok(forumServerSources.get("src/modules/community-forum/server/admin-forum-api.ts")?.includes('role !== "ADMIN"'),
+  "Forum moderation must require an administrator role");
 const forumAdapters = [
   ["src/app/api/forum/route.ts", "@/modules/community-forum/server/forum-api"],
   ["src/app/api/forum/[slug]/route.ts", "@/modules/community-forum/server/forum-thread-api"],
