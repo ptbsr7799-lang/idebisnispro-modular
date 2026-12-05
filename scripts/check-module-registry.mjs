@@ -17,6 +17,9 @@ assert.notEqual(encryptedProviderKey, "provider-secret-test-key");
 assert.ok(!encryptedProviderKey.includes("provider-secret-test-key"));
 assert.equal(decryptProviderApiKey(encryptedProviderKey), "provider-secret-test-key",
   "AI provider credentials must round-trip through authenticated encryption");
+process.env.AI_CREDENTIALS_ENCRYPTION_KEY = "b".repeat(64);
+assert.throws(() => decryptProviderApiKey(encryptedProviderKey),
+  "AI provider credentials must reject tampered or incorrectly keyed ciphertext");
 assert.equal(maskApiKey("sk-test-123456"), "sk-t••••••••3456",
   "AI provider API keys must be masked before display");
 if (previousEncryptionKey === undefined) delete process.env.AI_CREDENTIALS_ENCRYPTION_KEY;
@@ -67,6 +70,15 @@ try {
       baseUrl: "https://api.example.test/v1", model: "ci-model", apiKey: "ci-only-key",
     }, "Return JSON"),
     (error) => error instanceof AIProviderError && error.status === 429 && error.retryAfterMs === 30000
+  );
+
+  globalThis.fetch = async () => { throw new Error("network timeout"); };
+  await assert.rejects(
+    generateProviderJson({
+      id: "ci-provider", name: "CI Provider", provider: "OPENAI",
+      baseUrl: "https://api.example.test/v1", model: "ci-model", apiKey: "ci-only-key",
+    }, "Return JSON"),
+    (error) => error instanceof AIProviderError && error.status === 503
   );
 } finally {
   globalThis.fetch = originalFetch;
