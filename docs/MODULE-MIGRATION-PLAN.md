@@ -61,3 +61,19 @@ Runtime factories now also exist for:
 The member/account state that was previously adjacent to ebook state has been reassigned to its own factories. The article/news/forum factories remain composed directly by the application shell. Every runtime factory is included in the Node VM contract check and must be loaded before `public/js/app.js`.
 
 The next blocking milestone is not more frontend file splitting: it is server/API ownership, centralized module enablement, authorization guards, and integration tests. Do not mark any module as removable/disableable before these server and data boundaries are proven.
+
+
+### Runtime safety framework — 5 Desember 2026
+
+Implemented:
+- Persistent `ProjectModuleSetting` table and Prisma model.
+- Admin-only read/update API plus public enabled-module manifest.
+- Dependency-aware disable eligibility and environment check for the Supabase service-role guard.
+- Central Next middleware for registered API and page paths, including shared `template.html?view=...` views.
+- Frontend runtime filters header and dashboard menus after loading the enabled-module manifest.
+- Registry check now requires explicit ownership for every API route file; the two module-manifest endpoints are intentionally exempt.
+
+Still locked:
+- All current modules remain `legacy-integrated`.
+- `dataOwned` remains false because database tables and records are still shared across legacy features.
+- No module can currently be disabled from Admin. This is intentional until its own data boundary, migration/rollback, UI route, API route, and regression tests are proven.
