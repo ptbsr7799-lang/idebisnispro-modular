@@ -106,6 +106,9 @@ function appData() {
         
 		
 navigateToView(view) {
+    const runtime = window.IdeBisnisProModuleRuntime;
+    const moduleId = runtime?.viewModules?.[view];
+    if (moduleId && !runtime.isEnabled(moduleId)) return;
     if (view === 'agen' && !this.agentProgramEnabled) {
         return;
     }
@@ -332,6 +335,29 @@ navigateToView(view) {
         ...window.IdeBisnisProModules.news(),
         ...window.IdeBisnisProModules.forum(),
 async init() {
+    if (window.IdeBisnisProModuleRuntime) {
+        await window.IdeBisnisProModuleRuntime.load();
+        const runtime = window.IdeBisnisProModuleRuntime;
+        const viewModule = runtime.viewModules[this.currentView];
+        if (viewModule && !runtime.isEnabled(viewModule)) this.currentView = 'home';
+        this.menuItems = this.menuItems.filter((item) => {
+            const moduleByView = runtime.viewModules[item.id];
+            return !moduleByView || runtime.isEnabled(moduleByView);
+        });
+        const dashboardModules = {
+            library: "member-library",
+            marketing: "marketing-kit",
+            referral: "member-account",
+            agent: "member-account",
+            tools: "business-tools",
+            vouchers: "member-account",
+            settings: "member-account",
+        };
+        this.dashMenus = this.dashMenus.filter((item) => {
+            const moduleId = dashboardModules[item.id];
+            return !moduleId || runtime.isEnabled(moduleId);
+        });
+    }
     this.captureReferralCode();
     await this.loadBusinessMode();
 	
