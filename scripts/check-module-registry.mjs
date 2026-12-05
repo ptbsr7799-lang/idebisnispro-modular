@@ -1401,6 +1401,13 @@ const moduleRuntimeSource = readFileSync(new URL("../public/js/module-runtime.js
 const articleModuleSource = readFileSync(new URL("../public/js/modules/content-publishing.js", import.meta.url), "utf8");
 const newsModuleSource = readFileSync(new URL("../public/js/modules/news.js", import.meta.url), "utf8");
 const readerModuleSource = readFileSync(new URL("../public/js/modules/ebook-reader.js", import.meta.url), "utf8");
+const authenticationModuleSource = readFileSync(new URL("../public/js/modules/authentication.js", import.meta.url), "utf8");
+assert.ok(authenticationModuleSource.includes('isProjectModuleEnabled("member-library")') &&
+  authenticationModuleSource.includes('isProjectModuleEnabled("member-dashboard")') &&
+  authenticationModuleSource.includes('isProjectModuleEnabled("agent-referral")') &&
+  authenticationModuleSource.includes('isProjectModuleEnabled("payments")'),
+  "Login and registration must load feature data only for enabled modules");
+
 assert.ok(moduleRuntimeSource.includes('"artikel-detail": "content-publishing"') &&
   moduleRuntimeSource.includes('"berita-detail": "news-publishing"') &&
   moduleRuntimeSource.includes('pdfviewer: "ebook-reader"'),
@@ -1420,6 +1427,10 @@ assert.ok(appShell.indexOf("const moduleIsEnabled =") < appShell.indexOf("if (mo
   "Module runtime helper must be initialized before module-gated startup calls");
 assert.ok(appShell.includes("currentView: new URLSearchParams(window.location.search).get('view') === 'ebook' ? 'ebook' : 'home'"),
   "Unverified query parameters must not initialize the member dashboard");
+assert.ok(appShell.includes('if (!moduleIsEnabled("news-publishing"))') &&
+  appShell.includes('if (!moduleIsEnabled("content-publishing"))') &&
+  appShell.includes('!moduleIsEnabled("ebook") || !moduleIsEnabled("payments")'),
+  "Direct news, article, and checkout deep links must respect module status");
 assert.ok(appShell.includes("view === 'dashboard' && !this.isLoggedIn"),
   "Direct dashboard navigation must require a verified member session");
 assert.ok(appShell.includes("urlParams.get('view') === 'dashboard'"),
