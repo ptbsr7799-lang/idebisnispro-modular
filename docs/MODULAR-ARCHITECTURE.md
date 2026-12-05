@@ -271,7 +271,7 @@ The support widget is located at `public/js/modules/customer-support.js` and is 
 
 The shared Admin navigation now reads the same public module manifest and filters feature links by their owning module. Recovery-critical Admin links remain visible if the manifest cannot be loaded; feature links fail closed. The registry checker validates that every Admin navigation module ID exists in `PROJECT_MODULES`.
 
-Every Next.js App Router `page.tsx` is now required to resolve to exactly one module through `pageRoutes`; the dedicated `/module-unavailable` recovery page is intentionally unowned and excluded from the guard matcher. Every registered page route must also exist in the Next.js middleware matcher. This keeps Admin navigation, route ownership, and server-side module guards aligned.
+Every Next.js App Router `page.tsx` is now required to resolve to exactly one module through `pageRoutes`; the dedicated `/module-unavailable` recovery page is intentionally unowned and excluded from the guard matcher. Every registered page route must also exist in the Next.js middleware matcher. This keeps Admin navigation, route ownership, and server-side module guards aligned. The API ownership check now also requires every `src/app/api/**/route.ts` endpoint to resolve to exactly one module. The public module manifest belongs to Core Platform, while the authenticated Admin module-settings endpoint belongs to Admin Console; both App Router files are thin adapters. `ProjectModuleSetting` is logically owned by Core Platform because it stores runtime governance state, not general application data.
 
 ## Module addition and removal workflow
 
