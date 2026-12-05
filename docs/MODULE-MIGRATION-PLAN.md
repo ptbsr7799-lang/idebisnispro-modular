@@ -74,9 +74,9 @@ Implemented:
 - Registry check now requires explicit ownership for every API route file; the two module-manifest endpoints are intentionally exempt.
 
 Still locked:
-- `news-publishing` is the first module marked `modularized` at 100%; its API logic is module-owned, its UI/API routes are guarded, and the `News` model has exclusive logical ownership.
-- The other 18 modules remain `legacy-integrated` and locked. Their models still have shared or legacy ownership status.
-- The News toggle requires the `ProjectModuleSetting` migration and both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The table has RLS enabled and no client-facing policies.
+- `news-publishing` and `content-publishing` are marked `modularized` at 100%; their API logic is module-owned, UI/API routes are guarded, and model ownership/consumer relationships are explicit.
+- The other 17 modules remain `legacy-integrated` and locked. Their models still have shared or legacy ownership status.
+- The module toggles require the `ProjectModuleSetting` migration and both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The table has RLS enabled and no client-facing policies.
 
 
 ### Server service ownership — 5 Desember 2026
@@ -100,3 +100,8 @@ This establishes service ownership without forcing simultaneous rewrites of ever
 The public and admin News API handlers were moved into `src/modules/news-publishing/server/`; the Next.js route files now only re-export the module handlers. The News page paths and shared template view are covered by the central middleware. The News model is the first record marked `isolated` in the logical ownership manifest. Its dependency on Content Publishing is explicit for related-article rendering.
 
 The automated CI checks validate its factory contract, API adapters, route ownership, middleware mapping, model ownership, and disable eligibility. Real browser flows and laptop regression still remain a release gate before production use.
+
+
+### Second completed module: Content Publishing
+
+The Article collection/detail/comment/like APIs and the admin article/comment/moderation APIs now live under `src/modules/content-publishing/server/`. App Router files are thin adapters. The Article interaction models are isolated; the Article model declares News as an API consumer. Because News depends on Content Publishing, the admin control blocks Content Publishing from being disabled until News is disabled first. The runtime policy also checks the shared-data consumer state rather than relying only on a static flag.
