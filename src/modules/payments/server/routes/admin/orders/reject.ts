@@ -1,11 +1,11 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 
 import {
   SESSION_COOKIE,
   verifySessionToken,
-} from "@/lib/auth";
+} from "@/modules/authentication/server/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
