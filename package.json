@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "prebuild": "prisma generate"
+    "prebuild": "prisma generate",
+    "modules:check": "node --experimental-strip-types scripts/check-module-registry.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
