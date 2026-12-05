@@ -1,0 +1,270 @@
+/**
+ * IdeBisnisPro Module Registry
+ *
+ * Registry ini adalah katalog arsitektur dan sumber metadata modul.
+ * Status "legacy-integrated" berarti fitur masih berjalan pada struktur lama
+ * dan BELUM boleh dianggap aman untuk dihapus atau dinonaktifkan secara runtime.
+ * Migrasi runtime dilakukan per modul setelah kontrak dan tesnya tersedia.
+ */
+
+export type ModuleLifecycle =
+  | "legacy-integrated"
+  | "modularized"
+  | "planned";
+
+export type ModuleTestStatus = "not-run" | "passed" | "failed";
+
+export interface ModuleTest {
+  id: string;
+  name: string;
+  kind: "unit" | "integration" | "security" | "regression" | "manual";
+  required: boolean;
+  status: ModuleTestStatus;
+}
+
+export interface ProjectModule {
+  id: string;
+  name: string;
+  area: string;
+  description: string;
+  lifecycle: ModuleLifecycle;
+  modularizationProgress: number;
+  entryPoints: string[];
+  apiRoutes: string[];
+  dependencies: string[];
+  tests: ModuleTest[];
+}
+
+const baselineTests = (prefix: string, names: string[]): ModuleTest[] =>
+  names.map((name, index) => ({
+    id: `${prefix}-${index + 1}`,
+    name,
+    kind: index === 0 ? "integration" : index === 1 ? "security" : "regression",
+    required: true,
+    status: "not-run",
+  }));
+
+export const PROJECT_MODULES: ProjectModule[] = [
+  {
+    id: "core-platform",
+    name: "Core Platform",
+    area: "Core",
+    description: "Kontrak bersama, konfigurasi, logging, navigasi, dan integrasi lintas modul.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["src/app/layout.tsx", "src/app/globals.css"],
+    apiRoutes: [],
+    dependencies: [],
+    tests: baselineTests("core", ["Core boots and renders", "Shared boundaries and configuration", "Existing public routes regression"]),
+  },
+  {
+    id: "authentication",
+    name: "Autentikasi & Sesi",
+    area: "Core",
+    description: "Login, registrasi, sesi, OAuth, reset password, dan verifikasi email.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["src/lib/auth.ts", "public/js/app.js"],
+    apiRoutes: ["/api/auth/*"],
+    dependencies: ["core-platform", "database"],
+    tests: baselineTests("auth", ["Login and session integration", "Unauthenticated access denied", "Session and role regression"]),
+  },
+  {
+    id: "database",
+    name: "Database & Storage",
+    area: "Core",
+    description: "Prisma, PostgreSQL, Supabase Storage, dan kontrak akses data.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["prisma/schema.prisma", "src/lib/prisma.ts", "src/lib/supabase-admin.ts"],
+    apiRoutes: [],
+    dependencies: ["core-platform"],
+    tests: baselineTests("data", ["Database connection and schema", "Server-only credentials boundary", "Migration compatibility"]),
+  },
+  {
+    id: "public-site",
+    name: "Website Publik",
+    area: "Public & Member",
+    description: "Beranda, navigasi publik, halaman informasi, dan template HTML utama.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["public/template.html", "public/pages/home.html", "public/css/styles.css"],
+    apiRoutes: [],
+    dependencies: ["core-platform"],
+    tests: baselineTests("public", ["Public pages render", "Navigation and responsive layout", "Public route regression"]),
+  },
+  {
+    id: "member-dashboard",
+    name: "Dashboard Member",
+    area: "Public & Member",
+    description: "Dashboard, profil, ringkasan akun, dan navigasi member.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["public/pages/dashboard.html", "public/js/app.js"],
+    apiRoutes: ["/api/member/*"],
+    dependencies: ["authentication", "database", "public-site"],
+    tests: baselineTests("member", ["Member dashboard integration", "Member API authorization", "Member navigation regression"]),
+  },
+  {
+    id: "ebook",
+    name: "Ebook & Library",
+    area: "Produk",
+    description: "Katalog ebook, checkout, pembaca, koleksi, progress, ulasan, dan analitik.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["public/pages/ebook.html", "public/pages/pdfviewer.html", "src/app/ebook"],
+    apiRoutes: ["/api/ebooks/*", "/api/member/library/*"],
+    dependencies: ["authentication", "database", "payments"],
+    tests: baselineTests("ebook", ["Ebook purchase and library flow", "Entitlement authorization", "Reader and checkout regression"]),
+  },
+  {
+    id: "content-publishing",
+    name: "Artikel & Berita",
+    area: "Konten",
+    description: "Publikasi artikel, berita, komentar, dan interaksi konten.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["public/pages/artikel.html", "public/pages/berita.html", "src/app/artikel"],
+    apiRoutes: ["/api/articles/*", "/api/news/*"],
+    dependencies: ["authentication", "database", "public-site"],
+    tests: baselineTests("content", ["Publishing and reading flow", "Admin/member permission boundary", "SEO and route regression"]),
+  },
+  {
+    id: "community-forum",
+    name: "Forum Komunitas",
+    area: "Komunitas",
+    description: "Thread forum, posting, moderasi, dan interaksi komunitas.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["public/pages/forum.html"],
+    apiRoutes: ["/api/forum/*"],
+    dependencies: ["authentication", "database", "public-site"],
+    tests: baselineTests("forum", ["Forum thread and post flow", "Posting and moderation authorization", "Forum regression"]),
+  },
+  {
+    id: "agent-referral",
+    name: "Agen & Referral",
+    area: "Bisnis",
+    description: "Program agen, referral, komisi, kontrak, dan hak terkait.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["public/pages/agen.html"],
+    apiRoutes: ["/api/agent/*", "/api/referrals/*", "/api/member/commission/*"],
+    dependencies: ["authentication", "database", "payments"],
+    tests: baselineTests("agent", ["Referral and commission calculation", "Role and entitlement authorization", "Commission regression"]),
+  },
+  {
+    id: "payments",
+    name: "Pembayaran & Transaksi",
+    area: "Keuangan",
+    description: "Checkout, QRIS/manual payment, Midtrans, webhook, dan pencatatan transaksi.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["src/app/checkout", "public/qris"],
+    apiRoutes: ["/api/orders/*", "/api/webhooks/*", "/api/member/points/*"],
+    dependencies: ["authentication", "database"],
+    tests: baselineTests("payments", ["Payment lifecycle integration", "Webhook signature and authorization", "Duplicate payment and transaction regression"]),
+  },
+  {
+    id: "ai-ide-generator",
+    name: "AI IdeBisnis Generator",
+    area: "AI",
+    description: "Generator ide bisnis, provider AI, poin, dan proses analisis bertahap.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["src/app/ai-ide-generator", "src/lib/ai-provider-client.ts"],
+    apiRoutes: ["/api/public/ai-ide-generator", "/api/admin/ai-ide-generator", "/api/internal/ai-analysis/*"],
+    dependencies: ["authentication", "database", "ai-provider"],
+    tests: baselineTests("ai-ide", ["Generation job end-to-end", "Point and worker authorization", "Provider failure and retry regression"]),
+  },
+  {
+    id: "ai-provider",
+    name: "AI Provider & Credentials",
+    area: "AI",
+    description: "Adapter provider/model, kredensial terenkripsi, dan pengujian koneksi.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["src/lib/ai-provider-client.ts", "src/lib/ai-provider-credentials.ts"],
+    apiRoutes: ["/api/admin/ai-providers/*"],
+    dependencies: ["database", "core-platform"],
+    tests: baselineTests("ai-provider", ["Provider adapter contract", "Credential encryption boundary", "Provider timeout and error handling"]),
+  },
+  {
+    id: "business-tools",
+    name: "Tools Bisnis",
+    area: "Produk",
+    description: "Katalog, hak akses, dan seluruh kalkulator serta generator bisnis.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["src/app/tools-bisnis", "public/js/app.js"],
+    apiRoutes: ["/api/member/tools-bisnis/*", "/api/admin/tools-business/*"],
+    dependencies: ["authentication", "database"],
+    tests: baselineTests("business-tools", ["Tool catalog and entitlement flow", "Per-tool server authorization", "Existing tools regression"]),
+  },
+  {
+    id: "marketing-kit",
+    name: "Marketing Kit",
+    area: "Marketing",
+    description: "Aset pemasaran, materi promosi, dan pengelolaan produk terkait.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["src/app/admin/marketing-kit", "public/js/app.js"],
+    apiRoutes: ["/api/admin/marketing-kit", "/api/member/marketing-kit"],
+    dependencies: ["authentication", "database", "ebook"],
+    tests: baselineTests("marketing", ["Asset management flow", "Member asset access authorization", "Marketing kit regression"]),
+  },
+  {
+    id: "customer-support",
+    name: "Customer Support",
+    area: "Operasional",
+    description: "Chat dukungan, percakapan CS, dan basis pengetahuan chatbot.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["src/lib/support-chat-ai.ts", "public/js/support-chat.js"],
+    apiRoutes: ["/api/support/*", "/api/admin/support/*"],
+    dependencies: ["authentication", "database", "ai-provider"],
+    tests: baselineTests("support", ["Support conversation flow", "Admin/member support authorization", "Support response regression"]),
+  },
+  {
+    id: "admin-console",
+    name: "Admin Console",
+    area: "Administrasi",
+    description: "Panel admin, navigasi, pengelolaan pengguna, konfigurasi, dan laporan.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 0,
+    entryPoints: ["src/app/admin/layout.tsx", "src/app/admin/admin-shell.tsx"],
+    apiRoutes: ["/api/admin/*"],
+    dependencies: ["authentication", "database", "core-platform"],
+    tests: baselineTests("admin", ["Admin navigation and page access", "Admin API role enforcement", "Admin console regression"]),
+  },
+];
+
+export const MODULE_REGISTRY_VERSION = 1;
+
+export function getProjectModule(moduleId: string): ProjectModule | undefined {
+  return PROJECT_MODULES.find((module) => module.id === moduleId);
+}
+
+export function getModuleRegistrySummary() {
+  const total = PROJECT_MODULES.length;
+  const modularized = PROJECT_MODULES.filter((module) => module.lifecycle === "modularized").length;
+  const legacy = PROJECT_MODULES.filter((module) => module.lifecycle === "legacy-integrated").length;
+  const planned = PROJECT_MODULES.filter((module) => module.lifecycle === "planned").length;
+  const totalTests = PROJECT_MODULES.reduce((sum, module) => sum + module.tests.length, 0);
+  const passedTests = PROJECT_MODULES.reduce(
+    (sum, module) => sum + module.tests.filter((test) => test.status === "passed").length,
+    0
+  );
+
+  return {
+    total,
+    modularized,
+    legacy,
+    planned,
+    totalTests,
+    passedTests,
+    modularizationProgress: total
+      ? Math.round(PROJECT_MODULES.reduce((sum, module) => sum + module.modularizationProgress, 0) / total)
+      : 0,
+  };
+}
