@@ -125,7 +125,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     modularizationProgress: 30,
     entryPoints: ["public/js/modules/member-library.js", "public/pages/dashboard.html"],
     apiRoutes: ["/api/member/library/*", "/api/member/library"],
-    pageRoutes: ["/template.html"],
+    pageRoutes: [],
     dependencies: ["authentication", "database", "ebook"],
     tests: baselineTests("member-library", [
       "Claim and library collection integration",
