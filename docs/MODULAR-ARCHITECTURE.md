@@ -234,3 +234,9 @@ The admin ebook catalog CRUD, category management, review moderation, analytics,
 The order creation/listing, order payment and manual proof, Midtrans webhook, expiry worker, administrator order listing/verification/rejection, and member transaction handlers have moved into `src/modules/payments/server/routes/`. The App Router endpoints are now adapters. Payment-to-payment handler reuse (including webhook verification) stays within the Payments module rather than importing another App Router file.
 
 Payments remains `legacy-integrated` because Order, OrderItem, commission, voucher, ebook entitlement, and member records are shared across modules. No financial route is enabled for runtime disablement yet. Payment provider signatures, idempotency, refund/rollback, webhook replay, and end-to-end order flows remain mandatory live integration tests.
+
+## Business Tools route ownership — 5 Desember 2026
+
+All 16 member Tools Bisnis endpoints (catalog, cash flow, BMC validation/jobs, KPI, enterprise tools, GCG, HPP/BEP, IPO readiness, NDA, business location, franchise MOU, pitch deck, financial projection, SOP, and DCF valuation) now live under `src/modules/business-tools/server/routes/member/`. The Admin tools catalog, business-location settings, and autopilot overview handlers are also module-owned under `server/routes/admin/`. The original App Router files are adapters only.
+
+Business Tools remains `legacy-integrated`: workspaces, entitlements, and analysis jobs still have shared database ownership. The BMC job flow explicitly depends on AI Ide Generator services. The module cannot be disabled until data ownership, dependent workflows, and all required tool regressions are proven.
