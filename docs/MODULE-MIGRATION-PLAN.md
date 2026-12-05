@@ -43,7 +43,7 @@ A module remains `legacy-integrated` until all required migration and verificati
 
 The automated registry check loads each factory in an isolated Node VM and checks its exported state/method contract plus script load order. This is a structural check, not a substitute for browser or API integration tests. These four areas remain `legacy-integrated` until the remaining proof is completed.
 
-Remaining migration targets (12 legacy-integrated modules): Core Platform, Authentication, Database, Member Dashboard, Member Library, Ebook, Ebook Reader, Agent & Referral, Payments, AI Ide Generator, Business Tools, and Admin Console. Their primary server/API route implementations are now module-owned with thin App Router adapters. Remaining blockers are verified model ownership/consumer boundaries, module dependency proof, browser/API integration tests, and financial/security regression. Do not mark them removable until every required gate passes.
+Remaining migration targets (13 legacy-integrated modules): Core Platform, Authentication, Database, Member Dashboard, Member Library, Ebook, Ebook Reader, Agent & Referral, Payments, AI Ide Generator, Business Tools, Admin Console, and Financial Reporting. Their primary server/API route implementations are now module-owned with thin App Router adapters. Remaining blockers are verified model ownership/consumer boundaries, module dependency proof, browser/API integration tests, and financial/security regression. Do not mark them removable until every required gate passes.
 
 
 ### Frontend extraction update — 5 Desember 2026
@@ -61,7 +61,7 @@ Runtime factories now also exist for:
 
 The member/account state that was previously adjacent to ebook state has been reassigned to its own factories. The article/news/forum factories remain composed directly by the application shell. Every runtime factory is included in the Node VM contract check and must be loaded before `public/js/app.js`.
 
-The frontend split and server/API ownership milestones are now in place. The next blocking milestone is verified model ownership and browser/API integration testing for the 12 remaining legacy-integrated modules. Structural CI checks are not a substitute for real reader, payment, referral, authentication, and business-tool regression tests.
+The frontend split and server/API ownership milestones are now in place. The next blocking milestone is verified model ownership and browser/API integration testing for the 13 remaining legacy-integrated modules. Structural CI checks are not a substitute for real reader, payment, referral, authentication, and business-tool regression tests.
 
 
 ### Runtime safety framework — 5 Desember 2026
@@ -89,7 +89,7 @@ Runtime-guarded and marked `modularized` at 100%:
 - `marketing-kit`
 - `customer-support`
 
-The other 12 modules remain `legacy-integrated` and their disable controls remain locked. `dataOwned` confirms that every owned model has a reviewed logical owner/consumer map; it does not bypass per-model runtime checks. A `shared-legacy` model may be used only while every declared consumer is disabled; a `mapped-legacy` model blocks disable. Permanent code removal is stricter and requires every owned model to be isolated, dependents inactive, required tests passed, and data archival/foreign-key review. The module toggles require the `ProjectModuleSetting` migration and both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The table has RLS enabled and no client-facing policies.
+The other 13 modules remain `legacy-integrated` and their disable controls remain locked. `dataOwned` confirms that every owned model has a reviewed logical owner/consumer map; it does not bypass per-model runtime checks. A `shared-legacy` model may be used only while every declared consumer is disabled; a `mapped-legacy` model blocks disable. Permanent code removal is stricter and requires every owned model to be isolated, dependents inactive, required tests passed, and data archival/foreign-key review. The module toggles require the `ProjectModuleSetting` migration and both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The table has RLS enabled and no client-facing policies.
 
 
 ### Server service ownership — 5 Desember 2026
