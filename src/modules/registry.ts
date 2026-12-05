@@ -399,7 +399,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     apiGuarded: true,
     dataOwned: true,
     modularizationProgress: 75,
-    entryPoints: ["src/app/admin/financial-reports", "src/app/api/admin/financial-reports/route.ts", "src/modules/financial-reporting/server/index.ts"],
+    entryPoints: ["src/app/admin/financial-reports/page.tsx", "src/app/api/admin/financial-reports/route.ts", "src/modules/financial-reporting/client/admin-page.tsx", "src/modules/financial-reporting/server/index.ts"],
     apiRoutes: ["/api/admin/financial-reports"],
     pageRoutes: ["/admin/financial-reports"],
     dependencies: ["authentication", "database", "payments", "agent-referral", "member-dashboard"],
