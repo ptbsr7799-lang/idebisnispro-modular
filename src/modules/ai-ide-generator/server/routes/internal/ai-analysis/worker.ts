@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
-import { processBusinessToolAnalysisJob } from "@/lib/business-tool-analysis-jobs";
+import { processBusinessToolAnalysisJob } from "@/modules/ai-ide-generator/server/analysis-jobs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
