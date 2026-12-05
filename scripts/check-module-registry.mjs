@@ -562,6 +562,37 @@ for (const filePath of appPageFiles) {
     `App Router page must have exactly one module owner: ${relativePath} (${routePath})`);
 }
 
+function collectTypeScriptFiles(directory) {
+  return readdirSync(directory).flatMap((entry) => {
+    const fullPath = join(directory, entry);
+    return statSync(fullPath).isDirectory()
+      ? collectTypeScriptFiles(fullPath)
+      : /\\.tsx?$/.test(entry) ? [fullPath] : [];
+  });
+}
+const modulesRoot = fileURLToPath(new URL("../src/modules", import.meta.url));
+const moduleServerFiles = collectTypeScriptFiles(modulesRoot).filter((filePath) =>
+  relative(modulesRoot, filePath).replaceAll("\\", "/").includes("/server/")
+);
+for (const filePath of moduleServerFiles) {
+  const relativePath = relative(modulesRoot, filePath).replaceAll("\\", "/");
+  const moduleId = relativePath.split("/")[0];
+  const source = readFileSync(filePath, "utf8");
+  const modelAccesses = new Set(
+    [...source.matchAll(/\\b(?:prisma|tx|transaction)\\.([a-z][A-Za-z0-9]*)\\./g)]
+      .map((match) => match[1][0].toUpperCase() + match[1].slice(1))
+  );
+  for (const modelName of modelAccesses) {
+    const ownership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === modelName);
+    assert.ok(ownership,
+      `Prisma model access ${modelName} in ${relativePath} has no database owner mapping`);
+    if (ownership.owner !== moduleId) {
+      assert.ok(ownership.consumers.includes(moduleId),
+        `Cross-module Prisma access ${modelName} by ${moduleId} is missing from its declared consumers`);
+    }
+  }
+}
+
 const middlewareSource = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
 assert.ok(middlewareSource.includes('matcher: ['));
 assert.ok(middlewareSource.includes('"/api/:path*"'));
