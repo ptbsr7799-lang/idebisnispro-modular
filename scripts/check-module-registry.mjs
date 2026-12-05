@@ -94,6 +94,38 @@ for (const filePath of apiRouteFiles) {
     `API route has no module owner: ${routePath}`);
 }
 
+const middlewareSource = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
+assert.ok(middlewareSource.includes('matcher: ['));
+assert.ok(middlewareSource.includes('"/api/:path*"'));
+assert.ok(middlewareSource.includes("SUPABASE_SERVICE_ROLE_KEY"));
+assert.ok(middlewareSource.includes('matchedModule.lifecycle !== "modularized"'));
+for (const projectModule of PROJECT_MODULES) {
+  if (projectModule.apiRoutes.length > 0) {
+    assert.equal(projectModule.apiGuarded, true,
+      `API route ownership is not marked guarded: ${projectModule.id}`);
+  }
+  for (const pattern of projectModule.pageRoutes ?? []) {
+    const matcher = pattern.endsWith("/*")
+      ? pattern.slice(0, -1) + ":path*"
+      : pattern;
+    assert.ok(middlewareSource.includes(`"${matcher}"`),
+      `Page route is missing from middleware matcher: ${projectModule.id} ${pattern}`);
+  }
+}
+const templateViewIds = [
+  "member-dashboard", "member-library", "ebook", "content-publishing",
+  "news-publishing", "community-forum", "agent-referral", "marketing-kit",
+  "business-tools", "ai-ide-generator",
+];
+for (const moduleId of templateViewIds) {
+  assert.ok(middlewareSource.includes(`"${moduleId}"`),
+    `Template view module is missing from middleware mapping: ${moduleId}`);
+}
+assert.ok(readFileSync(new URL("../src/app/api/admin/project-modules/route.ts", import.meta.url), "utf8").includes("setProjectModuleEnabled"));
+assert.ok(readFileSync(new URL("../src/app/api/public/project-modules/route.ts", import.meta.url), "utf8").includes("enabledModuleIds"));
+assert.ok(readFileSync(new URL("../src/modules/runtime.ts", import.meta.url), "utf8").includes("dataOwned === true"));
+assert.ok(readFileSync(new URL("../prisma/schema.prisma", import.meta.url), "utf8").includes("model ProjectModuleSetting"));
+
 const browserModuleSpecs = [
   {
     path: "ebook-reader.js",
