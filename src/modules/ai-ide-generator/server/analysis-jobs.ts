@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { decryptProviderApiKey } from "@/lib/ai-provider-credentials";
-import { AIProviderError, generateProviderJson } from "@/lib/ai-provider-client";
+import { prisma } from "@/modules/database/server/prisma";
+import { decryptProviderApiKey } from "@/modules/ai-provider/server/credentials";
+import { AIProviderError, generateProviderJson } from "@/modules/ai-provider/server/client";
 
 const TOOL_KEY = "tools-bisnis-bmc-validasi";
 const MAX_STAGE_ATTEMPTS = 8;
