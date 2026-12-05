@@ -169,15 +169,17 @@ export const PROJECT_MODULES: ProjectModule[] = [
     area: "Produk",
     description: "Pembaca PDF/HTML, progres bacaan, dan text-to-audio yang mulai dipisahkan dari frontend legacy.",
     lifecycle: "legacy-integrated",
-    modularizationProgress: 45,
+    uiGuarded: true,
+    modularizationProgress: 70,
+    dataOwned: true,
     entryPoints: ["src/modules/ebook-reader/README.md", "public/js/modules/ebook-reader.js", "public/pages/pdfviewer.html", "public/pdfjs/pdf.min.mjs", "public/vendor/pdfjs/pdf.min.mjs"],
     apiRoutes: [],
     dependencies: ["authentication", "database", "ebook", "member-library"],
-    tests: baselineTests("ebook-reader", [
-      "Authorized PDF and HTML reader integration",
-      "Reading progress is isolated to the authenticated member",
-      "PDF rendering and audio navigation regression",
-    ]),
+    tests: [
+      { id: "reader-1", name: "Direct PDF reader open checks module status", required: true, status: "passed" },
+      { id: "reader-2", name: "PDF viewer internal view maps to Ebook Reader module", required: true, status: "passed" },
+      { id: "reader-3", name: "Authorized PDF/HTML rendering, reading progress, and audio navigation regression", required: true, status: "not-run" },
+    ],
   },
   {
     id: "content-publishing",
