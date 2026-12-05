@@ -141,6 +141,11 @@
             },
             
             async openNews(slug) {
+                const runtime = window.IdeBisnisProModuleRuntime;
+                if (!runtime || !runtime.isEnabled("news-publishing")) {
+                    this.currentView = "home";
+                    return;
+                }
                 if (!slug) {
                     this.newsDetailError = 'Tautan berita tidak valid.';
                     this.newsDetail = null;
