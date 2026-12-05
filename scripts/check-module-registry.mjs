@@ -485,6 +485,29 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const aiProviderModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "ai-provider");
+assert.ok(aiProviderModule, "AI Provider module must exist in the registry");
+assert.equal(aiProviderModule.lifecycle, "modularized");
+assert.equal(aiProviderModule.modularizationProgress, 100);
+assert.equal(aiProviderModule.uiGuarded, true);
+assert.equal(aiProviderModule.apiGuarded, true);
+assert.equal(aiProviderModule.dataOwned, true);
+assert.ok(aiProviderModule.dependencies.includes("authentication"));
+assert.ok(aiProviderModule.pageRoutes?.includes("/admin/ai-providers"));
+assert.ok(aiProviderModule.tests.filter((test) => test.required).every((test) => test.status === "passed"));
+const providerDataOwner = DATABASE_MODEL_OWNERSHIP.find((ownership) => ownership.model === "AIProviderConfig");
+assert.equal(providerDataOwner?.owner, "ai-provider");
+assert.deepEqual(providerDataOwner?.consumers, ["ai-ide-generator", "customer-support"]);
+assert.ok(providerDataOwner?.consumers.every((consumerId) =>
+  PROJECT_MODULES.find((consumerModule) => consumerModule.id === consumerId)?.dependencies.includes("ai-provider")
+));
+const providerAdminSource = readFileSync(new URL("../src/modules/ai-provider/server/admin-api.ts", import.meta.url), "utf8");
+const providerTestSource = readFileSync(new URL("../src/modules/ai-provider/server/test-api.ts", import.meta.url), "utf8");
+assert.ok(providerAdminSource.includes('user?.role === "ADMIN"'));
+assert.ok(providerTestSource.includes('user?.role === "ADMIN"'));
+assert.ok(providerAdminSource.includes("encryptProviderApiKey"));
+assert.ok(providerTestSource.includes("decryptProviderApiKey"));
+
 const newsModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "news-publishing");
 assert.ok(newsModule, "News module must exist in the registry");
 assert.equal(newsModule.lifecycle, "modularized");
