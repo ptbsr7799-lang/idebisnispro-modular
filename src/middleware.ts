@@ -24,11 +24,6 @@ export async function middleware(request: NextRequest) {
     ? request.nextUrl.searchParams.get("view") ?? "home"
     : "";
 
-  const viewModuleId = templateViewModules[queryView];
-  const viewModule = viewModuleId
-    ? PROJECT_MODULES.find((projectModule) => projectModule.id === viewModuleId)
-    : undefined;
-
   const guardedModules = getGuardedModulesForRequest(
     pathname,
     queryView,
