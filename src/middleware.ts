@@ -1,28 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PROJECT_MODULES } from "@/modules/registry";
 
-function matchesApiRoute(pathname: string, pattern: string): boolean {
-  if (pattern.endsWith("/*")) {
-    return pathname.startsWith(pattern.slice(0, -1));
-  }
+function matchesRoute(pathname: string, pattern: string): boolean {
+  if (pattern.endsWith("/*")) return pathname.startsWith(pattern.slice(0, -1));
   return pathname === pattern;
 }
 
+const templateViewModules: Record<string, string> = {
+  dashboard: "member-dashboard",
+  library: "member-library",
+  ebook: "ebook",
+  artikel: "content-publishing",
+  berita: "news-publishing",
+  forum: "community-forum",
+  agen: "agent-referral",
+  marketing: "marketing-kit",
+  tools: "business-tools",
+  "tools-bisnis": "business-tools",
+  "ai-ide-generator": "ai-ide-generator",
+};
+
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const matchedModule = PROJECT_MODULES
-    .flatMap((projectModule) =>
-      (projectModule.apiRoutes ?? []).map((pattern) => ({ projectModule, pattern }))
-    )
-    .filter(({ pattern }) => matchesApiRoute(pathname, pattern))
-    .sort((a, b) => b.pattern.length - a.pattern.length)[0]?.projectModule;
+  const isApiRequest = pathname.startsWith("/api/");
+  const queryView = pathname === "/template.html"
+    ? request.nextUrl.searchParams.get("view") ?? ""
+    : "";
 
+  const viewModuleId = templateViewModules[queryView];
+  const viewModule = viewModuleId
+    ? PROJECT_MODULES.find((projectModule) => projectModule.id === viewModuleId)
+    : undefined;
+
+  const routeMatches = PROJECT_MODULES.flatMap((projectModule) =>
+    (isApiRequest ? projectModule.apiRoutes ?? [] : projectModule.pageRoutes ?? [])
+      .map((pattern) => ({ projectModule, pattern }))
+  )
+    .filter(({ pattern }) => matchesRoute(pathname, pattern))
+    .sort((a, b) => b.pattern.length - a.pattern.length);
+
+  const matchedModule = viewModule ?? routeMatches[0]?.projectModule;
   if (!matchedModule) return NextResponse.next();
 
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceRoleKey) {
-    // Admin API tidak mengizinkan penonaktifan tanpa konfigurasi guard ini.
+    // Admin API menolak penonaktifan jika guard tidak dikonfigurasi.
     return NextResponse.next();
   }
 
@@ -42,44 +65,56 @@ export async function middleware(request: NextRequest) {
       cache: "no-store",
     });
 
-    // Tabel belum ada berarti modul masih memakai default aktif.
+    // Tabel belum tersedia berarti seluruh modul masih memakai default aktif.
     if (response.status === 404) return NextResponse.next();
     if (!response.ok) {
-      return NextResponse.json(
-        {
-          success: false,
-          code: "MODULE_STATUS_UNAVAILABLE",
-          message: "Status modul tidak dapat diverifikasi.",
-        },
-        { status: 503 }
-      );
+      return isApiRequest
+        ? NextResponse.json(
+            { success: false, code: "MODULE_STATUS_UNAVAILABLE", message: "Status modul tidak dapat diverifikasi." },
+            { status: 503 }
+          )
+        : NextResponse.redirect(new URL("/", request.url));
     }
 
     const rows = (await response.json()) as Array<{ enabled?: boolean }>;
     if (rows[0]?.enabled === false) {
-      return NextResponse.json(
-        {
-          success: false,
-          code: "MODULE_DISABLED",
-          message: "Fitur ini sedang dinonaktifkan oleh administrator.",
-        },
-        { status: 404 }
-      );
+      return isApiRequest
+        ? NextResponse.json(
+            { success: false, code: "MODULE_DISABLED", message: "Fitur ini sedang dinonaktifkan oleh administrator." },
+            { status: 404 }
+          )
+        : NextResponse.redirect(new URL("/", request.url));
     }
 
     return NextResponse.next();
   } catch {
-    return NextResponse.json(
-      {
-        success: false,
-        code: "MODULE_STATUS_UNAVAILABLE",
-        message: "Status modul tidak dapat diverifikasi.",
-      },
-      { status: 503 }
-    );
+    return isApiRequest
+      ? NextResponse.json(
+          { success: false, code: "MODULE_STATUS_UNAVAILABLE", message: "Status modul tidak dapat diverifikasi." },
+          { status: 503 }
+        )
+      : NextResponse.redirect(new URL("/", request.url));
   }
 }
 
 export const config = {
-  matcher: ["/api/:path*"],
+  matcher: [
+    "/api/:path*",
+    "/template.html",
+    "/artikel",
+    "/artikel/:path*",
+    "/berita",
+    "/berita/:path*",
+    "/forum",
+    "/forum/:path*",
+    "/ebook",
+    "/ebook/:path*",
+    "/checkout/ebook",
+    "/checkout/ebook/:path*",
+    "/tools-bisnis",
+    "/tools-bisnis/:path*",
+    "/ai-ide-generator",
+    "/agen",
+    "/agen/:path*",
+  ],
 };
