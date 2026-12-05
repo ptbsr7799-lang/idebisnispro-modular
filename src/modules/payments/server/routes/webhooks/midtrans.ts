@@ -1,6 +1,6 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 import { POST as verifyOrderPayment } from "@/modules/payments/server/routes/admin/orders/verify";
 
 export const runtime = "nodejs";
