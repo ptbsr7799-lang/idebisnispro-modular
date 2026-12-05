@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { PROJECT_MODULES, getProjectModule } from "@/modules/registry";
+import { evaluateModuleDisableEligibility } from "@/modules/runtime-policy";
 
 export interface ProjectModuleRuntimeStatus {
   id: string;
@@ -24,36 +25,14 @@ export async function listProjectModuleRuntimeStatus(): Promise<ProjectModuleRun
 
   return PROJECT_MODULES.map((projectModule) => {
     const enabled = enabledById.get(projectModule.id) ?? true;
-    const activeDependents = PROJECT_MODULES.filter(
-      (candidate) =>
-        candidate.dependencies.includes(projectModule.id) &&
-        (enabledById.get(candidate.id) ?? true)
-    );
-    const requiredTestsPassed = projectModule.tests.every(
-      (test) => !test.required || test.status === "passed"
-    );
-    const hasCompleteBoundaries =
-      projectModule.uiGuarded === true &&
-      projectModule.apiGuarded === true &&
-      projectModule.dataOwned === true;
-
-    let lockReason: string | null = null;
-    if (projectModule.lifecycle !== "modularized") {
-      lockReason = "Modularisasi dan migrasi modul belum dinyatakan selesai.";
-    } else if (!hasCompleteBoundaries) {
-      lockReason = "Batas UI, API/server, dan kepemilikan data belum tervalidasi.";
-    } else if (!requiredTestsPassed) {
-      lockReason = "Masih ada pengujian wajib yang belum lulus.";
-    } else if (activeDependents.length > 0) {
-      lockReason = "Masih digunakan oleh modul aktif: " + activeDependents.map((item) => item.name).join(", ") + ".";
-    }
+    const eligibility = evaluateModuleDisableEligibility(projectModule, PROJECT_MODULES, enabledById);
 
     return {
       id: projectModule.id,
       name: projectModule.name,
       enabled,
-      canDisable: enabled && lockReason === null,
-      lockReason,
+      canDisable: enabled && eligibility.canDisable,
+      lockReason: eligibility.lockReason,
       updatedAt: settingsById.get(projectModule.id)?.updatedAt ?? null,
     };
   });
