@@ -1564,6 +1564,16 @@ const runtimeViewBlock = runtimeSource.match(/viewModules:\s*\{([\s\S]*?)\n     
 const runtimeViewIds = [...runtimeViewBlock.matchAll(/([a-zA-Z0-9_-]+):\s*"/g)].map((match) => match[1]);
 assert.ok(mainMenuIds.length > 0 && mainMenuIds.every((id) => runtimeViewIds.includes(id)),
   "Every public navigation item must resolve to an explicitly registered module");
+const middlewareViewBlock = middlewareSource.match(/const templateViewModules[^=]*=\\s*\\{([\\s\\S]*?)\\n\\};/)?.[1] ?? "";
+const parseViewMap = (block) => new Map(
+  [...block.matchAll(/(?:"([^"]+)"|([a-zA-Z0-9_-]+)):\\s*"([^"]+)"/g)]
+    .map((match) => [match[1] ?? match[2], match[3]])
+);
+const middlewareViewMap = parseViewMap(middlewareViewBlock);
+const runtimeViewMap = parseViewMap(runtimeViewBlock);
+assert.ok(middlewareViewMap.size > 0 &&
+  [...middlewareViewMap].every(([view, moduleId]) => runtimeViewMap.get(view) === moduleId),
+  "Server middleware and browser runtime must agree on every template view owner");
 assert.ok(appShell.indexOf("const moduleIsEnabled =") < appShell.indexOf("if (moduleIsEnabled('agent-referral'))"),
   "Module runtime helper must be initialized before module-gated startup calls");
 assert.ok(appShell.includes("currentView: new URLSearchParams(window.location.search).get('view') === 'ebook' ? 'ebook' : 'home'"),
