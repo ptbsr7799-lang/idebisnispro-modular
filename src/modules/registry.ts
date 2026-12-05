@@ -109,7 +109,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     modularizationProgress: 30,
     entryPoints: ["public/pages/dashboard.html", "public/js/modules/member-account.js"],
     apiRoutes: ["/api/member/settings", "/api/member/stats", "/api/member/withdrawals", "/api/admin/withdrawals"],
-    pageRoutes: ["/template.html"],
+    pageRoutes: [],
     dependencies: ["authentication", "database", "public-site"],
     tests: baselineTests("member", ["Member dashboard integration", "Member API authorization", "Member navigation regression"]),
   },
