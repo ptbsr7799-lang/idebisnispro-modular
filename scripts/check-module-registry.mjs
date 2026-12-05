@@ -14,7 +14,7 @@ import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } f
 import { generateProviderJson, AIProviderError } from "../src/modules/ai-provider/server/client.ts";
 import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src/modules/ai-provider/server/credentials.ts";
 import { hashPassword, verifyPassword, createSessionToken, verifySessionToken } from "../src/modules/authentication/server/auth.ts";
-import { DEFAULT_BONUS_SETTINGS, validateBonusSettings } from "../src/modules/referral-policy/server/bonus-settings.ts";
+import { DEFAULT_BONUS_SETTINGS, validateBonusSettings } from "../src/modules/referral-policy/server/bonus-settings-policy.ts";
 
 assert.equal(validateBonusSettings(DEFAULT_BONUS_SETTINGS), true,
   "Referral Policy must accept its complete default bonus settings");
