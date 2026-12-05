@@ -11,6 +11,7 @@ import {
 import styles from "./project-structure.module.css";
 import ModuleRuntimeControls from "./module-runtime-controls";
 import { listProjectModuleRuntimeStatus } from "@/modules/runtime";
+import { DATABASE_MODEL_OWNERSHIP } from "@/modules/database/model-ownership";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,8 @@ export default async function ProjectStructurePage() {
 
   const summary = getModuleRegistrySummary();
   const areas = [...new Set(PROJECT_MODULES.map((module) => module.area))];
+  const sharedDataModels = DATABASE_MODEL_OWNERSHIP.filter((item) => item.status === "shared-legacy").length;
+  const mappedDataModels = DATABASE_MODEL_OWNERSHIP.filter((item) => item.status === "mapped-legacy").length;
   let runtimeStatuses;
   try {
     runtimeStatuses = await listProjectModuleRuntimeStatus();
@@ -71,6 +74,13 @@ export default async function ProjectStructurePage() {
       </div>
 
       <ModuleRuntimeControls initialModules={runtimeStatuses} />
+
+      <section className={styles.ownershipNotice}>
+        <div>
+          <strong>Kepemilikan data dan batas modul</strong>
+          <p>{DATABASE_MODEL_OWNERSHIP.length} model Prisma sudah memiliki pemilik logis: {mappedDataModels} terpetakan sebagai legacy dan {sharedDataModels} masih dipakai lintas modul. Belum ada tabel yang dinyatakan terisolasi, sehingga seluruh penonaktifan modul tetap dikunci.</p>
+        </div>
+      </section>
 
       <section className={styles.metrics} aria-label="Ringkasan progres">
         <article className={styles.metric}>
