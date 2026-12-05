@@ -89,13 +89,18 @@ for (const item of registeredApiPatterns) {
 for (const filePath of apiRouteFiles) {
   const relativePath = relative(apiRoot, filePath).replaceAll("\\", "/").replaceAll("/route.ts", "");
   const routePath = `/api/${relativePath}`;
-  const isOwned = registeredApiPatterns.some(({ pattern }) =>
+  const matchingOwners = registeredApiPatterns.filter(({ pattern }) =>
     pattern.endsWith("/*")
       ? routePath.startsWith(pattern.slice(0, -1))
       : routePath === pattern
   );
-  assert.ok(isOwned || explicitlyUnownedRoutes.has(routePath),
-    `API route has no module owner: ${routePath}`);
+  if (explicitlyUnownedRoutes.has(routePath)) {
+    assert.equal(matchingOwners.length, 0,
+      `System-owned API route must not be assigned to a feature module: ${routePath}`);
+  } else {
+    assert.equal(matchingOwners.length, 1,
+      `API route must have exactly one module owner (found ${matchingOwners.length}): ${routePath}`);
+  }
 }
 
 const middlewareSource = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
@@ -133,6 +138,23 @@ for (const moduleId of templateViewIds) {
   assert.ok(runtimeSource.includes(`"${moduleId}"`),
     `Frontend runtime is missing module mapping: ${moduleId}`);
 }
+const runtimeWindow = {};
+runInNewContext(runtimeSource, {
+  window: runtimeWindow,
+  fetch: async () => ({
+    ok: true,
+    json: async () => ({ success: true, enabledModuleIds: ["ebook", "member-dashboard"] }),
+  }),
+  console: { warn() {} },
+});
+await runtimeWindow.IdeBisnisProModuleRuntime.load();
+assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.isEnabled("ebook"), true,
+  "Enabled module must remain available in the frontend runtime");
+assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.isEnabled("community-forum"), false,
+  "Disabled module must be hidden by the frontend runtime");
+assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.viewModules.dashboard, "member-dashboard",
+  "Dashboard view must map to its owning module");
+
 const migrationSource = readFileSync(new URL("../prisma/migrations/20261205120000_project_module_settings/migration.sql", import.meta.url), "utf8");
 assert.ok(migrationSource.includes('CREATE TABLE IF NOT EXISTS "ProjectModuleSetting"'));
 assert.ok(readFileSync(new URL("../src/app/api/admin/project-modules/route.ts", import.meta.url), "utf8").includes("setProjectModuleEnabled"));
