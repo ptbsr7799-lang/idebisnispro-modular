@@ -536,6 +536,32 @@ for (const filePath of apiRouteFiles) {
   }
 }
 
+function collectPageFiles(directory) {
+  return readdirSync(directory).flatMap((entry) => {
+    const fullPath = join(directory, entry);
+    return statSync(fullPath).isDirectory()
+      ? collectPageFiles(fullPath)
+      : entry === "page.tsx" ? [fullPath] : [];
+  });
+}
+const appRoot = fileURLToPath(new URL("../src/app", import.meta.url));
+const appPageFiles = collectPageFiles(appRoot);
+const appRepositoryRoot = fileURLToPath(new URL("../", import.meta.url));
+const intentionallyUnownedPages = new Set(["src/app/module-unavailable/page.tsx"]);
+for (const filePath of appPageFiles) {
+  const relativePath = relative(appRepositoryRoot, filePath).replaceAll("\\", "/");
+  if (intentionallyUnownedPages.has(relativePath)) continue;
+  const routePath = relativePath
+    .replace(/^src\/app/, "")
+    .replace(/\/page\.tsx$/, "")
+    .replace(/\[([^\]]+)\]/g, ":$1") || "/";
+  const owners = PROJECT_MODULES.filter((projectModule) =>
+    (projectModule.pageRoutes ?? []).some((pattern) => matchesModuleRoute(routePath, pattern))
+  );
+  assert.equal(owners.length, 1,
+    `App Router page must have exactly one module owner: ${relativePath} (${routePath})`);
+}
+
 const middlewareSource = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
 assert.ok(middlewareSource.includes('matcher: ['));
 assert.ok(middlewareSource.includes('"/api/:path*"'));
