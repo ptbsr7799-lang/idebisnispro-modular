@@ -497,6 +497,35 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const memberLibraryRouteMappings = [
+  { route: "library", module: "library", handlers: ["GET", "POST"] },
+  { route: "[ebookId]/html", module: "[ebookId]/html", handlers: ["GET"] },
+  { route: "[ebookId]/pdf", module: "[ebookId]/pdf", handlers: ["GET"] },
+  { route: "[ebookId]/progress", module: "[ebookId]/progress", handlers: ["GET", "POST"] },
+];
+for (const item of memberLibraryRouteMappings) {
+  const adapterPath = new URL(`../src/app/api/member/library/${item.route}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/member-library/server/routes/${item.module}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `Member library route implementation is not module-owned: ${item.route}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/member-library/server/routes/${item.module}`),
+    `Member library App Router file must be a thin module adapter: ${item.route}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+    `Member library App Router adapter contains business logic: ${item.route}`);
+}
+const memberLibraryRouteIndex = readFileSync(new URL("../src/modules/member-library/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(memberLibraryRouteMappings.every((item) => {
+  const importPath = item.module === "library" ? "./library" : "./" + item.module;
+  return memberLibraryRouteIndex.includes(`from "${importPath}"`);
+}), "Member Library module route index must expose every owned route");
+const dashboardTemplate = readFileSync(new URL("../public/pages/dashboard.html", import.meta.url), "utf8");
+const dashboardApp = readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
+assert.ok(dashboardTemplate.includes('x-for="menu in dashMenus"'));
+assert.ok(dashboardApp.includes('library: "member-library"'),
+  "The member library dashboard view must be mapped to its owning module");
+assert.ok(dashboardApp.includes("runtime.isEnabled(moduleId)"),
+  "Dashboard submenus must be filtered by module runtime state");
+
 const authenticationRoutePaths = [
   "facebook/callback", "facebook", "forgot-password", "google/callback", "google",
   "login", "logout", "me", "register", "resend-verification", "reset-password", "verify-email",
