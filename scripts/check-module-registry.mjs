@@ -17,6 +17,22 @@ for (const featureModule of PROJECT_MODULES) {
   assert.ok(Array.isArray(featureModule.apiRoutes), `Missing apiRoutes: ${featureModule.id}`);
   assert.ok(Array.isArray(featureModule.dependencies), `Missing dependencies: ${featureModule.id}`);
   assert.ok(Array.isArray(featureModule.tests), `Missing tests: ${featureModule.id}`);
+  if (featureModule.lifecycle === "modularized") {
+    assert.equal(featureModule.modularizationProgress, 100,
+      `A modularized module must have 100% progress: ${featureModule.id}`);
+    assert.equal(featureModule.uiGuarded, true,
+      `A modularized module must have a verified UI guard: ${featureModule.id}`);
+    assert.equal(featureModule.apiGuarded, true,
+      `A modularized module must have a verified API/server guard: ${featureModule.id}`);
+    assert.equal(featureModule.dataOwned, true,
+      `A modularized module must have isolated data ownership: ${featureModule.id}`);
+    assert.ok(featureModule.tests.every((test) => !test.required || test.status === "passed"),
+      `A modularized module must pass every required test: ${featureModule.id}`);
+  }
+  if (featureModule.modularizationProgress === 100) {
+    assert.equal(featureModule.lifecycle, "modularized",
+      `100% progress is reserved for fully verified modules: ${featureModule.id}`);
+  }
   for (const entryPoint of featureModule.entryPoints) {
     const entryPath = fileURLToPath(new URL(`../${entryPoint}`, import.meta.url));
     assert.ok(existsSync(entryPath), `Missing module entry point: ${featureModule.id} -> ${entryPoint}`);
