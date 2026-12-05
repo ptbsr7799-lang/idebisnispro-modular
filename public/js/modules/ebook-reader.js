@@ -54,6 +54,11 @@
             // ================= EBOOK VIEWER =================
             
             async openPdfViewer(book) {
+                const runtime = window.IdeBisnisProModuleRuntime;
+                if (!runtime || !runtime.isEnabled("ebook-reader")) {
+                    this.pdfError = "Modul pembaca ebook sedang dinonaktifkan.";
+                    return;
+                }
                 if (!book || !book.id) {
                     this.pdfError = "Data ebook tidak valid.";
                     return;
