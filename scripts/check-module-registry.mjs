@@ -497,6 +497,27 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const memberDashboardRouteMappings = [
+  { route: "member/settings", module: "settings", handlers: ["GET", "PUT"] },
+  { route: "member/stats", module: "stats", handlers: ["GET"] },
+  { route: "member/withdrawals", module: "withdrawals", handlers: ["GET", "POST"] },
+  { route: "admin/withdrawals", module: "admin-withdrawals", handlers: ["GET", "PATCH"] },
+];
+for (const item of memberDashboardRouteMappings) {
+  const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/member-dashboard/server/routes/${item.module}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `Member dashboard route implementation is not module-owned: ${item.route}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/member-dashboard/server/routes/${item.module}`),
+    `Member dashboard App Router file must be a thin module adapter: ${item.route}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+    `Member dashboard App Router adapter contains business logic: ${item.route}`);
+}
+const memberDashboardRouteIndex = readFileSync(new URL("../src/modules/member-dashboard/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(memberDashboardRouteMappings.every((item) =>
+  memberDashboardRouteIndex.includes(`from "./${item.module}"`)
+), "Member Dashboard module route index must expose every owned route");
+
 const memberLibraryRouteMappings = [
   { route: "library", module: "library", handlers: ["GET", "POST"] },
   { route: "[ebookId]/html", module: "[ebookId]/html", handlers: ["GET"] },
