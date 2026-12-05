@@ -1083,6 +1083,14 @@ const authRouteIndex = readFileSync(new URL("../src/modules/authentication/serve
 assert.ok(authenticationRoutePaths.every((routePath) => authRouteIndex.includes(`from "./${routePath}"`)),
   "Authentication module route index must expose every owned route");
 
+const authenticationModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "authentication");
+assert.ok(authenticationModule, "Authentication module must exist in the registry");
+assert.equal(authenticationModule.tests.find((test) => test.id === "auth-1")?.status, "passed");
+assert.equal(authenticationModule.tests.find((test) => test.id === "auth-2")?.status, "passed");
+assert.ok(authenticationModule.tests.filter((test) => ["auth-3", "auth-4", "auth-5"].includes(test.id))
+  .every((test) => test.status === "not-run"),
+  "Authentication integration, authorization, and regression tests must remain pending until explicitly verified");
+
 const aiProviderModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "ai-provider");
 assert.ok(aiProviderModule, "AI Provider module must exist in the registry");
 assert.equal(aiProviderModule.lifecycle, "modularized");
