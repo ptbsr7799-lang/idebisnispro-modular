@@ -16,7 +16,7 @@ export interface DatabaseModelOwnership {
  * set a module's dataOwned flag to true.
  */
 export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
-  { model: "User", owner: "authentication", consumers: ["member-dashboard", "agent-referral", "payments", "ebook", "member-library", "business-tools"], status: "shared-legacy" },
+  { model: "User", owner: "authentication", consumers: ["member-dashboard", "agent-referral", "payments", "ebook", "member-library", "business-tools", "community-forum"], status: "shared-legacy" },
   { model: "Category", owner: "public-site", consumers: ["content-publishing", "news-publishing"], status: "shared-legacy" },
   { model: "EbookCategoryItem", owner: "ebook", consumers: [], status: "mapped-legacy" },
   { model: "Ebook", owner: "ebook", consumers: ["payments", "member-library", "ebook-reader"], status: "shared-legacy" },
@@ -43,7 +43,7 @@ export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
   { model: "ForumThread", owner: "community-forum", consumers: [], status: "isolated" },
   { model: "ForumPost", owner: "community-forum", consumers: [], status: "isolated" },
   { model: "YearlyRoyaltyPool", owner: "agent-referral", consumers: [], status: "mapped-legacy" },
-  { model: "ContentFilterWord", owner: "admin-console", consumers: ["content-publishing"], status: "shared-legacy" },
+  { model: "ContentFilterWord", owner: "admin-console", consumers: ["content-publishing", "community-forum"], status: "shared-legacy" },
   { model: "AgentQuotaReservation", owner: "agent-referral", consumers: ["payments"], status: "shared-legacy" },
   { model: "AgentPackage", owner: "agent-referral", consumers: [], status: "mapped-legacy" },
   { model: "MonthlyPersonalBonus", owner: "agent-referral", consumers: ["member-dashboard"], status: "shared-legacy" },
