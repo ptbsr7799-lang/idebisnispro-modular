@@ -603,6 +603,20 @@ for (const filePath of moduleServerFiles.filter((filePath) =>
   assert.ok(!source.includes('from "@/lib/'),
     `Authentication module must use module-owned service imports, not legacy compatibility wrappers: ${relative(modulesRoot, filePath)}`);
 }
+for (const filePath of moduleServerFiles.filter((filePath) =>
+  relative(modulesRoot, filePath).replaceAll("\\\\", "/").startsWith("payments/server/")
+)) {
+  const source = readFileSync(filePath, "utf8");
+  for (const legacyPath of ["@/lib/prisma", "@/lib/auth", "@/lib/member-access", "@/lib/supabase-admin"]) {
+    assert.ok(!source.includes(`from "${legacyPath}"`),
+      `Payments module must import infrastructure through module boundaries: ${relative(modulesRoot, filePath)} -> ${legacyPath}`);
+  }
+}
+const bonusSettingOwnership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === "BonusSetting");
+assert.equal(bonusSettingOwnership?.owner, "agent-referral");
+assert.ok(bonusSettingOwnership?.consumers.includes("payments"),
+  "Payments must be recorded as a consumer of referral bonus settings so the owner module cannot be disabled while payment flows still use it");
+
 const modelOwnershipIssues = [];
 for (const filePath of moduleServerFiles) {
   const relativePath = relative(modulesRoot, filePath).replaceAll("\\", "/");
