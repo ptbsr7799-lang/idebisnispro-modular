@@ -1291,10 +1291,16 @@ const browserModuleSpecs = [
     state: ["myBooks", "myBooksLoading", "myBooksError", "myBooksFilter", "libraryActionLoadingId"],
   },
   {
+    path: "agent-referral.js",
+    factory: "agentReferral",
+    methods: ["loadReferralLevels", "loadBonusVouchers", "createBonusVoucher", "deactivateBonusVoucher", "copyBonusVoucher"],
+    state: ["referralLevels", "referralMembers", "referralPosition", "referralLoading", "referralError", "totalReferralMembers", "activeReferralMembers", "bonusVoucherWallet", "bonusVouchers", "bonusVoucherLoading", "bonusVoucherSubmitting", "bonusVoucherError", "bonusVoucherMessage", "bonusVoucherForm"],
+  },
+  {
     path: "member-account.js",
     factory: "memberAccount",
-    methods: ["loadReferralLevels", "loadBonusVouchers", "createBonusVoucher", "deactivateBonusVoucher", "copyBonusVoucher", "loadSettings", "saveSettings", "loadMemberStats", "loadBusinessMode", "loadAgentStatus", "loadMemberCommission", "openTransactionHistory", "closeTransactionHistory", "loadTransactionHistory", "previousTransactionPage", "nextTransactionPage", "loadCommissionHistory", "openWithdrawalModal", "closeWithdrawalModal", "loadWithdrawalData", "submitWithdrawal", "formatWithdrawalCurrency"],
-    state: ["totalDownline", "statsLoading", "statsError", "referralLevels", "referralMembers", "referralPosition", "referralLoading", "referralError", "totalReferralMembers", "activeReferralMembers", "retailReferralBonus", "agentReferralBonus", "totalBonus", "totalKomisi", "totalMonthlyPersonalBonus", "bonusVoucherWallet", "bonusVouchers", "bonusVoucherLoading", "bonusVoucherSubmitting", "bonusVoucherForm", "commissionLoading", "commissionError", "saldoAkhir", "totalCashOut", "transactionHistory", "transactionHistoryPage", "commissionHistory", "withdrawalModalOpen", "withdrawalBalance", "withdrawalHistory"],
+    methods: ["loadSettings", "saveSettings", "loadMemberStats", "loadBusinessMode", "loadAgentStatus", "loadMemberCommission", "openTransactionHistory", "closeTransactionHistory", "loadTransactionHistory", "previousTransactionPage", "nextTransactionPage", "loadCommissionHistory", "openWithdrawalModal", "closeWithdrawalModal", "loadWithdrawalData", "submitWithdrawal", "formatWithdrawalCurrency"],
+    state: ["totalDownline", "statsLoading", "statsError", "retailReferralBonus", "agentReferralBonus", "totalBonus", "totalKomisi", "totalMonthlyPersonalBonus", "commissionLoading", "commissionError", "saldoAkhir", "totalCashOut", "transactionHistory", "transactionHistoryPage", "commissionHistory", "withdrawalModalOpen", "withdrawalBalance", "withdrawalHistory"],
   },
   {
     path: "business-tools.js",
