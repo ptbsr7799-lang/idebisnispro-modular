@@ -719,6 +719,10 @@ for (const ownership of DATABASE_MODEL_OWNERSHIP) {
     assert.equal(ownership.consumers.length, 0,
       `An isolated model cannot have cross-module consumers: ${ownership.model}`);
   }
+  if (ownership.status === "shared-legacy") {
+    assert.ok(ownership.consumers.length > 0,
+      `A shared-legacy model must list every known consumer: ${ownership.model}`);
+  }
 }
 for (const projectModule of PROJECT_MODULES) {
   if (projectModule.dataOwned === true) {
