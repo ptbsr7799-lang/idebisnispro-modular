@@ -115,6 +115,7 @@ export const config = {
     "/api/:path*",
     "/",
     "/template.html",
+    "/pages/:path*",
     "/privacy-policy.html",
     "/terms.html",
     "/data-deletion.html",
