@@ -68,10 +68,10 @@ export default async function ProjectStructurePage() {
       <div className={styles.notice}>
         <strong>{summary.implementationComplete ? "Migrasi modular selesai" : `Migrasi masih berlangsung — ${summary.modularized} dari ${summary.total} modul sudah modular.`}</strong>
         <span>
-          Sejumlah frontend factory dan layanan server sudah dipisahkan, tetapi
-          integrasi kompatibilitas, batas API, kepemilikan data, serta pengujian
-          keamanan dan regresi masih harus divalidasi. Status modul tidak akan
-          dinaikkan hanya karena file sudah dipindahkan.
+          Sejumlah frontend factory, service server, dan endpoint sudah dipisahkan.
+          Integrasi kompatibilitas, batas API, kepemilikan data, dan pengujian
+          keamanan/regresi masih harus diselesaikan. Angka 100% hanya diberikan
+          setelah seluruh modul modular, tes wajib lulus, dan risiko tinggi ditutup.
         </span>
       </div>
 
