@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { PROJECT_MODULES } from "../src/modules/registry.ts";
 import { DATABASE_MODEL_OWNERSHIP } from "../src/modules/database/model-ownership.ts";
-import { evaluateModuleRemovalEligibility } from "../src/modules/removal-policy.ts";
+import { evaluateModuleRemovalEligibility } from "../src/modules/core-platform/server/removal-policy.ts";
 
 const moduleId = process.argv[2];
 if (!moduleId) {
