@@ -655,6 +655,10 @@ assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.isEnabled("ebook"), true,
   "Enabled module must remain available in the frontend runtime");
 assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.isEnabled("community-forum"), false,
   "Disabled module must be hidden by the frontend runtime");
+assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.isEnabled("unknown-feature"), false,
+  "Unknown module identifiers must fail closed");
+assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.isEnabled(""), false,
+  "Empty module identifiers must fail closed");
 assert.equal(runtimeWindow.IdeBisnisProModuleRuntime.viewModules.dashboard, "member-dashboard",
   "Dashboard view must map to its owning module");
 
