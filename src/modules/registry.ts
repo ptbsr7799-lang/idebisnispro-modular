@@ -378,7 +378,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     name: "Admin Console",
     disablePolicy: "never",
     area: "Administrasi",
-    description: "Panel admin, navigasi, pengelolaan pengguna, konfigurasi, dan laporan.",
+    description: "Panel admin, navigasi, pengelolaan pengguna, dan konfigurasi platform.",
     lifecycle: "legacy-integrated",
     apiGuarded: true,
     modularizationProgress: 65,
