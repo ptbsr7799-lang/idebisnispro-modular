@@ -1026,7 +1026,7 @@ assert.ok(aiProviderModule.pageRoutes?.includes("/admin/ai-providers"));
 assert.ok(aiProviderModule.tests.filter((test) => test.required).every((test) => test.status === "passed"));
 const providerDataOwner = DATABASE_MODEL_OWNERSHIP.find((ownership) => ownership.model === "AIProviderConfig");
 assert.equal(providerDataOwner?.owner, "ai-provider");
-assert.deepEqual(providerDataOwner?.consumers, ["ai-ide-generator", "customer-support"]);
+assert.deepEqual(providerDataOwner?.consumers, ["ai-ide-generator", "customer-support", "business-tools"]);
 assert.ok(providerDataOwner?.consumers.every((consumerId) =>
   PROJECT_MODULES.find((consumerModule) => consumerModule.id === consumerId)?.dependencies.includes("ai-provider")
 ));
