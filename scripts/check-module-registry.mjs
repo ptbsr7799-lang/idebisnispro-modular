@@ -1564,9 +1564,9 @@ const runtimeViewBlock = runtimeSource.match(/viewModules:\s*\{([\s\S]*?)\n     
 const runtimeViewIds = [...runtimeViewBlock.matchAll(/([a-zA-Z0-9_-]+):\s*"/g)].map((match) => match[1]);
 assert.ok(mainMenuIds.length > 0 && mainMenuIds.every((id) => runtimeViewIds.includes(id)),
   "Every public navigation item must resolve to an explicitly registered module");
-const middlewareViewBlock = middlewareSource.match(/const templateViewModules[^=]*=\\s*\\{([\\s\\S]*?)\\n\\};/)?.[1] ?? "";
+const middlewareViewBlock = middlewareSource.match(/const templateViewModules[^=]*=\s*\{([\s\S]*?)\n\};/)?.[1] ?? "";
 const parseViewMap = (block) => new Map(
-  [...block.matchAll(/(?:"([^"]+)"|([a-zA-Z0-9_-]+)):\\s*"([^"]+)"/g)]
+  [...block.matchAll(/(?:"([^"]+)"|([a-zA-Z0-9_-]+)):\s*"([^"]+)"/g)]
     .map((match) => [match[1] ?? match[2], match[3]])
 );
 const middlewareViewMap = parseViewMap(middlewareViewBlock);
