@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { PROJECT_MODULES } from "@/modules/registry";
 import { findDisabledModule, getGuardedModulesForRequest } from "@/modules/route-policy";
 
+function unavailableRedirect(request: NextRequest, reason: string, moduleId?: string) {
+  const destination = new URL("/module-unavailable", request.url);
+  destination.searchParams.set("reason", reason);
+  if (moduleId) destination.searchParams.set("module", moduleId);
+  return NextResponse.redirect(destination);
+}
+
 const templateViewModules: Record<string, string> = {
   home: "public-site",
   dashboard: "member-dashboard",
@@ -42,7 +49,7 @@ export async function middleware(request: NextRequest) {
           { success: false, code: "MODULE_GUARD_UNAVAILABLE", message: "Pengaman status modul belum dikonfigurasi." },
           { status: 503 }
         )
-      : NextResponse.redirect(new URL("/", request.url));
+      : unavailableRedirect(request, "guard-unavailable");
   }
 
   try {
@@ -69,7 +76,7 @@ export async function middleware(request: NextRequest) {
             { success: false, code: "MODULE_SETTINGS_NOT_READY", message: "Pengaturan modul belum tersedia." },
             { status: 503 }
           )
-        : NextResponse.redirect(new URL("/", request.url));
+        : unavailableRedirect(request, "settings-not-ready");
     }
     if (!response.ok) {
       return isApiRequest
@@ -77,7 +84,7 @@ export async function middleware(request: NextRequest) {
             { success: false, code: "MODULE_STATUS_UNAVAILABLE", message: "Status modul tidak dapat diverifikasi." },
             { status: 503 }
           )
-        : NextResponse.redirect(new URL("/", request.url));
+        : unavailableRedirect(request, "status-unavailable");
     }
 
     const rows = (await response.json()) as Array<{ id?: string; enabled?: boolean }>;
@@ -88,7 +95,7 @@ export async function middleware(request: NextRequest) {
             { success: false, code: "MODULE_DISABLED", message: "Fitur ini sedang dinonaktifkan oleh administrator." },
             { status: 404 }
           )
-        : NextResponse.redirect(new URL("/", request.url));
+        : unavailableRedirect(request, "module-disabled", disabledModule.id);
     }
 
     return NextResponse.next();
@@ -98,7 +105,7 @@ export async function middleware(request: NextRequest) {
           { success: false, code: "MODULE_STATUS_UNAVAILABLE", message: "Status modul tidak dapat diverifikasi." },
           { status: 503 }
         )
-      : NextResponse.redirect(new URL("/", request.url));
+      : unavailableRedirect(request, "status-unavailable");
   }
 }
 
