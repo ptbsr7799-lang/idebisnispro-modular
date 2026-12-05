@@ -1,4 +1,4 @@
-export type DatabaseOwnershipStatus = "mapped-legacy" | "shared-legacy";
+export type DatabaseOwnershipStatus = "mapped-legacy" | "shared-legacy" | "isolated";
 
 export interface DatabaseModelOwnership {
   model: string;
