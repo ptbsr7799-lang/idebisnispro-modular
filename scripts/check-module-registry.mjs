@@ -511,6 +511,32 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const aiIdeRouteMappings = [
+  { route: "public/ai-ide-generator", module: "public/generator" },
+  { route: "admin/ai-ide-generator", module: "admin/generator" },
+  { route: "member/points", module: "member/points" },
+  { route: "member/points/[purchaseId]/payment", module: "member/points/[purchaseId]/payment" },
+  { route: "member/points/[purchaseId]/manual-payment", module: "member/points/[purchaseId]/manual-payment" },
+  { route: "admin/points", module: "admin/points" },
+  { route: "internal/ai-analysis/worker", module: "internal/ai-analysis/worker" },
+];
+for (const item of aiIdeRouteMappings) {
+  const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/ai-ide-generator/server/routes/${item.module}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `AI Ide Generator route implementation is not module-owned: ${item.route}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/ai-ide-generator/server/routes/${item.module}`),
+    `AI Ide Generator App Router file must be a thin module adapter: ${item.route}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 5,
+    `AI Ide Generator App Router adapter contains business logic: ${item.route}`);
+  const moduleSource = readFileSync(modulePath, "utf8");
+  assert.ok(!moduleSource.includes("@/app/api/"),
+    `AI Ide Generator module implementation must not import App Router adapters: ${item.module}`);
+}
+const aiIdeRouteIndex = readFileSync(new URL("../src/modules/ai-ide-generator/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(aiIdeRouteMappings.every((item) => aiIdeRouteIndex.includes(`from "./${item.module}"`)),
+  "AI Ide Generator module route index must expose every owned route");
+
 const agentReferralRouteMappings = [
   { route: "agent/orders", module: "agent/orders" },
   { route: "agent/packages", module: "agent/packages" },
