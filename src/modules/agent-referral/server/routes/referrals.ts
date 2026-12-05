@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { getBonusSettings } from "@/lib/bonus-settings";
-import { getRetailReferralPosition } from "@/lib/retail-referral-entitlement";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { prisma } from "@/modules/database/server/prisma";
+import { getBonusSettings } from "@/modules/agent-referral/server/bonus-settings";
+import { getRetailReferralPosition } from "@/modules/agent-referral/server/retail-referral-entitlement";
+import { SESSION_COOKIE, verifySessionToken } from "@/modules/authentication/server/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
