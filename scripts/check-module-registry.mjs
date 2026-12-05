@@ -1573,10 +1573,10 @@ assert.ok(appShell.includes('if (!moduleId || !runtime.isEnabled(moduleId)) retu
 assert.ok(appShell.includes('overview: "member-dashboard"') &&
   appShell.includes('return Boolean(moduleId && runtime.isEnabled(moduleId));'),
   "Every dashboard menu entry must have an explicit owning module and fail closed when unmapped");
-const dashboardMenuBlock = appShell.match(/dashMenus:\s*\[([\\s\\S]*?)\],\\s*\/\/levels/)?.[1] ?? "";
+const dashboardMenuBlock = appShell.match(/dashMenus:\s*\[([\s\S]*?)\],\s*\/\/levels/)?.[1] ?? "";
 const dashboardMenuIds = [...dashboardMenuBlock.matchAll(/id:\s*'([^']+)'/g)].map((match) => match[1]).sort();
-const dashboardModuleBlock = appShell.match(/const dashboardModules = \\{([\\s\\S]*?)\\n        \\};/)?.[1] ?? "";
-const dashboardModuleIds = [...dashboardModuleBlock.matchAll(/([a-zA-Z0-9_-]+):\\s*"[^"]+"/g)].map((match) => match[1]).sort();
+const dashboardModuleBlock = appShell.match(/const dashboardModules = \{([\s\S]*?)\n        \};/)?.[1] ?? "";
+const dashboardModuleIds = [...dashboardModuleBlock.matchAll(/([a-zA-Z0-9_-]+):\s*"[^"]+"/g)].map((match) => match[1]).sort();
 assert.deepEqual(dashboardModuleIds, dashboardMenuIds,
   "Every current dashboard menu item must map to exactly one owning module");
 assert.ok(appShell.includes('this.dashMenus = [];') &&
