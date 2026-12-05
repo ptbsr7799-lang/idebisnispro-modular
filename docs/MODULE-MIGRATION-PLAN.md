@@ -44,3 +44,20 @@ A module remains `legacy-integrated` until all required migration and verificati
 The automated registry check loads each factory in an isolated Node VM and checks its exported state/method contract plus script load order. This is a structural check, not a substitute for browser or API integration tests. These four areas remain `legacy-integrated` until the remaining proof is completed.
 
 Next migration targets: authentication/session, payments/transactions, ebook catalog/checkout, member dashboard, referral/commission, marketing kit, and business tools. Cross-cutting database and server authorization boundaries must be designed before implementing runtime disable/removal.
+
+
+### Frontend extraction update — 5 Desember 2026
+
+Runtime factories now also exist for:
+
+- `authentication` — login, registration, OTP, reset password, logout, referral capture/link.
+- `ebook-catalog` — catalog, dynamic storefront, ebook details, reviews, and analytics.
+- `member-library` — free claims, library collection, favorites, hide/restore.
+- `member-account` — member stats, referral, vouchers, profile, commission history, withdrawals.
+- `payments` — order history, checkout, QRIS manual proof, and Midtrans handoff.
+- `marketing-kit` — marketing assets and generated sharing material.
+- `business-tools` — business tool catalog and member entitlement loading.
+
+The member/account state that was previously adjacent to ebook state has been reassigned to its own factories. The article/news/forum factories remain composed directly by the application shell. Every runtime factory is included in the Node VM contract check and must be loaded before `public/js/app.js`.
+
+The next blocking milestone is not more frontend file splitting: it is server/API ownership, centralized module enablement, authorization guards, and integration tests. Do not mark any module as removable/disableable before these server and data boundaries are proven.
