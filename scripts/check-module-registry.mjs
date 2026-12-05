@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
 import { PROJECT_MODULES } from "../src/modules/registry.ts";
 import { evaluateModuleDisableEligibility } from "../src/modules/runtime-policy.ts";
+import { DATABASE_MODEL_OWNERSHIP } from "../src/modules/database/model-ownership.ts";
 
 const ids = new Set();
 
@@ -79,6 +80,15 @@ function visit(id, chain = []) {
 
 for (const featureModule of PROJECT_MODULES) visit(featureModule.id);
 
+function evaluatePolicy(projectModule, allModules, enabledById) {
+  return evaluatePolicy(
+    projectModule,
+    allModules,
+    enabledById,
+    DATABASE_MODEL_OWNERSHIP
+  );
+}
+
 const eligibleModule = {
   id: "policy-candidate",
   name: "Policy Candidate",
@@ -89,28 +99,36 @@ const eligibleModule = {
   dependencies: [],
   tests: [{ id: "required", required: true, status: "passed" }],
 };
-const eligibleResult = evaluateModuleDisableEligibility(
+const eligibleResult = evaluatePolicy(
   eligibleModule,
   [eligibleModule],
   new Map([["policy-candidate", true]])
 );
 assert.equal(eligibleResult.canDisable, true, "A fully verified isolated module can be disabled");
 
-const legacyResult = evaluateModuleDisableEligibility(
+const legacyResult = evaluatePolicy(
   { ...eligibleModule, lifecycle: "legacy-integrated" },
   [eligibleModule],
   new Map([["policy-candidate", true]])
 );
 assert.equal(legacyResult.canDisable, false, "Legacy modules must remain locked");
 
-const sharedDataResult = evaluateModuleDisableEligibility(
+const sharedDataResult = evaluatePolicy(
   { ...eligibleModule, dataOwned: false },
   [eligibleModule],
   new Map([["policy-candidate", true]])
 );
 assert.equal(sharedDataResult.canDisable, false, "Shared data must prevent module disable");
 
-const pendingTestResult = evaluateModuleDisableEligibility(
+const mappedLegacyDataResult = evaluatePolicy(
+  { ...eligibleModule, id: "ebook" },
+  [{ ...eligibleModule, id: "ebook" }],
+  new Map([["ebook", true]])
+);
+assert.equal(mappedLegacyDataResult.canDisable, false,
+  "Database models still marked legacy must prevent module disable even if a flag is set");
+
+const pendingTestResult = evaluatePolicy(
   { ...eligibleModule, tests: [{ id: "required", required: true, status: "not-run" }] },
   [eligibleModule],
   new Map([["policy-candidate", true]])
@@ -123,7 +141,7 @@ const dependentModule = {
   name: "Policy Dependent",
   dependencies: ["policy-candidate"],
 };
-const activeDependentResult = evaluateModuleDisableEligibility(
+const activeDependentResult = evaluatePolicy(
   eligibleModule,
   [eligibleModule, dependentModule],
   new Map([["policy-candidate", true], ["policy-dependent", true]])
@@ -142,7 +160,7 @@ const transitiveDependent = {
   name: "Policy Transitive Dependent",
   dependencies: ["policy-intermediate"],
 };
-const transitiveDependentResult = evaluateModuleDisableEligibility(
+const transitiveDependentResult = evaluatePolicy(
   eligibleModule,
   [eligibleModule, intermediateDependent, transitiveDependent],
   new Map([
@@ -156,7 +174,7 @@ assert.equal(transitiveDependentResult.canDisable, false,
 assert.deepEqual(transitiveDependentResult.activeDependents.sort(),
   ["Policy Intermediate", "Policy Transitive Dependent"].sort());
 
-const inactiveDependentResult = evaluateModuleDisableEligibility(
+const inactiveDependentResult = evaluatePolicy(
   eligibleModule,
   [eligibleModule, dependentModule],
   new Map([["policy-candidate", true], ["policy-dependent", false]])
