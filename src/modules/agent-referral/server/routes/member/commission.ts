@@ -1,6 +1,6 @@
-import { requireMemberAccess } from "@/lib/member-access";
+import { requireMemberAccess } from "@/modules/authentication/server/member-access";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
