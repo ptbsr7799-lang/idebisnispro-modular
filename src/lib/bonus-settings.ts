@@ -1,1 +1,1 @@
-export * from "@/modules/agent-referral/server/bonus-settings";
+export * from "@/modules/referral-policy/server/bonus-settings";
