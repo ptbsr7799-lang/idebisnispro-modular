@@ -270,3 +270,7 @@ The browser module runtime now starts with only the recovery-critical shell modu
 ## Guard fallback and redirect-loop prevention
 
 Disabled or unverifiable modular pages now redirect to `/module-unavailable`, a dedicated page deliberately excluded from the middleware matcher. They no longer redirect to `/`, which is itself a guarded Public Site route and could create a redirect loop if the Public Site module or status service were unavailable. API requests continue to receive explicit 404/503 JSON responses.
+
+## Core Platform code ownership
+
+Runtime module listing, enable/disable eligibility, route matching, and safe-removal policy now live under `src/modules/core-platform/server/`. The previous `src/modules/runtime*.ts` and policy files remain thin compatibility exports so existing imports do not break. Core Platform remains protected and not yet declared complete because its shared app shell, global styles, configuration, and baseline regression tests still need consolidation.
