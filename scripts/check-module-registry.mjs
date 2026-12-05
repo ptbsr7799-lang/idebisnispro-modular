@@ -69,6 +69,13 @@ assert.equal(
 assert.equal(getModuleRegistrySummary().implementationComplete, false,
   "The current project must remain incomplete until every module, required test, and high risk is closed");
 assert.ok(getModuleRegistrySummary().modularizationProgress < 100);
+const paymentsModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "payments");
+assert.ok(paymentsModule, "Payments module must exist in the registry");
+assert.equal(paymentsModule.tests.find((test) => test.id === "payments-1")?.status, "passed");
+assert.ok(paymentsModule.tests.filter((test) => ["payments-2", "payments-3", "payments-4"].includes(test.id))
+  .every((test) => test.status === "not-run"),
+  "Live payment integration, webhook security, and transaction regression must remain pending until verified");
+
 
 const removalCliSyntax = spawnSync(process.execPath, [
   "--check",
