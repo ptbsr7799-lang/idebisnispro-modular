@@ -1,16 +1,11 @@
 import type { ProjectModule } from "@/modules/registry";
+import type { DatabaseModelOwnership } from "@/modules/database/model-ownership";
 
 
 export interface ModuleDisableEligibility {
   canDisable: boolean;
   lockReason: string | null;
   activeDependents: string[];
-}
-
-export interface ModuleDatabaseOwnership {
-  owner: string;
-  consumers: readonly string[];
-  status: "mapped-legacy" | "shared-legacy" | "isolated";
 }
 
 export function getTransitiveModuleDependencies(
@@ -41,7 +36,7 @@ export function evaluateModuleDisableEligibility(
   projectModule: ProjectModule,
   allModules: readonly ProjectModule[],
   enabledById: ReadonlyMap<string, boolean>,
-  databaseOwnership: readonly ModuleDatabaseOwnership[]
+  databaseOwnership: readonly DatabaseModelOwnership[]
 ): ModuleDisableEligibility {
   const modulesById = new Map(allModules.map((item) => [item.id, item]));
 
