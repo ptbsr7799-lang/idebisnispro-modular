@@ -16,7 +16,7 @@ export interface DatabaseModelOwnership {
  * set a module's dataOwned flag to true.
  */
 export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
-  { model: "User", owner: "authentication", consumers: ["member-dashboard", "agent-referral", "payments", "ebook", "member-library", "business-tools", "community-forum"], status: "shared-legacy" },
+  { model: "User", owner: "authentication", consumers: ["member-dashboard", "agent-referral", "payments", "ebook", "member-library", "business-tools", "community-forum", "content-publishing", "news-publishing", "marketing-kit", "admin-console"], status: "shared-legacy" },
   { model: "Category", owner: "public-site", consumers: ["content-publishing", "news-publishing"], status: "shared-legacy" },
   { model: "EbookCategoryItem", owner: "ebook", consumers: [], status: "mapped-legacy" },
   { model: "Ebook", owner: "ebook", consumers: ["payments", "member-library", "ebook-reader"], status: "shared-legacy" },
