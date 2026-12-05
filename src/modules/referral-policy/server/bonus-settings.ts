@@ -1,4 +1,4 @@
-import { prisma } from "../../database/server/prisma";
+import { prisma } from "../../database/server/prisma.ts";
 
 export type BonusSettings = {
   activeReferralMode: "LEVEL_1" | "LEVEL_4";
