@@ -72,10 +72,16 @@ Progress pada Admin adalah progres **modularisasi**, bukan persentase fitur bisn
 Pemisahan runtime frontend tahap awal telah diterapkan pada:
 
 - `ebook-reader`: state pembaca PDF/HTML, progres baca, rendering PDF, dan text-to-audio.
-- `community-forum`: state dan interaksi thread, komentar, serta balasan forum.
+- `ebook-catalog`: katalog, etalase, detail ebook, ulasan, dan analitik klik.
+- `member-library`: klaim ebook gratis, koleksi, favorit, sembunyikan/pulihkan, dan daftar buku member.
+- `member-account`: referral, bonus/voucher, profil, statistik member, komisi, riwayat, dan penarikan.
+- `payments`: checkout, order, QRIS manual, dan alur pembayaran Midtrans.
+- `authentication`: login, registrasi, OTP, reset password, sesi, dan referral code.
+- `marketing-kit`: aset pemasaran, materi promosi, dan fungsi berbagi.
+- `community-forum`: thread, komentar, dan balasan forum.
 - `news`: daftar berita, detail, berbagi, dan konten terkait.
 - `content-publishing`: daftar artikel, detail, TOC, komentar, like, dan berbagi.
 
-Setiap modul mendaftarkan factory pada `window.IdeBisnisProModules`. `public/js/app.js` menyusun state dan method Alpine dengan object spread, sedangkan `public/template.html` memuat setiap modul sebelum aplikasi utama.
+Setiap modul mendaftarkan factory pada `window.IdeBisnisProModules`. `public/js/app.js` menyusun state dan method Alpine dengan object spread, sedangkan `public/template.html` memuat setiap modul sebelum aplikasi utama. File utama sekarang berfungsi terutama sebagai shell/orchestrator dan berkurang dari sekitar 5.590 menjadi sekitar 650 baris.
 
-**Batas status:** modul-modul tersebut masih berstatus `legacy-integrated`. Pemisahan file dan pemeriksaan kontrak factory belum membuktikan isolasi penuh, keamanan API, perilaku nonaktif, atau regresi browser. Status hanya boleh dinaikkan setelah pengujian integrasi, keamanan, dan regresi yang diwajibkan benar-benar lulus. File `app.js` masih memuat autentikasi, etalase ebook, pembayaran, marketing kit, referral, dan dashboard member yang belum dipisahkan.
+**Batas status:** seluruh modul hasil ekstraksi masih berstatus `legacy-integrated`. Pemisahan file dan pemeriksaan kontrak factory belum membuktikan isolasi penuh, keamanan API, perilaku nonaktif, atau regresi browser. Status hanya boleh dinaikkan setelah pengujian integrasi, keamanan, dan regresi yang diwajibkan benar-benar lulus. Lapisan server/API dan database masih harus diberi batas kepemilikan serta guard modul sebelum fitur dapat dinonaktifkan atau dihapus dengan aman.
