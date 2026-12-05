@@ -16,29 +16,29 @@ export async function listProjectModuleRuntimeStatus(): Promise<ProjectModuleRun
   });
   const settingsById = new Map(settings.map((setting) => [setting.id, setting]));
   const enabledById = new Map(
-    PROJECT_MODULES.map((module) => [
-      module.id,
-      settingsById.get(module.id)?.enabled ?? true,
+    PROJECT_MODULES.map((projectModule) => [
+      projectModule.id,
+      settingsById.get(projectModule.id)?.enabled ?? true,
     ])
   );
 
-  return PROJECT_MODULES.map((module) => {
-    const enabled = enabledById.get(module.id) ?? true;
+  return PROJECT_MODULES.map((projectModule) => {
+    const enabled = enabledById.get(projectModule.id) ?? true;
     const activeDependents = PROJECT_MODULES.filter(
       (candidate) =>
-        candidate.dependencies.includes(module.id) &&
+        candidate.dependencies.includes(projectModule.id) &&
         (enabledById.get(candidate.id) ?? true)
     );
-    const requiredTestsPassed = module.tests.every(
+    const requiredTestsPassed = projectModule.tests.every(
       (test) => !test.required || test.status === "passed"
     );
     const hasCompleteBoundaries =
-      module.uiGuarded === true &&
-      module.apiGuarded === true &&
-      module.dataOwned === true;
+      projectModule.uiGuarded === true &&
+      projectModule.apiGuarded === true &&
+      projectModule.dataOwned === true;
 
     let lockReason: string | null = null;
-    if (module.lifecycle !== "modularized") {
+    if (projectModule.lifecycle !== "modularized") {
       lockReason = "Modularisasi dan migrasi modul belum dinyatakan selesai.";
     } else if (!hasCompleteBoundaries) {
       lockReason = "Batas UI, API/server, dan kepemilikan data belum tervalidasi.";
@@ -49,12 +49,12 @@ export async function listProjectModuleRuntimeStatus(): Promise<ProjectModuleRun
     }
 
     return {
-      id: module.id,
-      name: module.name,
+      id: projectModule.id,
+      name: projectModule.name,
       enabled,
       canDisable: enabled && lockReason === null,
       lockReason,
-      updatedAt: settingsById.get(module.id)?.updatedAt ?? null,
+      updatedAt: settingsById.get(projectModule.id)?.updatedAt ?? null,
     };
   });
 }
