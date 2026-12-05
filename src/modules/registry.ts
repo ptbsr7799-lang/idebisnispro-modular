@@ -390,6 +390,40 @@ export function getProjectModule(moduleId: string): ProjectModule | undefined {
   return PROJECT_MODULES.find((module) => module.id === moduleId);
 }
 
+export function calculateProjectCompletion(
+  modules: readonly {
+    lifecycle: string;
+    modularizationProgress: number;
+    tests: readonly { required: boolean; status: string }[];
+  }[],
+  risks: readonly { level: string; status: string }[]
+) {
+  const requiredTests = modules.flatMap((module) => module.tests.filter((test) => test.required));
+  const requiredTestsPassed = requiredTests.filter((test) => test.status === "passed").length;
+  const testRegistryComplete = modules.length > 0 &&
+    modules.every((module) => module.tests.length > 0 && module.tests.some((test) => test.required));
+  const allRequiredTestsPassed = requiredTests.length > 0 && requiredTestsPassed === requiredTests.length;
+  const allModulesModularized = modules.length > 0 &&
+    modules.every((module) => module.lifecycle === "modularized" && module.modularizationProgress === 100);
+  const noOpenHighRisks = !risks.some((risk) => risk.level === "high" && risk.status === "open");
+  const implementationComplete =
+    testRegistryComplete && allRequiredTestsPassed && allModulesModularized && noOpenHighRisks;
+  const rawProgress = modules.length
+    ? Math.round(modules.reduce((sum, module) => sum + module.modularizationProgress, 0) / modules.length)
+    : 0;
+
+  return {
+    implementationComplete,
+    testRegistryComplete,
+    allRequiredTestsPassed,
+    allModulesModularized,
+    noOpenHighRisks,
+    requiredTestsTotal: requiredTests.length,
+    requiredTestsPassed,
+    modularizationProgress: implementationComplete ? 100 : Math.min(99, rawProgress),
+  };
+}
+
 export function getModuleRegistrySummary() {
   const total = PROJECT_MODULES.length;
   const modularized = PROJECT_MODULES.filter((module) => module.lifecycle === "modularized").length;
@@ -408,12 +442,9 @@ export function getModuleRegistrySummary() {
     planned,
     totalTests,
     passedTests,
-    modularizationProgress: total
-      ? Math.round(PROJECT_MODULES.reduce((sum, module) => sum + module.modularizationProgress, 0) / total)
-      : 0,
+    ...calculateProjectCompletion(PROJECT_MODULES, PROJECT_RISKS),
   };
 }
-
 
 export interface ProjectRisk {
   id: string;
