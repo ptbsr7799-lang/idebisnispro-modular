@@ -693,6 +693,11 @@ assert.equal(bonusSettingOwnership?.owner, "agent-referral");
 assert.ok(bonusSettingOwnership?.consumers.includes("payments"),
   "Payments must be recorded as a consumer of referral bonus settings so the owner module cannot be disabled while payment flows still use it");
 
+for (const filePath of moduleServerFiles) {
+  const source = readFileSync(filePath, "utf8");
+  assert.ok(!source.includes('from "@/lib/'),
+    `Module-owned server code must not import legacy compatibility wrappers: ${relative(modulesRoot, filePath)}`);
+}
 const modelOwnershipIssues = [];
 for (const filePath of moduleServerFiles) {
   const relativePath = relative(modulesRoot, filePath).replaceAll("\\", "/");
