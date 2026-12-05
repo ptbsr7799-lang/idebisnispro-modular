@@ -1,9 +1,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "node:crypto";
-import { prisma } from "@/lib/prisma";
-import { hashEmailOtp } from "@/lib/otp";
-import { sendVerificationOtp } from "@/lib/mail";
+import { prisma } from "@/modules/database/server/prisma";
+import { hashEmailOtp } from "@/modules/authentication/server/otp";
+import { sendVerificationOtp } from "@/modules/authentication/server/mail";
 
 export const runtime = "nodejs";
 
