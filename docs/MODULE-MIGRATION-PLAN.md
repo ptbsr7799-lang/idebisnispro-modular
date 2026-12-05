@@ -43,7 +43,7 @@ A module remains `legacy-integrated` until all required migration and verificati
 
 The automated registry check loads each factory in an isolated Node VM and checks its exported state/method contract plus script load order. This is a structural check, not a substitute for browser or API integration tests. These four areas remain `legacy-integrated` until the remaining proof is completed.
 
-Remaining migration targets: finish data-ownership and required integration proof for Member Dashboard, Member Library, Ebook/Ebook Reader, Payments, Agent & Referral, AI Ide Generator, Business Tools, Authentication, Database, and Admin Console. The route ownership layer is now in place for their principal endpoints; do not mark them removable until shared models are isolated and dependent modules are explicitly registered.
+Remaining migration targets (12 legacy-integrated modules): Core Platform, Authentication, Database, Member Dashboard, Member Library, Ebook, Ebook Reader, Agent & Referral, Payments, AI Ide Generator, Business Tools, and Admin Console. Their primary server/API route implementations are now module-owned with thin App Router adapters. Remaining blockers are verified model ownership/consumer boundaries, module dependency proof, browser/API integration tests, and financial/security regression. Do not mark them removable until every required gate passes.
 
 
 ### Frontend extraction update — 5 Desember 2026
@@ -53,14 +53,15 @@ Runtime factories now also exist for:
 - `authentication` — login, registration, OTP, reset password, logout, referral capture/link.
 - `ebook-catalog` — catalog, dynamic storefront, ebook details, reviews, and analytics.
 - `member-library` — free claims, library collection, favorites, hide/restore.
-- `member-account` — member stats, referral, vouchers, profile, commission history, withdrawals.
+- `member-dashboard` — profile/settings, member statistics, transaction history, and withdrawals.
+- `agent-referral` — agent status/business mode, referral, vouchers, commission summary, and commission history.
 - `payments` — order history, checkout, QRIS manual proof, and Midtrans handoff.
 - `marketing-kit` — marketing assets and generated sharing material.
 - `business-tools` — business tool catalog and member entitlement loading.
 
 The member/account state that was previously adjacent to ebook state has been reassigned to its own factories. The article/news/forum factories remain composed directly by the application shell. Every runtime factory is included in the Node VM contract check and must be loaded before `public/js/app.js`.
 
-The next blocking milestone is not more frontend file splitting: it is server/API ownership, centralized module enablement, authorization guards, and integration tests. Do not mark any module as removable/disableable before these server and data boundaries are proven.
+The frontend split and server/API ownership milestones are now in place. The next blocking milestone is verified model ownership and browser/API integration testing for the 12 remaining legacy-integrated modules. Structural CI checks are not a substitute for real reader, payment, referral, authentication, and business-tool regression tests.
 
 
 ### Runtime safety framework — 5 Desember 2026
@@ -70,8 +71,13 @@ Implemented:
 - Admin-only read/update API plus public enabled-module manifest.
 - Dependency-aware disable eligibility and environment check for the Supabase service-role guard.
 - Central Next middleware for registered API and page paths, including shared `template.html?view=...` views.
-- Frontend runtime filters header and dashboard menus after loading the enabled-module manifest.
-- Registry check now requires explicit ownership for every API route file; the two module-manifest endpoints are intentionally exempt.
+- Frontend runtime filters header, member dashboard navigation, Admin navigation, and internal detail/reader views after loading the enabled-module manifest.
+- Registry check now requires explicit ownership for every API route file and exactly one module owner for every Next.js `page.tsx` (55 pages audited); the two module-manifest endpoints and dedicated recovery page are intentionally exempt.
+- Every registered page route must also appear in the middleware matcher.
+- The Admin navigation module IDs and URLs are checked against the registry.
+- Module removal checks include transitive active dependents and active consumers of owned models.
+- `npm run modules:check` runs before both `npm run dev` and `npm run build`.
+- CI also verifies that real `.env` files are not tracked and `.env.example` contains placeholders only.
 
 Runtime-guarded and marked `modularized` at 100%:
 - `public-site`
@@ -82,7 +88,7 @@ Runtime-guarded and marked `modularized` at 100%:
 - `marketing-kit`
 - `customer-support`
 
-The other 12 modules remain `legacy-integrated` and cannot be disabled yet. Their remaining work is primarily shared data ownership, module-to-module dependency proof, browser/API integration tests, and financial/security regression. The module toggles require the `ProjectModuleSetting` migration and both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The table has RLS enabled and no client-facing policies.
+The other 12 modules remain `legacy-integrated` and their disable controls remain locked. `dataOwned` confirms that every owned model has a reviewed logical owner/consumer map; it does not bypass per-model runtime checks. A `shared-legacy` model may be used only while every declared consumer is disabled; a `mapped-legacy` model blocks disable. Permanent code removal is stricter and requires every owned model to be isolated, dependents inactive, required tests passed, and data archival/foreign-key review. The module toggles require the `ProjectModuleSetting` migration and both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. The table has RLS enabled and no client-facing policies.
 
 
 ### Server service ownership — 5 Desember 2026
@@ -127,3 +133,15 @@ The following route families now have module-owned implementations and thin App 
 - Admin Console: positions, database inspection, financial reports, and content-filter word management.
 
 A module's route code being moved does not automatically make its data removable or its runtime switch safe. The 100% completion gate now requires all modules modularized, all required tests passed, and no open high risks. The Admin page reflects this gate and cannot show 100% while any condition remains unmet.
+
+
+### Final architecture hardening — 5 Desember 2026
+
+- `member-account.js` was replaced by `member-dashboard.js`; member profile, statistics, transaction history, and withdrawal state now belong to the Member Dashboard factory.
+- Agent status, business mode, referral vouchers, commission summaries, and commission history now belong to `agent-referral.js`.
+- The Customer Support widget now lives at `public/js/modules/customer-support.js`.
+- Login/registration startup only loads data from enabled modules. Direct article/news detail links, PDF reader entry, and checkout continuation also verify the owning module.
+- The Admin Structure page now shows each module's database models, ownership status, and declared consumers. Test labels reflect the registered test status rather than a static placeholder.
+- `.env.example` is sanitized and includes placeholders for the server configuration used by auth, OAuth, AI, workers, SMTP, Supabase, and Midtrans. A CI check rejects tracked real environment files.
+- CI currently passes module registry validation, TypeScript, Prisma validation, ESLint, and production build on the development branch.
+- Release risk R-006 remains open: the dependency install audit reported 12 vulnerabilities, including 1 critical and 4 high. Do not claim release readiness until the affected packages are reviewed and remediated.
