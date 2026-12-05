@@ -27,13 +27,17 @@ export async function listProjectModuleRuntimeStatus(): Promise<ProjectModuleRun
   return PROJECT_MODULES.map((projectModule) => {
     const enabled = enabledById.get(projectModule.id) ?? true;
     const eligibility = evaluateModuleDisableEligibility(projectModule, PROJECT_MODULES, enabledById, DATABASE_MODEL_OWNERSHIP);
+    const serverGuardConfigured = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const lockReason = eligibility.lockReason ?? (
+      serverGuardConfigured ? null : "Kredensial server-side module guard belum dikonfigurasi."
+    );
 
     return {
       id: projectModule.id,
       name: projectModule.name,
       enabled,
-      canDisable: enabled && eligibility.canDisable,
-      lockReason: eligibility.lockReason,
+      canDisable: enabled && eligibility.canDisable && serverGuardConfigured,
+      lockReason,
       updatedAt: settingsById.get(projectModule.id)?.updatedAt ?? null,
     };
   });
