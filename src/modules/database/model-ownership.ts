@@ -16,7 +16,7 @@ export interface DatabaseModelOwnership {
  * set a module's dataOwned flag to true.
  */
 export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
-  { model: "User", owner: "authentication", consumers: ["member-dashboard", "agent-referral", "payments", "ebook", "member-library", "business-tools", "community-forum", "content-publishing", "news-publishing", "marketing-kit", "admin-console", "customer-support"], status: "shared-legacy" },
+  { model: "User", owner: "authentication", consumers: ["member-dashboard", "agent-referral", "payments", "ebook", "member-library", "business-tools", "community-forum", "content-publishing", "news-publishing", "marketing-kit", "admin-console", "customer-support", "ai-provider"], status: "shared-legacy" },
   { model: "Category", owner: "public-site", consumers: ["content-publishing", "news-publishing"], status: "shared-legacy" },
   { model: "EbookCategoryItem", owner: "ebook", consumers: [], status: "mapped-legacy" },
   { model: "Ebook", owner: "ebook", consumers: ["payments", "member-library", "ebook-reader"], status: "shared-legacy" },
@@ -63,7 +63,7 @@ export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
   { model: "PointTransaction", owner: "ai-ide-generator", consumers: [], status: "mapped-legacy" },
   { model: "PointPackage", owner: "ai-ide-generator", consumers: ["payments"], status: "shared-legacy" },
   { model: "PointPurchase", owner: "ai-ide-generator", consumers: ["payments"], status: "shared-legacy" },
-  { model: "AISettings", owner: "ai-ide-generator", consumers: ["ai-provider"], status: "shared-legacy" },
+  { model: "AISettings", owner: "ai-ide-generator", consumers: [], status: "isolated" },
   { model: "AIProviderConfig", owner: "ai-provider", consumers: ["ai-ide-generator", "customer-support"], status: "shared-legacy" },
   { model: "BusinessLocationToolSettings", owner: "business-tools", consumers: [], status: "mapped-legacy" },
   { model: "BusinessLocationToolUsage", owner: "business-tools", consumers: [], status: "mapped-legacy" },
