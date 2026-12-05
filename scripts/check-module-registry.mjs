@@ -1332,6 +1332,16 @@ for (const spec of browserModuleSpecs) {
     assert.ok(Object.hasOwn(instance, stateKey), `${spec.factory} state is missing: ${stateKey}`);
   }
 }
+const adminShell = readFileSync(new URL("../src/app/admin/admin-shell.tsx", import.meta.url), "utf8");
+assert.ok(adminShell.includes('fetch("/api/public/project-modules"'),
+  "Admin navigation must read the central enabled-module manifest");
+assert.ok(adminShell.includes("visibleMenuGroups"),
+  "Admin navigation must filter feature links by module status");
+assert.ok(adminShell.includes("item.core === true"),
+  "Admin navigation must retain recovery-critical core links when the manifest is unavailable");
+assert.ok(adminShell.includes("enabledModuleIds.includes(item.moduleId!)"),
+  "Admin feature links must only appear when their owning module is enabled");
+
 const appShell = readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../public/template.html", import.meta.url), "utf8");
 assert.ok(appShell.includes("currentView: new URLSearchParams(window.location.search).get('view') === 'ebook' ? 'ebook' : 'home'"),
