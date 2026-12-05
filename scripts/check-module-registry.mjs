@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
 import { PROJECT_MODULES } from "../src/modules/registry.ts";
+import { evaluateModuleDisableEligibility } from "../src/modules/runtime-policy.ts";
 
 const ids = new Set();
 
@@ -78,6 +79,62 @@ function visit(id, chain = []) {
 
 for (const featureModule of PROJECT_MODULES) visit(featureModule.id);
 
+const eligibleModule = {
+  id: "policy-candidate",
+  name: "Policy Candidate",
+  lifecycle: "modularized",
+  uiGuarded: true,
+  apiGuarded: true,
+  dataOwned: true,
+  dependencies: [],
+  tests: [{ id: "required", required: true, status: "passed" }],
+};
+const eligibleResult = evaluateModuleDisableEligibility(
+  eligibleModule,
+  [eligibleModule],
+  new Map([["policy-candidate", true]])
+);
+assert.equal(eligibleResult.canDisable, true, "A fully verified isolated module can be disabled");
+
+const legacyResult = evaluateModuleDisableEligibility(
+  { ...eligibleModule, lifecycle: "legacy-integrated" },
+  [eligibleModule],
+  new Map([["policy-candidate", true]])
+);
+assert.equal(legacyResult.canDisable, false, "Legacy modules must remain locked");
+
+const sharedDataResult = evaluateModuleDisableEligibility(
+  { ...eligibleModule, dataOwned: false },
+  [eligibleModule],
+  new Map([["policy-candidate", true]])
+);
+assert.equal(sharedDataResult.canDisable, false, "Shared data must prevent module disable");
+
+const pendingTestResult = evaluateModuleDisableEligibility(
+  { ...eligibleModule, tests: [{ id: "required", required: true, status: "not-run" }] },
+  [eligibleModule],
+  new Map([["policy-candidate", true]])
+);
+assert.equal(pendingTestResult.canDisable, false, "Unverified required tests must prevent module disable");
+
+const dependentModule = {
+  ...eligibleModule,
+  id: "policy-dependent",
+  name: "Policy Dependent",
+  dependencies: ["policy-candidate"],
+};
+const activeDependentResult = evaluateModuleDisableEligibility(
+  eligibleModule,
+  [eligibleModule, dependentModule],
+  new Map([["policy-candidate", true], ["policy-dependent", true]])
+);
+assert.equal(activeDependentResult.canDisable, false, "Active dependents must prevent module disable");
+const inactiveDependentResult = evaluateModuleDisableEligibility(
+  eligibleModule,
+  [eligibleModule, dependentModule],
+  new Map([["policy-candidate", true], ["policy-dependent", false]])
+);
+assert.equal(inactiveDependentResult.canDisable, true, "Inactive dependents must not block module disable");
 
 function collectRouteFiles(directory) {
   return readdirSync(directory).flatMap((entry) => {
