@@ -176,9 +176,9 @@ export const PROJECT_MODULES: ProjectModule[] = [
     apiRoutes: [],
     dependencies: ["authentication", "database", "ebook", "member-library"],
     tests: [
-      { id: "reader-1", name: "Direct PDF reader open checks module status", required: true, status: "passed" },
-      { id: "reader-2", name: "PDF viewer internal view maps to Ebook Reader module", required: true, status: "passed" },
-      { id: "reader-3", name: "Authorized PDF/HTML rendering, reading progress, and audio navigation regression", required: true, status: "not-run" },
+      { id: "reader-1", name: "Direct PDF reader open checks module status", kind: "security", required: true, status: "passed" },
+      { id: "reader-2", name: "PDF viewer internal view maps to Ebook Reader module", kind: "unit", required: true, status: "passed" },
+      { id: "reader-3", name: "Authorized PDF/HTML rendering, reading progress, and audio navigation regression", kind: "regression", required: true, status: "not-run" },
     ],
   },
   {
