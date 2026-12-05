@@ -1,8 +1,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
-import { prisma } from "@/lib/prisma";
-import { hashPassword } from "@/lib/auth";
+import { prisma } from "@/modules/database/server/prisma";
+import { hashPassword } from "@/modules/authentication/server/auth";
 
 export const runtime = "nodejs";
 
