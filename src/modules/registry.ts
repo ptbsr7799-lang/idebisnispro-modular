@@ -268,3 +268,56 @@ export function getModuleRegistrySummary() {
       : 0,
   };
 }
+
+
+export interface ProjectRisk {
+  id: string;
+  level: "high" | "medium" | "low";
+  title: string;
+  impact: string;
+  mitigation: string;
+  status: "open" | "mitigated" | "closed";
+}
+
+export const PROJECT_RISKS: ProjectRisk[] = [
+  {
+    id: "R-001",
+    level: "high",
+    title: "State frontend masih terkonsentrasi di public/js/app.js",
+    impact: "Perubahan satu fitur berpotensi memengaruhi fitur lain karena state dan fungsi berbagi satu objek Alpine.",
+    mitigation: "Pisahkan factory dan service per modul secara bertahap dengan kontrak kompatibilitas.",
+    status: "open",
+  },
+  {
+    id: "R-002",
+    level: "high",
+    title: "Hak akses dan endpoint tersebar di banyak route",
+    impact: "Menu yang disembunyikan tidak otomatis menutup akses melalui URL atau API langsung.",
+    mitigation: "Terapkan module guard di server/API dan tes akses langsung untuk setiap modul.",
+    status: "open",
+  },
+  {
+    id: "R-003",
+    level: "high",
+    title: "Perubahan database dapat berdampak lintas fitur",
+    impact: "Penghapusan atau perubahan tabel yang dipakai beberapa modul dapat merusak transaksi dan data historis.",
+    mitigation: "Dokumentasikan pemilik data, dependensi schema, migrasi maju, backup, dan prosedur rollback.",
+    status: "open",
+  },
+  {
+    id: "R-004",
+    level: "medium",
+    title: "Baseline pengujian otomatis belum lengkap",
+    impact: "Regresi pada fitur yang sudah ada dapat tidak terdeteksi sebelum perubahan dirilis.",
+    mitigation: "Bangun Test Registry dan jalankan tes integrasi, keamanan, serta regresi per modul.",
+    status: "open",
+  },
+  {
+    id: "R-005",
+    level: "medium",
+    title: "Frontend publik/member dan Admin memakai pola UI berbeda",
+    impact: "Pemisahan modul berisiko membuat tampilan dan navigasi tidak konsisten.",
+    mitigation: "Pertahankan homepage sebagai design master dan dokumentasikan kontrak design system bersama.",
+    status: "open",
+  },
+];
