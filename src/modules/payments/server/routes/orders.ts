@@ -2,12 +2,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/modules/database/server/prisma";
 import { getBonusSettings } from "@/lib/bonus-settings";
 import {
   SESSION_COOKIE,
   verifySessionToken,
-} from "@/lib/auth";
+} from "@/modules/authentication/server/auth";
 
 export const runtime = "nodejs";
 
