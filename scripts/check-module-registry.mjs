@@ -779,6 +779,15 @@ assert.ok(adminProjectModulesAdapter.includes("@/modules/admin-console/server/ro
 const publicProjectModulesAdapter = readFileSync(new URL("../src/app/api/public/project-modules/route.ts", import.meta.url), "utf8");
 assert.ok(publicProjectModulesAdapter.includes("@/modules/core-platform/server/routes/public-project-modules"),
   "Public module manifest endpoint must be a thin Core Platform adapter");
+const projectModuleAdminHandler = readFileSync(new URL("../src/modules/admin-console/server/routes/project-modules.ts", import.meta.url), "utf8");
+assert.ok(projectModuleAdminHandler.includes('user?.role !== "ADMIN"') &&
+  projectModuleAdminHandler.includes("export async function GET") &&
+  projectModuleAdminHandler.includes("export async function PATCH"),
+  "Project module settings must enforce Admin role for both read and update operations");
+const publicProjectModuleHandler = readFileSync(new URL("../src/modules/core-platform/server/routes/public-project-modules.ts", import.meta.url), "utf8");
+assert.ok(publicProjectModuleHandler.includes('"Cache-Control": "no-store, max-age=0"') &&
+  publicProjectModuleHandler.includes("status: 503"),
+  "Public module manifest must avoid stale caching and report unavailable settings explicitly");
 const coreRouteIndex = readFileSync(new URL("../src/modules/core-platform/server/routes/index.ts", import.meta.url), "utf8");
 assert.ok(coreRouteIndex.includes('from "./public-project-modules"'),
   "Core Platform route index must expose the public module manifest handler");
