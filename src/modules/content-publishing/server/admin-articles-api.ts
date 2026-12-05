@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { prisma } from "@/modules/database/server/prisma";
+import { SESSION_COOKIE, verifySessionToken } from "@/modules/authentication/server/auth";
 
 
 const categories = [
