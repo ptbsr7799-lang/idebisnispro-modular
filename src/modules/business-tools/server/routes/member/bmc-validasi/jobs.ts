@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
-import { processBusinessToolAnalysisJob } from "@/lib/business-tool-analysis-jobs";
+import { prisma } from "@/modules/database/server/prisma";
+import { SESSION_COOKIE, verifySessionToken } from "@/modules/authentication/server/auth";
+import { processBusinessToolAnalysisJob } from "@/modules/ai-ide-generator/server/analysis-jobs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
