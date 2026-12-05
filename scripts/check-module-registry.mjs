@@ -561,7 +561,20 @@ assert.ok(middlewareSource.includes('"/admin/marketing-kit"'),
 
 const supportModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "customer-support");
 assert.ok(supportModule, "Customer Support module must exist in the registry");
+assert.equal(supportModule.lifecycle, "modularized");
+assert.equal(supportModule.modularizationProgress, 100);
+assert.equal(supportModule.uiGuarded, true);
+assert.equal(supportModule.apiGuarded, true);
+assert.equal(supportModule.dataOwned, true);
+assert.ok(supportModule.tests.filter((test) => test.required).every((test) => test.status === "passed"));
 assert.ok(supportModule.dependencies.includes("ai-provider"));
+const supportDisablePolicy = evaluatePolicy(
+  supportModule,
+  PROJECT_MODULES,
+  new Map(PROJECT_MODULES.map((projectModule) => [projectModule.id, true]))
+);
+assert.equal(supportDisablePolicy.canDisable, true,
+  "Customer Support must be independently disableable after all gates pass");
 assert.ok(supportModule.dependencies.includes("admin-console"));
 for (const model of ["SupportKnowledgeArticle", "SupportConversation", "SupportConversationMessage"]) {
   const ownership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === model);
