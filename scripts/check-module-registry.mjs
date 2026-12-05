@@ -81,7 +81,7 @@ function visit(id, chain = []) {
 for (const featureModule of PROJECT_MODULES) visit(featureModule.id);
 
 function evaluatePolicy(projectModule, allModules, enabledById) {
-  return evaluatePolicy(
+  return evaluateModuleDisableEligibility(
     projectModule,
     allModules,
     enabledById,
