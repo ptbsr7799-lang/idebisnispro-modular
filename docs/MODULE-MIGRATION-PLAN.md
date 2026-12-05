@@ -77,3 +77,19 @@ Still locked:
 - All current modules remain `legacy-integrated`.
 - `dataOwned` remains false because database tables and records are still shared across legacy features.
 - No module can currently be disabled from Admin. This is intentional until its own data boundary, migration/rollback, UI route, API route, and regression tests are proven.
+
+
+### Server service ownership — 5 Desember 2026
+
+The following service files now live under their owning module's `server/` directory, with `src/lib` compatibility re-exports retained:
+
+- Authentication: `auth`, `member-access`, `oauth`, `otp`, `mail`.
+- AI Provider: `client`, `credentials`.
+- AI Ide Generator: `analysis-jobs`.
+- Agent Referral: `bonus-settings`, `retail-referral-entitlement`.
+- Ebook: `storage-cleanup`.
+- Customer Support: `chat-ai`.
+- Admin Console: `content-filter`.
+- Database: `prisma`, `supabase-admin`.
+
+This establishes service ownership without forcing simultaneous rewrites of every route handler. The next backend step is to move route-specific business logic into these module services and leave App Router files as thin adapters.
