@@ -41,6 +41,11 @@
             
                     
             async openArticle(slug) {
+                const runtime = window.IdeBisnisProModuleRuntime;
+                if (!runtime || !runtime.isEnabled("content-publishing")) {
+                    this.currentView = "home";
+                    return;
+                }
                 if (!slug) {
                     this.articleDetailError = 'Tautan artikel tidak valid.';
                     this.articleDetail = null;
