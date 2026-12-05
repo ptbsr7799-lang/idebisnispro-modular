@@ -106,6 +106,18 @@ const browserModuleSpecs = [
     methods: ["trackEbookEvent", "openEbookDetail", "shareEbookDetail", "closeEbookDetail", "loadEbookReviews", "submitEbookReview", "buyEbookFromDetail", "openHomeEbookShelf", "homeShelfBooks", "closeHomeEbookShelf", "openHomeShelfDetail", "openHomeShelfCheckout", "storefrontSubcategories", "storefrontEbooks", "businessEbooks", "generalEbooks", "loadEbooks"],
     state: ["ebooks", "ebooksLoading", "ebooksError", "ebooksLoaded", "ebookCategories", "selectedEbookCategory", "storefrontCategories", "storefrontFilters", "storefrontPages", "showHomeEbookShelf", "homeShelfMode", "homeShelfTitle", "homeShelfCategoryId", "showEbookDetailModal", "ebookDetailItem", "ebookReviews", "ebookReviewRating"],
   },
+  {
+    path: "member-library.js",
+    factory: "memberLibrary",
+    methods: ["claimFreeEbook", "visibleMyBooks", "updateLibraryBook", "toggleEbookFavorite", "hideLibraryEbook", "restoreLibraryEbook", "loadMyBooks"],
+    state: ["myBooks", "myBooksLoading", "myBooksError", "myBooksFilter", "libraryActionLoadingId"],
+  },
+  {
+    path: "member-account.js",
+    factory: "memberAccount",
+    methods: ["loadReferralLevels", "loadBonusVouchers", "createBonusVoucher", "deactivateBonusVoucher", "copyBonusVoucher", "loadSettings", "saveSettings", "loadMemberStats", "loadBusinessMode", "loadAgentStatus", "loadMemberCommission", "openTransactionHistory", "closeTransactionHistory", "loadTransactionHistory", "previousTransactionPage", "nextTransactionPage", "loadCommissionHistory", "openWithdrawalModal", "closeWithdrawalModal", "loadWithdrawalData", "submitWithdrawal", "formatWithdrawalCurrency"],
+    state: ["totalDownline", "statsLoading", "statsError", "referralLevels", "referralMembers", "referralPosition", "referralLoading", "referralError", "totalReferralMembers", "activeReferralMembers", "retailReferralBonus", "agentReferralBonus", "totalBonus", "totalKomisi", "totalMonthlyPersonalBonus", "bonusVoucherWallet", "bonusVouchers", "bonusVoucherLoading", "bonusVoucherSubmitting", "bonusVoucherForm", "commissionLoading", "commissionError", "saldoAkhir", "totalCashOut", "transactionHistory", "transactionHistoryPage", "commissionHistory", "withdrawalModalOpen", "withdrawalBalance", "withdrawalHistory"],
+  },
 ];
 const browserWindow = {};
 for (const spec of browserModuleSpecs) {
