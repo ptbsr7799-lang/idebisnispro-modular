@@ -14,7 +14,7 @@ import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } f
 import { generateProviderJson, AIProviderError } from "../src/modules/ai-provider/server/client.ts";
 import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src/modules/ai-provider/server/credentials.ts";
 import { hashPassword, verifyPassword, createSessionToken, verifySessionToken } from "../src/modules/authentication/server/auth.ts";
-import { DEFAULT_BONUS_SETTINGS, validateBonusSettings } from "../src/modules/referral-policy/server/bonus-settings-policy.ts";
+import { DEFAULT_BONUS_SETTINGS, normalizeBonusSettings, validateBonusSettings } from "../src/modules/referral-policy/server/bonus-settings-policy.ts";
 
 const databasePrismaSource = readFileSync(new URL("../src/modules/database/server/prisma.ts", import.meta.url), "utf8");
 const databaseStorageSource = readFileSync(new URL("../src/modules/database/server/supabase-admin.ts", import.meta.url), "utf8");
@@ -41,6 +41,17 @@ const invalidBonusSettings = JSON.parse(JSON.stringify(DEFAULT_BONUS_SETTINGS));
 invalidBonusSettings.retail.freeRate = 101;
 assert.equal(validateBonusSettings(invalidBonusSettings), false,
   "Referral Policy must reject bonus percentages outside the allowed range");
+
+const normalizedLegacyBonusSettings = normalizeBonusSettings({
+  activeReferralMode: "LEVEL_4",
+  retail: { activeCategoryRates: { LEVEL_4_IPO: 19 } },
+});
+assert.equal(normalizedLegacyBonusSettings.activeReferralMode, "LEVEL_4",
+  "Referral Policy must preserve the configured legacy referral mode");
+assert.equal(normalizedLegacyBonusSettings.retail.activeCategoryRates.LEVEL_4_CORPORATE, 19,
+  "Referral Policy must migrate the legacy corporate category key");
+assert.equal(validateBonusSettings(normalizedLegacyBonusSettings), true,
+  "Referral Policy must produce a valid complete settings object from legacy persisted values");
 
 const previousAuthSecret = process.env.AUTH_SECRET;
 process.env.AUTH_SECRET = "module-test-secret-that-is-not-used-in-production-123456";
