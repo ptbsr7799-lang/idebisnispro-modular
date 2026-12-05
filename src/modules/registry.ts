@@ -154,7 +154,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     lifecycle: "legacy-integrated",
     uiGuarded: true,
     apiGuarded: true,
-    modularizationProgress: 65,
+    modularizationProgress: 80,
     entryPoints: ["public/js/modules/ebook-catalog.js", "public/pages/ebook.html", "src/app/ebook", "src/modules/ebook/server/index.ts", "src/modules/ebook/server/routes/index.ts"],
     apiRoutes: ["/api/ebooks/*", "/api/admin/ebooks/*", "/api/admin/ebook-analytics", "/api/admin/ebook-categories", "/api/admin/ebook-reviews", "/api/ebooks", "/api/admin/ebooks"],
     pageRoutes: ["/ebook", "/ebook/*"],
