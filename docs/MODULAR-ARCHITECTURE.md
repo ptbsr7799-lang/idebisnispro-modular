@@ -214,3 +214,9 @@ Member Library remains `legacy-integrated`: its data models and consumers are st
 Member profile/settings, member statistics, withdrawal requests, and administrator withdrawal review handlers now live under `src/modules/member-dashboard/server/routes/`. The Next.js route files are thin adapters. The module's server index exposes distinct operation names, while existing session and role checks remain inside the owned handlers.
 
 Member Dashboard remains `legacy-integrated` because identity, withdrawals, entitlements, and financial history still share database models with other modules. The dashboard shell must remain available as the parent frame; feature subviews are independently filtered by their own module status.
+
+## Ebook catalog API ownership — 5 Desember 2026
+
+Public ebook catalog, view analytics, review listing/submission, and view-event handlers now live under `src/modules/ebook/server/routes/`. Their App Router files are thin adapters and the module server index exposes the named route operations. The existing catalog and detail frontend factory remains under `public/js/modules/ebook-catalog.js`.
+
+Ebook remains `legacy-integrated`: purchases, entitlements, saved-library records, and reading progress cross the Payments, Member Library, and Ebook Reader boundaries. Admin upload and catalog-management APIs are the next server-route migration group; no ebook data or schema has been removed or migrated.
