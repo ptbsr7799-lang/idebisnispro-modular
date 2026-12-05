@@ -1,5 +1,5 @@
 import type { ProjectModule } from "@/modules/registry";
-import { DATABASE_MODEL_OWNERSHIP } from "@/modules/database/model-ownership";
+
 
 export interface ModuleDisableEligibility {
   canDisable: boolean;
@@ -7,10 +7,17 @@ export interface ModuleDisableEligibility {
   activeDependents: string[];
 }
 
+export interface ModuleDatabaseOwnership {
+  owner: string;
+  consumers: readonly string[];
+  status: "mapped-legacy" | "shared-legacy" | "isolated";
+}
+
 export function evaluateModuleDisableEligibility(
   projectModule: ProjectModule,
   allModules: readonly ProjectModule[],
-  enabledById: ReadonlyMap<string, boolean>
+  enabledById: ReadonlyMap<string, boolean>,
+  databaseOwnership: readonly ModuleDatabaseOwnership[]
 ): ModuleDisableEligibility {
   const modulesById = new Map(allModules.map((item) => [item.id, item]));
 
@@ -38,7 +45,7 @@ export function evaluateModuleDisableEligibility(
   const requiredTestsPassed = projectModule.tests.every(
     (test) => !test.required || test.status === "passed"
   );
-  const ownedModels = DATABASE_MODEL_OWNERSHIP.filter((item) => item.owner === projectModule.id);
+  const ownedModels = databaseOwnership.filter((item) => item.owner === projectModule.id);
   const hasIsolatedData = ownedModels.every(
     (item) => item.status === "isolated" && item.consumers.length === 0
   );
