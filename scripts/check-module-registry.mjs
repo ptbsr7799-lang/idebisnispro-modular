@@ -511,6 +511,34 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const agentReferralRouteMappings = [
+  { route: "agent/orders", module: "agent/orders" },
+  { route: "agent/packages", module: "agent/packages" },
+  { route: "agent/status", module: "agent/status" },
+  { route: "referrals", module: "referrals" },
+  { route: "member/commission", module: "member/commission" },
+  { route: "member/commission/history", module: "member/commission/history" },
+  { route: "member/bonus-vouchers", module: "member/bonus-vouchers" },
+  { route: "admin/bonus-settings", module: "admin/bonus-settings" },
+  { route: "admin/yearly-royalty", module: "admin/yearly-royalty" },
+];
+for (const item of agentReferralRouteMappings) {
+  const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/agent-referral/server/routes/${item.module}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `Agent Referral route implementation is not module-owned: ${item.route}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/agent-referral/server/routes/${item.module}`),
+    `Agent Referral App Router file must be a thin module adapter: ${item.route}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+    `Agent Referral App Router adapter contains business logic: ${item.route}`);
+  const moduleSource = readFileSync(modulePath, "utf8");
+  assert.ok(!moduleSource.includes("@/app/api/"),
+    `Agent Referral module implementation must not import App Router adapters: ${item.module}`);
+}
+const agentReferralRouteIndex = readFileSync(new URL("../src/modules/agent-referral/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(agentReferralRouteMappings.every((item) => agentReferralRouteIndex.includes(`from "./${item.module}"`)),
+  "Agent Referral module route index must expose every owned route");
+
 const businessToolAdminRouteMappings = [
   { route: "admin/tools-business", module: "admin/catalog" },
   { route: "admin/tools-business/lokasi-bisnis", module: "admin/lokasi-bisnis" },
