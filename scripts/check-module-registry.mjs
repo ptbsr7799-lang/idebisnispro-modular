@@ -312,6 +312,16 @@ for (const featureModule of PROJECT_MODULES) {
   }
 }
 
+const corePlatformModule = PROJECT_MODULES.find((featureModule) => featureModule.id === "core-platform");
+const databaseModule = PROJECT_MODULES.find((featureModule) => featureModule.id === "database");
+assert.ok(corePlatformModule?.dependencies.includes("database"),
+  "Core Platform must consume the database infrastructure module");
+assert.deepEqual(databaseModule?.dependencies, [],
+  "Database must remain a foundational module without a dependency on Core Platform");
+assert.ok(readFileSync(new URL("../src/modules/core-platform/server/runtime.ts", import.meta.url), "utf8")
+  .includes('@/modules/database/server/prisma'),
+  "Core Platform runtime must import Prisma through the Database module boundary");
+
 const byId = new Map(PROJECT_MODULES.map((featureModule) => [featureModule.id, featureModule]));
 const visiting = new Set();
 const visited = new Set();
