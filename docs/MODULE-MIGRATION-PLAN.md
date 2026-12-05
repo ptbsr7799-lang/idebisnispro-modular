@@ -148,6 +148,7 @@ A module's route code being moved does not automatically make its data removable
 - `member-account.js` was replaced by `member-dashboard.js`; member profile, statistics, transaction history, and withdrawal state now belong to the Member Dashboard factory.
 - Agent status, business mode, referral vouchers, commission summaries, and commission history now belong to `agent-referral.js`.
 - The Customer Support widget now lives at `public/js/modules/customer-support.js`.
+- Financial Reporting is now a separate module; its Admin client and API handler live under `src/modules/financial-reporting`, while App Router files are thin adapters. `MonthlyOperatingExpense` ownership moved out of Admin Console.
 - Login/registration startup only loads data from enabled modules. Direct article/news detail links, PDF reader entry, and checkout continuation also verify the owning module.
 - The Admin Structure page now shows each module's database models, ownership status, and declared consumers. Test labels reflect the registered test status rather than a static placeholder.
 - `.env.example` is sanitized and includes placeholders for the server configuration used by auth, OAuth, AI, workers, SMTP, Supabase, and Midtrans. A CI check rejects tracked real environment files.
