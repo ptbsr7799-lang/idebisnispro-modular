@@ -262,7 +262,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     uiGuarded: true,
     apiGuarded: true,
     modularizationProgress: 80,
-    entryPoints: ["public/pages/agen.html", "public/js/modules/agent-referral.js", "src/modules/agent-referral/server/index.ts", "src/modules/agent-referral/server/routes/index.ts"],
+    entryPoints: ["public/pages/agen.html", "public/js/modules/agent-referral.js", "src/modules/agent-referral/server/bonus-settings.ts", "src/modules/agent-referral/server/retail-referral-entitlement.ts", "src/modules/agent-referral/server/index.ts", "src/modules/agent-referral/server/routes/index.ts"],
     apiRoutes: ["/api/agent/*", "/api/referrals/*", "/api/member/commission/*", "/api/member/bonus-vouchers", "/api/admin/bonus-settings", "/api/admin/yearly-royalty", "/api/member/commission", "/api/referrals"],
     pageRoutes: ["/agen", "/agen/*", "/admin/bonus-settings", "/admin/yearly-royalty"],
     dependencies: ["authentication", "database", "payments", "ebook"],
