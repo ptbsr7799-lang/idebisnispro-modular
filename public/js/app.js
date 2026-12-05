@@ -189,21 +189,6 @@ navigateToView(view) {
 		
 		// Status kemitraan agen
 		
-		// Pengaturan profil member
-		settingsLoading: false,
-		settingsSaving: false,
-		settingsMessage: '',
-		settingsMessageType: '',
-		profileForm: {
-			name: '',
-			email: '',
-			phone: '',
-			address: '',
-			bankName: '',
-			bankAccountNumber: '',
-			bankAccountName: ''
-		},
-		
 		//register
 		
         userRole: 'free',
@@ -332,7 +317,7 @@ navigateToView(view) {
 		
 		        ...window.IdeBisnisProModules.memberLibrary(),
         ...window.IdeBisnisProModules.agentReferral(),
-        ...window.IdeBisnisProModules.memberAccount(),
+        ...window.IdeBisnisProModules.memberDashboard(),
 
         ...window.IdeBisnisProModules.contentPublishing(),
         ...window.IdeBisnisProModules.news(),
