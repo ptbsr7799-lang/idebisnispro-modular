@@ -531,7 +531,6 @@ for (const item of ebookAdminRouteMappings) {
 }
 const ebookRouteIndex = readFileSync(new URL("../src/modules/ebook/server/routes/index.ts", import.meta.url), "utf8");
 assert.ok(ebookAdminRouteMappings.every((item) => {
-  const exportName = item.module.split("/").at(-1);
   return ebookRouteIndex.includes(`from "./${item.module}"`);
 }), "Ebook module route index must expose every owned admin route");
 
