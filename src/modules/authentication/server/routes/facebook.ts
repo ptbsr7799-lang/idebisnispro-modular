@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   createOAuthState,
   getOAuthStateCookieName,
-} from "@/lib/oauth";
+} from "@/modules/authentication/server/oauth";
 
 export const runtime = "nodejs";
 
