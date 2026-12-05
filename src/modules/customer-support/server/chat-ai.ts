@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma";
-import { decryptProviderApiKey } from "@/lib/ai-provider-credentials";
-import { generateProviderJson, type AIProviderConfigInput } from "@/lib/ai-provider-client";
+import { prisma } from "@/modules/database/server/prisma";
+import { decryptProviderApiKey } from "@/modules/ai-provider/server/credentials";
+import { generateProviderJson, type AIProviderConfigInput } from "@/modules/ai-provider/server/client";
 
 type Article = {
   id: string;
