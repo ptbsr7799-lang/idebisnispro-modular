@@ -1293,14 +1293,14 @@ const browserModuleSpecs = [
   {
     path: "agent-referral.js",
     factory: "agentReferral",
-    methods: ["loadReferralLevels", "loadBonusVouchers", "createBonusVoucher", "deactivateBonusVoucher", "copyBonusVoucher"],
-    state: ["referralLevels", "referralMembers", "referralPosition", "referralLoading", "referralError", "totalReferralMembers", "activeReferralMembers", "bonusVoucherWallet", "bonusVouchers", "bonusVoucherLoading", "bonusVoucherSubmitting", "bonusVoucherError", "bonusVoucherMessage", "bonusVoucherForm"],
+    methods: ["loadReferralLevels", "loadBonusVouchers", "createBonusVoucher", "deactivateBonusVoucher", "copyBonusVoucher", "loadBusinessMode", "loadAgentStatus", "loadMemberCommission", "loadCommissionHistory"],
+    state: ["agentStatus", "agentStatusLoading", "agentProgramEnabled", "businessMode", "agentStatusError", "retailReferralBonus", "agentReferralBonus", "totalBonus", "totalKomisi", "totalMonthlyPersonalBonus", "commissionLoading", "commissionError", "saldoAkhir", "totalCashOut", "commissionHistory", "historyLoading", "historyError", "referralLevels", "referralMembers", "referralPosition", "referralLoading", "referralError", "totalReferralMembers", "activeReferralMembers", "bonusVoucherWallet", "bonusVouchers", "bonusVoucherLoading", "bonusVoucherSubmitting", "bonusVoucherError", "bonusVoucherMessage", "bonusVoucherForm"],
   },
   {
     path: "member-account.js",
     factory: "memberAccount",
-    methods: ["loadSettings", "saveSettings", "loadMemberStats", "loadBusinessMode", "loadAgentStatus", "loadMemberCommission", "openTransactionHistory", "closeTransactionHistory", "loadTransactionHistory", "previousTransactionPage", "nextTransactionPage", "loadCommissionHistory", "openWithdrawalModal", "closeWithdrawalModal", "loadWithdrawalData", "submitWithdrawal", "formatWithdrawalCurrency"],
-    state: ["totalDownline", "statsLoading", "statsError", "retailReferralBonus", "agentReferralBonus", "totalBonus", "totalKomisi", "totalMonthlyPersonalBonus", "commissionLoading", "commissionError", "saldoAkhir", "totalCashOut", "transactionHistory", "transactionHistoryPage", "commissionHistory", "withdrawalModalOpen", "withdrawalBalance", "withdrawalHistory"],
+    methods: ["loadSettings", "saveSettings", "loadMemberStats", "openTransactionHistory", "closeTransactionHistory", "loadTransactionHistory", "previousTransactionPage", "nextTransactionPage", "openWithdrawalModal", "closeWithdrawalModal", "loadWithdrawalData", "submitWithdrawal", "formatWithdrawalCurrency"],
+    state: ["totalDownline", "statsLoading", "statsError", "transactionHistory", "transactionHistoryPage", "withdrawalModalOpen", "withdrawalBalance", "withdrawalHistory"],
   },
   {
     path: "business-tools.js",
