@@ -60,8 +60,8 @@ export async function listProjectModuleRuntimeStatus(): Promise<ProjectModuleRun
 }
 
 export async function isProjectModuleEnabled(moduleId: string): Promise<boolean> {
-  const module = getProjectModule(moduleId);
-  if (!module) return false;
+  const projectModule = getProjectModule(moduleId);
+  if (!projectModule) return false;
   const setting = await prisma.projectModuleSetting.findUnique({
     where: { id: moduleId },
     select: { enabled: true },
@@ -74,14 +74,14 @@ export async function setProjectModuleEnabled(
   enabled: boolean,
   updatedBy: string
 ) {
-  const module = getProjectModule(moduleId);
-  if (!module) {
+  const projectModule = getProjectModule(moduleId);
+  if (!projectModule) {
     throw new Error("Modul tidak ditemukan di registry.");
   }
 
   if (enabled) {
     const dependencyStates = await Promise.all(
-      module.dependencies.map(async (dependencyId) => ({
+      projectModule.dependencies.map(async (dependencyId) => ({
         dependencyId,
         enabled: await isProjectModuleEnabled(dependencyId),
       }))
