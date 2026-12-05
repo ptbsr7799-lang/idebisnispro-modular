@@ -452,12 +452,19 @@ const browserModuleSpecs = [
   },
 ];
 const browserWindow = {};
+const browserStateOwners = new Map();
 for (const spec of browserModuleSpecs) {
   const source = readFileSync(new URL(`../public/js/modules/${spec.path}`, import.meta.url), "utf8");
   runInNewContext(source, { window: browserWindow });
   const factory = browserWindow.IdeBisnisProModules?.[spec.factory];
   assert.equal(typeof factory, "function", `Module factory is missing: ${spec.factory}`);
   const instance = factory();
+  for (const key of Object.keys(instance)) {
+    const previousOwner = browserStateOwners.get(key);
+    assert.ok(!previousOwner,
+      `Alpine module export collision: "${key}" is exported by both ${previousOwner} and ${spec.factory}`);
+    browserStateOwners.set(key, spec.factory);
+  }
   for (const method of spec.methods) {
     assert.equal(typeof instance[method], "function", `${spec.factory} method is missing: ${method}`);
   }
