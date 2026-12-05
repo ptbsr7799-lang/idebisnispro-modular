@@ -576,7 +576,7 @@ const moduleServerFiles = collectTypeScriptFiles(modulesRoot).filter((filePath) 
   relative(modulesRoot, filePath).replaceAll("\\", "/").includes("/server/")
 );
 for (const filePath of moduleServerFiles.filter((filePath) =>
-  relative(modulesRoot, filePath).replaceAll("\\\\", "/").startsWith("authentication/server/")
+  relative(modulesRoot, filePath).replaceAll("\\", "/").startsWith("authentication/server/")
 )) {
   const source = readFileSync(filePath, "utf8");
   assert.ok(!source.includes('from "@/lib/'),
