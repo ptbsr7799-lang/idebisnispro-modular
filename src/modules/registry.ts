@@ -68,7 +68,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     description: "Login, registrasi, sesi, OAuth, reset password, dan verifikasi email.",
     lifecycle: "legacy-integrated",
     apiGuarded: true,
-    modularizationProgress: 50,
+    modularizationProgress: 75,
     entryPoints: ["src/lib/auth.ts", "public/js/modules/authentication.js", "src/modules/authentication/server/index.ts", "src/modules/authentication/server/routes/index.ts"],
     apiRoutes: ["/api/auth/*"],
     dependencies: ["core-platform", "database"],
