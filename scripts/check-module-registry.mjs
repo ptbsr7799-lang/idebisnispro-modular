@@ -511,6 +511,34 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const paymentRouteMappings = [
+  { route: "orders", module: "orders" },
+  { route: "orders/[orderId]/payment", module: "orders/[orderId]/payment" },
+  { route: "orders/[orderId]/manual-payment", module: "orders/[orderId]/manual-payment" },
+  { route: "webhooks/midtrans", module: "webhooks/midtrans" },
+  { route: "cron/expire-orders", module: "cron/expire-orders" },
+  { route: "admin/orders", module: "admin/orders" },
+  { route: "admin/orders/verify", module: "admin/orders/verify" },
+  { route: "admin/orders/reject", module: "admin/orders/reject" },
+  { route: "member/transactions", module: "member/transactions" },
+];
+for (const item of paymentRouteMappings) {
+  const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/payments/server/routes/${item.module}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `Payment route implementation is not module-owned: ${item.route}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/payments/server/routes/${item.module}`),
+    `Payment App Router file must be a thin module adapter: ${item.route}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+    `Payment App Router adapter contains business logic: ${item.route}`);
+  const moduleSource = readFileSync(modulePath, "utf8");
+  assert.ok(!moduleSource.includes("@/app/api/"),
+    `Payment module implementation must not import App Router adapters: ${item.module}`);
+}
+const paymentRouteIndex = readFileSync(new URL("../src/modules/payments/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(paymentRouteMappings.every((item) => paymentRouteIndex.includes(`from "./${item.module}"`)),
+  "Payments module route index must expose every owned route");
+
 const ebookAdminRouteMappings = [
   { route: "admin/ebook-analytics", module: "admin/analytics" },
   { route: "admin/ebook-categories", module: "admin/categories" },
