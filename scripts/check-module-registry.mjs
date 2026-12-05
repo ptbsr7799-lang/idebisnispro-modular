@@ -407,6 +407,60 @@ assert.ok(newsDetailAdapter.includes("@/modules/news-publishing/server/news-deta
 assert.ok(newsAdminAdapter.includes("@/modules/news-publishing/server/admin-news-api"));
 assert.ok(middlewareSource.includes('"/admin/news"'));
 
+const contentModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "content-publishing");
+assert.ok(contentModule, "Content Publishing module must exist in the registry");
+assert.equal(contentModule.lifecycle, "modularized");
+assert.equal(contentModule.modularizationProgress, 100);
+assert.equal(contentModule.uiGuarded, true);
+assert.equal(contentModule.apiGuarded, true);
+assert.equal(contentModule.dataOwned, true);
+assert.ok(contentModule.dependencies.includes("admin-console"));
+assert.ok(newsModule.dependencies.includes("content-publishing"));
+assert.ok(contentModule.tests.filter((test) => test.required).every((test) => test.status === "passed"));
+
+const articleOwnership = DATABASE_MODEL_OWNERSHIP.find((ownership) => ownership.model === "Article");
+assert.equal(articleOwnership?.owner, "content-publishing");
+assert.equal(articleOwnership?.status, "shared-legacy");
+assert.deepEqual(articleOwnership?.consumers, ["news-publishing"]);
+for (const modelName of ["ArticleComment", "ArticleLike", "ArticleView"]) {
+  const ownership = DATABASE_MODEL_OWNERSHIP.find((item) => item.model === modelName);
+  assert.equal(ownership?.owner, "content-publishing");
+  assert.equal(ownership?.status, "isolated");
+  assert.deepEqual(ownership?.consumers, []);
+}
+
+const allModulesEnabled = new Map(PROJECT_MODULES.map((projectModule) => [projectModule.id, true]));
+const contentPolicyWithNewsActive = evaluatePolicy(contentModule, PROJECT_MODULES, allModulesEnabled);
+assert.equal(contentPolicyWithNewsActive.canDisable, false,
+  "Content Publishing cannot be disabled while News is an active dependent");
+const newsDisabledStates = new Map(allModulesEnabled);
+newsDisabledStates.set("news-publishing", false);
+const contentPolicyAfterNewsDisabled = evaluatePolicy(contentModule, PROJECT_MODULES, newsDisabledStates);
+assert.equal(contentPolicyAfterNewsDisabled.canDisable, true,
+  "Content Publishing can be disabled after its only shared-data consumer is inactive");
+
+const contentApiAdapters = [
+  ["src/app/api/articles/route.ts", "src/modules/content-publishing/server/articles-api.ts", ["GET", "POST", "PATCH", "DELETE"]],
+  ["src/app/api/articles/[slug]/route.ts", "src/modules/content-publishing/server/article-detail-api.ts", ["GET"]],
+  ["src/app/api/articles/[slug]/comments/route.ts", "src/modules/content-publishing/server/article-comments-api.ts", ["POST"]],
+  ["src/app/api/articles/[slug]/like/route.ts", "src/modules/content-publishing/server/article-like-api.ts", ["POST"]],
+  ["src/app/api/admin/articles/route.ts", "src/modules/content-publishing/server/admin-articles-api.ts", ["GET", "POST", "PATCH", "DELETE"]],
+  ["src/app/api/admin/article-comments/route.ts", "src/modules/content-publishing/server/admin-article-comments-api.ts", ["GET", "PATCH"]],
+  ["src/app/api/admin/published-filtered-comments/route.ts", "src/modules/content-publishing/server/admin-published-filtered-comments-api.ts", ["GET", "DELETE"]],
+];
+for (const [adapterPath, serverPath, methods] of contentApiAdapters) {
+  const adapter = readFileSync(new URL(`../${adapterPath}`, import.meta.url), "utf8");
+  const server = readFileSync(new URL(`../${serverPath}`, import.meta.url), "utf8");
+  assert.ok(adapter.includes("@/modules/content-publishing/server/"),
+    `Article API route is not a thin module adapter: ${adapterPath}`);
+  for (const method of methods) {
+    assert.ok(server.includes(`export async function ${method}`),
+      `Article server module is missing ${method}: ${serverPath}`);
+    assert.ok(adapter.includes(method), `Article route adapter is missing ${method}: ${adapterPath}`);
+  }
+}
+assert.ok(middlewareSource.includes('"/admin/articles"'));
+
 const forumModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "community-forum");
 assert.ok(forumModule, "Community Forum module must exist in the registry");
 assert.equal(forumModule.lifecycle, "modularized");
