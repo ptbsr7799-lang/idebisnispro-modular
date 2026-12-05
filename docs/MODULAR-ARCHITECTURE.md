@@ -102,7 +102,7 @@ Fondasi pengaturan runtime telah ditambahkan:
 
 Seluruh 105 file API saat ini telah memiliki pemilik pada registry, kecuali dua endpoint pengelolaan manifest modul yang memang menjadi endpoint sistem. Pola route duplikat ditolak oleh pemeriksaan registry.
 
-**Status keamanan saat ini:** guard API dan UI sudah memiliki kerangka pusat, tetapi `dataOwned` belum disetujui untuk modul mana pun. Karena itu belum ada modul yang boleh dinonaktifkan. Ini disengaja agar tabel database bersama atau dependensi lintas modul tidak rusak.
+**Status keamanan saat ini:** 7 dari 19 modul telah mencapai lifecycle `modularized` dan memiliki pemetaan data yang disetujui. Modul lain tetap berjalan sebagai legacy dan kontrol penonaktifannya terkunci. Status aktif/nonaktif aktual tetap dihitung dari dependensi, status konsumen model, dan tes wajib; jangan menyimpulkan bahwa semua modul modular otomatis dapat dinonaktifkan.
 
 
 ## Pemisahan layanan server
@@ -125,7 +125,7 @@ File lama di `src/lib` sekarang menjadi compatibility re-export agar API route d
 
 Seluruh 56 model Prisma sekarang dipetakan ke satu pemilik logis melalui `src/modules/database/model-ownership.ts`. Peta juga mencatat konsumen lintas modul dan membedakan model yang masih shared dengan model yang sudah memiliki calon pemilik tetapi belum diisolasi.
 
-Pemetaan ini **bukan** klaim bahwa tabel sudah terpisah. Pemeriksaan otomatis membandingkan semua deklarasi model pada `schema.prisma` dengan peta kepemilikan; model baru tidak boleh ditambahkan tanpa menentukan pemilik dan konsumennya. Nilai `dataOwned` tetap false sampai migrasi skema, hak akses, dan uji isolasi selesai.
+Pemetaan ini **bukan** klaim bahwa tabel sudah terpisah. Pemeriksaan otomatis membandingkan semua deklarasi model pada `schema.prisma` dengan peta kepemilikan; model baru tidak boleh ditambahkan tanpa menentukan pemilik dan konsumennya. `dataOwned: true` berarti seluruh model milik modul telah memiliki pemilik logis dan daftar konsumen yang terverifikasi. Isolasi tetap diperiksa per model oleh runtime; nilai ini tidak mengizinkan penonaktifan jika masih ada konsumen aktif atau model berstatus `mapped-legacy`.
 
 ## Regression hardening — direct member dashboard access
 
@@ -144,9 +144,10 @@ The runtime policy is deliberately stricter than hiding a menu:
 
 - Enabling a module checks the full transitive dependency chain, not only direct dependencies.
 - Disabling a module is blocked while any enabled direct or transitive dependent still uses it.
-- A module is not considered data-isolated while any owned Prisma model remains `mapped-legacy` or `shared-legacy`, or while the ownership map lists consumers.
-- A module may be marked fully modularized only when its required tests pass, UI/API boundaries are verified, and all owned data models are isolated.
+- For runtime disable, every owned model must be `isolated`, or be `shared-legacy` with every declared consumer already disabled. A `mapped-legacy` model always blocks disable.
+- A module may be marked fully modularized only when its required tests pass, UI/API boundaries are verified, and every owned model has a verified owner/consumer map. Cross-module data use is allowed only when declared as a dependency and enforced by the runtime disable policy.
 - The `ProjectModuleSetting` table has Row Level Security enabled and no anonymous/authenticated policy. Runtime access is server-side.
+- Permanent code removal is stricter than runtime disable: every owned model must be `isolated`, all dependents must be inactive, required tests must pass, and data archival/foreign-key review must be complete.
 
 The registry tracks required test scenarios per module and shows their status in the Admin project-structure page. A passed status is only assigned when a matching automated contract/guard check is present; it does not replace browser, real-database, or laptop regression tests. CI executes the module registry/contract checks, frontend factory smoke checks, API ownership checks, dependency-policy checks, TypeScript, Prisma schema validation, ESLint, and production build. Browser workflows, real authentication/payment flows, database migration execution, and laptop regression tests remain separate release gates.
 
