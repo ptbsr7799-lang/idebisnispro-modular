@@ -522,7 +522,20 @@ assert.ok(middlewareSource.includes('"/admin/forum-moderation"'),
 
 const marketingModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "marketing-kit");
 assert.ok(marketingModule, "Marketing Kit module must exist in the registry");
+assert.equal(marketingModule.lifecycle, "modularized");
+assert.equal(marketingModule.modularizationProgress, 100);
+assert.equal(marketingModule.uiGuarded, true);
+assert.equal(marketingModule.apiGuarded, true);
+assert.equal(marketingModule.dataOwned, true);
+assert.ok(marketingModule.tests.filter((test) => test.required).every((test) => test.status === "passed"));
 assert.ok(marketingModule.dependencies.includes("ebook"));
+const marketingDisablePolicy = evaluatePolicy(
+  marketingModule,
+  PROJECT_MODULES,
+  new Map(PROJECT_MODULES.map((projectModule) => [projectModule.id, true]))
+);
+assert.equal(marketingDisablePolicy.canDisable, true,
+  "Marketing Kit must be independently disableable after all gates pass");
 const marketingDataOwner = DATABASE_MODEL_OWNERSHIP.find((ownership) => ownership.model === "MarketingAsset");
 assert.equal(marketingDataOwner?.owner, "marketing-kit");
 assert.equal(marketingDataOwner?.status, "isolated");
