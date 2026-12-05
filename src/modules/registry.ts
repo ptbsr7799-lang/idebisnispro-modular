@@ -388,6 +388,27 @@ export const PROJECT_MODULES: ProjectModule[] = [
     dependencies: ["authentication", "database", "core-platform"],
     tests: baselineTests("admin", ["Admin navigation and page access", "Admin API role enforcement", "Admin console regression"]),
   },
+  {
+    id: "financial-reporting",
+    name: "Laporan Keuangan",
+    area: "Keuangan",
+    description: "Laporan kas masuk, komisi, penarikan, laba bersih, dan biaya operasional.",
+    lifecycle: "legacy-integrated",
+    disablePolicy: "when-safe",
+    uiGuarded: true,
+    apiGuarded: true,
+    dataOwned: true,
+    modularizationProgress: 75,
+    entryPoints: ["src/app/admin/financial-reports", "src/app/api/admin/financial-reports/route.ts", "src/modules/financial-reporting/server/index.ts"],
+    apiRoutes: ["/api/admin/financial-reports"],
+    pageRoutes: ["/admin/financial-reports"],
+    dependencies: ["authentication", "database", "payments", "agent-referral", "member-dashboard"],
+    tests: baselineTests("financial-reporting", [
+      "Administrator authorization for financial report endpoints",
+      "Monthly and annual financial calculations using Asia/Jakarta boundaries",
+      "Operating expense create, update, delete, and report regression",
+    ]),
+  },
 ];
 
 export const MODULE_REGISTRY_VERSION = 1;
@@ -510,25 +531,5 @@ export const PROJECT_RISKS: ProjectRisk[] = [
     mitigation: "Perbarui cross-spawn dan Next.js ke patch aman yang kompatibel. Prisma 6.19.0 saat ini hanya menawarkan fix audit melalui Prisma 7.10.1 (major); lakukan kajian migrasi Prisma 7, validasi schema/client, dan uji seluruh transaksi sebelum upgrade. Jalankan ulang audit penuh dan production-only, TypeScript, Prisma validate, ESLint, dan production build.",
     status: "open",
   },
-  {
-    id: "financial-reporting",
-    name: "Laporan Keuangan",
-    area: "Keuangan",
-    description: "Laporan kas masuk, komisi, penarikan, laba bersih, dan biaya operasional.",
-    lifecycle: "legacy-integrated",
-    disablePolicy: "when-safe",
-    uiGuarded: true,
-    apiGuarded: true,
-    dataOwned: true,
-    modularizationProgress: 75,
-    entryPoints: ["src/app/admin/financial-reports", "src/app/api/admin/financial-reports/route.ts", "src/modules/financial-reporting/server/index.ts"],
-    apiRoutes: ["/api/admin/financial-reports"],
-    pageRoutes: ["/admin/financial-reports"],
-    dependencies: ["authentication", "database", "payments", "agent-referral", "member-dashboard"],
-    tests: baselineTests("financial-reporting", [
-      "Administrator authorization for financial report endpoints",
-      "Monthly and annual financial calculations using Asia/Jakarta boundaries",
-      "Operating expense create, update, delete, and report regression",
-    ]),
-  },
+
 ];
