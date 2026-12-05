@@ -122,6 +122,7 @@ export const config = {
     "/forum",
     "/forum/:path*",
     "/admin/forum-moderation",
+    "/admin/marketing-kit",
     "/ebook",
     "/ebook/:path*",
     "/checkout/ebook",
