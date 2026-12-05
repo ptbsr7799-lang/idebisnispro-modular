@@ -88,6 +88,12 @@ const browserModuleSpecs = [
     methods: ["loadOrders", "refreshPaymentStatus", "formatCountdown", "orderStatusLabel", "orderStatusClass", "formatRupiah", "openQris", "processPayment", "submitManualProof", "openCheckout"],
     state: ["showCheckoutModal", "showAlreadyOwnedModal", "checkoutItem", "qrisImageUrl", "paymentStatus", "currentOrder", "orderLoading", "orderError", "paymentStep", "manualProofFile", "orders", "ordersLoading", "ordersError", "paymentNow", "ordersPage"],
   },
+  {
+    path: "marketing-kit.js",
+    factory: "marketingKit",
+    methods: ["loadMarketingAssets", "selectMarketingProduct", "getMarketingMaterial", "copyMarketingGeneratedMaterial", "shareMarketingGeneratedMaterial", "copyMarketingContent", "shareMarketingAsset", "shareMarketingAssetTo"],
+    state: ["marketingAssets", "marketingAssetsLoading", "marketingAssetsLoaded", "marketingAssetsError", "marketingShareAssetId", "marketingProducts", "marketingSelectedProductId", "marketingGeneratedMaterials", "marketingSelectedMaterialId", "marketingProductSearch", "marketingProduct"],
+  },
 ];
 const browserWindow = {};
 for (const spec of browserModuleSpecs) {
