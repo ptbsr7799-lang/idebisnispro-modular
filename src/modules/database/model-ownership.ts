@@ -24,7 +24,7 @@ export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
   { model: "EbookView", owner: "ebook", consumers: ["public-site"], status: "shared-legacy" },
   { model: "EbookAnalyticsEvent", owner: "ebook", consumers: ["payments"], status: "shared-legacy" },
   { model: "Article", owner: "content-publishing", consumers: [], status: "mapped-legacy" },
-  { model: "News", owner: "news-publishing", consumers: [], status: "mapped-legacy" },
+  { model: "News", owner: "news-publishing", consumers: [], status: "isolated" },
   { model: "ArticleComment", owner: "content-publishing", consumers: [], status: "mapped-legacy" },
   { model: "ArticleLike", owner: "content-publishing", consumers: [], status: "mapped-legacy" },
   { model: "ArticleView", owner: "content-publishing", consumers: [], status: "mapped-legacy" },
