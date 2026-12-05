@@ -1416,6 +1416,8 @@ assert.ok(middlewareSource.includes('"artikel-detail": "content-publishing"') &&
 
 const appShell = readFileSync(new URL("../public/js/app.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../public/template.html", import.meta.url), "utf8");
+assert.ok(appShell.indexOf("const moduleIsEnabled =") < appShell.indexOf("if (moduleIsEnabled('agent-referral'))"),
+  "Module runtime helper must be initialized before module-gated startup calls");
 assert.ok(appShell.includes("currentView: new URLSearchParams(window.location.search).get('view') === 'ebook' ? 'ebook' : 'home'"),
   "Unverified query parameters must not initialize the member dashboard");
 assert.ok(appShell.includes("view === 'dashboard' && !this.isLoggedIn"),
