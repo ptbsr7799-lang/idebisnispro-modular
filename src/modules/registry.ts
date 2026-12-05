@@ -257,7 +257,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     entryPoints: ["public/pages/agen.html", "public/js/modules/agent-referral.js", "src/modules/agent-referral/server/index.ts", "src/modules/agent-referral/server/routes/index.ts"],
     apiRoutes: ["/api/agent/*", "/api/referrals/*", "/api/member/commission/*", "/api/member/bonus-vouchers", "/api/admin/bonus-settings", "/api/admin/yearly-royalty", "/api/member/commission", "/api/referrals"],
     pageRoutes: ["/agen", "/agen/*", "/admin/bonus-settings", "/admin/yearly-royalty"],
-    dependencies: ["authentication", "database", "payments"],
+    dependencies: ["authentication", "database", "payments", "ebook"],
     tests: baselineTests("agent", ["Referral and commission calculation", "Role and entitlement authorization", "Commission regression"]),
   },
   {
@@ -328,7 +328,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     entryPoints: ["src/app/tools-bisnis", "public/js/modules/business-tools.js", "src/modules/business-tools/server/index.ts", "src/modules/business-tools/server/routes/index.ts"],
     apiRoutes: ["/api/member/tools-bisnis/*", "/api/admin/tools-business/*", "/api/member/feature-access", "/api/admin/autopilot/overview", "/api/member/tools-bisnis", "/api/admin/tools-business"],
     pageRoutes: ["/tools-bisnis/*", "/admin/tools-business", "/admin/tools-business/lokasi-bisnis"],
-    dependencies: ["authentication", "database", "ai-ide-generator"],
+    dependencies: ["authentication", "database", "ai-ide-generator", "ai-provider", "payments", "member-dashboard"],
     tests: baselineTests("business-tools", ["Tool catalog and entitlement flow", "Per-tool server authorization", "Existing tools regression"]),
   },
   {
