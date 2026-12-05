@@ -58,7 +58,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     description: "Kontrak bersama, konfigurasi, logging, navigasi, dan integrasi lintas modul.",
     lifecycle: "legacy-integrated",
     modularizationProgress: 25,
-    entryPoints: ["src/app/layout.tsx", "src/app/globals.css", "src/modules/registry.ts", "src/modules/runtime.ts", "src/modules/runtime-policy.ts", "src/modules/route-policy.ts", "src/middleware.ts", "public/js/module-runtime.js"],
+    entryPoints: ["src/app/layout.tsx", "src/app/globals.css", "src/modules/registry.ts", "src/modules/runtime.ts", "src/modules/runtime-policy.ts", "src/modules/removal-policy.ts", "src/modules/route-policy.ts", "src/middleware.ts", "public/js/module-runtime.js"],
     apiRoutes: [],
     dependencies: [],
     tests: baselineTests("core", ["Core boots and renders", "Shared boundaries and configuration", "Existing public routes regression"]),
