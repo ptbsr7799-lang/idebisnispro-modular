@@ -1297,10 +1297,10 @@ const browserModuleSpecs = [
     state: ["agentStatus", "agentStatusLoading", "agentProgramEnabled", "businessMode", "agentStatusError", "retailReferralBonus", "agentReferralBonus", "totalBonus", "totalKomisi", "totalMonthlyPersonalBonus", "commissionLoading", "commissionError", "saldoAkhir", "totalCashOut", "commissionHistory", "historyLoading", "historyError", "referralLevels", "referralMembers", "referralPosition", "referralLoading", "referralError", "totalReferralMembers", "activeReferralMembers", "bonusVoucherWallet", "bonusVouchers", "bonusVoucherLoading", "bonusVoucherSubmitting", "bonusVoucherError", "bonusVoucherMessage", "bonusVoucherForm"],
   },
   {
-    path: "member-account.js",
-    factory: "memberAccount",
+    path: "member-dashboard.js",
+    factory: "memberDashboard",
     methods: ["loadSettings", "saveSettings", "loadMemberStats", "openTransactionHistory", "closeTransactionHistory", "loadTransactionHistory", "previousTransactionPage", "nextTransactionPage", "openWithdrawalModal", "closeWithdrawalModal", "loadWithdrawalData", "submitWithdrawal", "formatWithdrawalCurrency"],
-    state: ["totalDownline", "statsLoading", "statsError", "transactionHistory", "transactionHistoryPage", "withdrawalModalOpen", "withdrawalBalance", "withdrawalHistory"],
+    state: ["settingsLoading", "settingsSaving", "settingsMessage", "settingsMessageType", "profileForm", "totalDownline", "statsLoading", "statsError", "transactionHistory", "transactionHistoryPage", "withdrawalModalOpen", "withdrawalBalance", "withdrawalHistory"],
   },
   {
     path: "business-tools.js",
