@@ -286,7 +286,8 @@ export const PROJECT_MODULES: ProjectModule[] = [
     dependencies: ["database"],
     tests: [
       { id: "referral-policy-1", name: "Bonus setting schema validation and default policy", kind: "unit", required: true, status: "passed" },
-      { id: "referral-policy-2", name: "Persisted policy normalization and settings update integration", kind: "integration", required: true, status: "not-run" },
+      { id: "referral-policy-2", name: "Legacy persisted bonus settings normalization", kind: "unit", required: true, status: "passed" },
+      { id: "referral-policy-3", name: "Persisted policy normalization and settings update integration", kind: "integration", required: true, status: "not-run" },
     ],
   },
   {
