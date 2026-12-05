@@ -506,8 +506,8 @@ export const PROJECT_RISKS: ProjectRisk[] = [
     id: "R-006",
     level: "high",
     title: "Audit keamanan dependensi npm belum dituntaskan",
-    impact: "Audit npm mengidentifikasi 12 kerentanan: critical pada cross-spawn, high pada Prisma/@prisma/config beserta deepmerge-ts/effect, serta moderate termasuk Next.js dan minimatch.",
-    mitigation: "Perbaiki cross-spawn dan patch Next.js pada versi kompatibel. Prisma 6.19.0 hanya menawarkan fix audit melalui Prisma 7.10.1 (major); lakukan kajian migrasi Prisma 7 dan uji skema/client sebelum upgrade. Jalankan ulang npm audit, TypeScript, Prisma validate, ESLint, dan production build.",
+    impact: "Audit penuh menemukan 12 kerentanan (1 critical, 4 high, 7 moderate). Audit production-only masih menemukan 5 (4 high, 1 moderate): Prisma 6.19.0/@prisma-config/deepmerge-ts/effect dan Next.js 15.5.28. Critical cross-spawn berada pada dependency tree pengembangan.",
+    mitigation: "Perbarui cross-spawn dan Next.js ke patch aman yang kompatibel. Prisma 6.19.0 saat ini hanya menawarkan fix audit melalui Prisma 7.10.1 (major); lakukan kajian migrasi Prisma 7, validasi schema/client, dan uji seluruh transaksi sebelum upgrade. Jalankan ulang audit penuh dan production-only, TypeScript, Prisma validate, ESLint, dan production build.",
     status: "open",
   },
 ];
