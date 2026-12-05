@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const kebabPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -56,6 +57,9 @@ ${description}
     );
   }
 
+  const collisions = files.filter(([filePath]) => existsSync(filePath)).map(([filePath]) => path.relative(rootDir, filePath));
+  if (collisions.length) throw new Error("Scaffold akan menimpa file yang sudah ada: " + collisions.join(", "));
+
   for (const [filePath, content] of files) {
     mkdirSync(path.dirname(filePath), { recursive: true });
     writeFileSync(filePath, content, "utf8");
@@ -64,7 +68,7 @@ ${description}
   return files.map(([filePath]) => path.relative(rootDir, filePath).replaceAll(path.sep, "/"));
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   const [id, name, area, description, ...flags] = process.argv.slice(2);
   try {
     const files = createModuleScaffold({ id, name, area, description, withClient: !flags.includes("--server-only") });
