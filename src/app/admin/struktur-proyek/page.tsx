@@ -122,7 +122,8 @@ export default async function ProjectStructurePage() {
         </div>
         <div className={styles.testSummary}>
           <span>{summary.totalTests} skenario uji terdaftar</span>
-          <span>{summary.passedTests} lulus tercatat</span>\n          <span>Tes wajib: {summary.requiredTestsPassed}/{summary.requiredTestsTotal} lulus</span>
+          <span>{summary.passedTests} lulus tercatat</span>
+          <span>Tes wajib: {summary.requiredTestsPassed}/{summary.requiredTestsTotal} lulus</span>
           <span>Pengujian laptop: belum dijalankan</span>
         </div>
       </section>
