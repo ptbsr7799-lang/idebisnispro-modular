@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
-import { supabaseAdmin, EBOOKS_BUCKET, EBOOKS_HTML_BUCKET, IMAGES_BUCKET } from "@/lib/supabase-admin";
+import { prisma } from "@/modules/database/server/prisma";
+import { supabaseAdmin, EBOOKS_BUCKET, EBOOKS_HTML_BUCKET, IMAGES_BUCKET } from "@/modules/database/server/supabase-admin";
 
 type EbookStorageAssets = {
   coverUrl?: string | null;
