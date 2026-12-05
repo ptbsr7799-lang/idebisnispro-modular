@@ -11,11 +11,26 @@ export function evaluateModuleDisableEligibility(
   allModules: readonly ProjectModule[],
   enabledById: ReadonlyMap<string, boolean>
 ): ModuleDisableEligibility {
+  const modulesById = new Map(allModules.map((item) => [item.id, item]));
+
+  function dependsTransitivelyOn(moduleId: string, targetId: string, visited = new Set<string>()): boolean {
+    if (visited.has(moduleId)) return false;
+    visited.add(moduleId);
+    const candidate = modulesById.get(moduleId);
+    if (!candidate) return false;
+    return candidate.dependencies.some(
+      (dependencyId) =>
+        dependencyId === targetId ||
+        dependsTransitivelyOn(dependencyId, targetId, visited)
+    );
+  }
+
   const activeDependents = allModules
     .filter(
       (candidate) =>
-        candidate.dependencies.includes(projectModule.id) &&
-        (enabledById.get(candidate.id) ?? true)
+        candidate.id !== projectModule.id &&
+        (enabledById.get(candidate.id) ?? true) &&
+        dependsTransitivelyOn(candidate.id, projectModule.id)
     )
     .map((candidate) => candidate.name);
 
