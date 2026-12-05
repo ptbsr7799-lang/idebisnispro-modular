@@ -511,6 +511,41 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const businessToolRouteMappings = [
+  { route: "member/tools-bisnis", module: "member/catalog" },
+  { route: "member/tools-bisnis/arus-kas", module: "member/arus-kas" },
+  { route: "member/tools-bisnis/bmc-validasi", module: "member/bmc-validasi" },
+  { route: "member/tools-bisnis/bmc-validasi/jobs", module: "member/bmc-validasi/jobs" },
+  { route: "member/tools-bisnis/dashboard-kpi", module: "member/dashboard-kpi" },
+  { route: "member/tools-bisnis/enterprise/[tool]", module: "member/enterprise/[tool]" },
+  { route: "member/tools-bisnis/gcg", module: "member/gcg" },
+  { route: "member/tools-bisnis/hpp-bep", module: "member/hpp-bep" },
+  { route: "member/tools-bisnis/ipo-readiness", module: "member/ipo-readiness" },
+  { route: "member/tools-bisnis/kontrak-nda", module: "member/kontrak-nda" },
+  { route: "member/tools-bisnis/lokasi-bisnis", module: "member/lokasi-bisnis" },
+  { route: "member/tools-bisnis/mou-franchise", module: "member/mou-franchise" },
+  { route: "member/tools-bisnis/pitch-deck", module: "member/pitch-deck" },
+  { route: "member/tools-bisnis/proyeksi-keuangan", module: "member/proyeksi-keuangan" },
+  { route: "member/tools-bisnis/template-sop", module: "member/template-sop" },
+  { route: "member/tools-bisnis/valuasi-dcf", module: "member/valuasi-dcf" },
+];
+for (const item of businessToolRouteMappings) {
+  const adapterPath = new URL(`../src/app/api/${item.route}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/business-tools/server/routes/${item.module}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `Business Tools route implementation is not module-owned: ${item.route}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/business-tools/server/routes/${item.module}`),
+    `Business Tools App Router file must be a thin module adapter: ${item.route}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 5,
+    `Business Tools App Router adapter contains business logic: ${item.route}`);
+  const moduleSource = readFileSync(modulePath, "utf8");
+  assert.ok(!moduleSource.includes("@/app/api/"),
+    `Business Tools module implementation must not import App Router adapters: ${item.module}`);
+}
+const businessToolRouteIndex = readFileSync(new URL("../src/modules/business-tools/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(businessToolRouteMappings.every((item) => businessToolRouteIndex.includes(`from "./${item.module}"`)),
+  "Business Tools module route index must expose every owned member route");
+
 const paymentRouteMappings = [
   { route: "orders", module: "orders" },
   { route: "orders/[orderId]/payment", module: "orders/[orderId]/payment" },
