@@ -153,7 +153,7 @@ The registry tracks required test scenarios per module and shows their status in
 The Alpine application shell in `public/js/app.js` is the only composition root. A feature factory must export only its own state and methods; it must not spread another feature factory into itself. This prevents hidden transitive ownership and duplicate state/method overrides. The registry check loads every frontend factory in isolation, rejects duplicate exported keys, and verifies that each factory is composed by the shell exactly once.
 
 
-## Modul pertama yang sudah dimodularisasi: News
+## Modul yang sudah dimodularisasi
 
 Modul `news-publishing` menjadi modul pertama yang memenuhi seluruh gerbang modularisasi:
 
@@ -165,3 +165,16 @@ Modul `news-publishing` menjadi modul pertama yang memenuhi seluruh gerbang modu
 - Tes kontrak factory, adapter, route guard, kepemilikan data, dan kebijakan disable terdaftar lulus di pemeriksaan CI.
 
 Status ini adalah isolasi kepemilikan logis pada tabel `News` di schema PostgreSQL yang sama, bukan pemindahan ke schema database terpisah. Modul lain tetap terkunci sampai batas data mereka memenuhi syarat yang sama.
+
+
+### Content Publishing
+
+Modul Content Publishing juga telah dimigrasikan:
+
+- API artikel publik, detail, komentar, likes, pengelolaan admin, dan moderasi komentar dipindahkan ke `src/modules/content-publishing/server/`.
+- Seluruh App Router API terkait sekarang menjadi adapter tipis.
+- Halaman `/artikel` dan `/admin/articles`, view `template.html?view=artikel`, serta semua API artikel masuk dalam guard.
+- Model `ArticleComment`, `ArticleLike`, dan `ArticleView` terisolasi secara logis. Model `Article` mencatat News sebagai konsumen API yang eksplisit.
+- Content Publishing bergantung pada Admin Console untuk layanan filter/moderasi dan menjadi dependensi News untuk artikel terkait.
+
+Akibatnya, Content Publishing tidak dapat dinonaktifkan selama News masih aktif. Setelah News dinonaktifkan, kebijakan runtime mengizinkan Content Publishing dinonaktifkan karena konsumen data lintas modulnya sudah tidak aktif.
