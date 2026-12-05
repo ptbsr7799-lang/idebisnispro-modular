@@ -3,8 +3,8 @@ import { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import { prisma } from "@/lib/prisma";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { prisma } from "@/modules/database/server/prisma";
+import { SESSION_COOKIE, verifySessionToken } from "@/modules/authentication/server/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
