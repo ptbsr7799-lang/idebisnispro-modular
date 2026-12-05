@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 const menuGroups = [
   { label: "SUPER ADMIN", items: [
     { label: "Dashboard Admin", href: "/admin", icon: "01" },
+    { label: "Struktur & Progres Proyek", href: "/admin/struktur-proyek", icon: "25" },
     { label: "Jabatan & Hak Akses Admin", href: "/admin/admin-positions", icon: "02" },
     { label: "Penyedia AI", href: "/admin/ai-providers", icon: "03" },
     { label: "Manajemen Database", href: "/admin/database", icon: "04" },
@@ -96,7 +97,9 @@ export default function AdminShell({
 
   
 const pageTitle =
-  pathname.startsWith("/admin/help-center")
+  pathname.startsWith("/admin/struktur-proyek")
+    ? "Struktur & Progres Proyek"
+    : pathname.startsWith("/admin/help-center")
     ? "Basis Pengetahuan Chatbot"
     : pathname.startsWith("/admin/customer-support")
       ? "Percakapan Live CS"
