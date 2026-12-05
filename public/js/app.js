@@ -114,8 +114,9 @@ navigateToView(view) {
     }
 
     const runtime = window.IdeBisnisProModuleRuntime;
-    if (view !== "home") {
-        if (!runtime) return;
+    if (!runtime) {
+        if (view !== "home") return;
+    } else {
         const moduleId = runtime.viewModules?.[view];
         if (!moduleId || !runtime.isEnabled(moduleId)) return;
     }
