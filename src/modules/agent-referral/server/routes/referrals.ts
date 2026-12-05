@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/modules/database/server/prisma";
-import { getBonusSettings } from "@/modules/agent-referral/server/bonus-settings";
+import { getBonusSettings } from "@/modules/referral-policy/server/bonus-settings";
 import { getRetailReferralPosition } from "@/modules/agent-referral/server/retail-referral-entitlement";
 import { SESSION_COOKIE, verifySessionToken } from "@/modules/authentication/server/auth";
 
