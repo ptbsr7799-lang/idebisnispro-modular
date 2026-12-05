@@ -1,6 +1,11 @@
 (function (window) {
     "use strict";
     window.IdeBisnisProModules = window.IdeBisnisProModules || {};
+    function isProjectModuleEnabled(moduleId) {
+        const runtime = window.IdeBisnisProModuleRuntime;
+        return Boolean(runtime && runtime.isEnabled(moduleId));
+    }
+
     window.IdeBisnisProModules.authentication = function createAuthenticationModule() {
         return {
             loginEmail: '',
@@ -118,16 +123,16 @@
                         user.memberStatus === 'AKTIF' ? 'active' : 'free';
             
                     this.showLoginModal = false;
-                    this.currentView = 'dashboard';
-                    this.dashView = 'overview';
-            		await Promise.all([
-            			this.loadMyBooks(),
-            			this.loadMemberStats(),
-            			this.loadAgentStatus(),
-            			this.loadMemberCommission(),
-            			this.loadCommissionHistory(),
-            			this.loadOrders()
-            		]);
+                    this.currentView = isProjectModuleEnabled("member-dashboard") ? "dashboard" : "home";
+                    if (this.currentView === "dashboard") this.dashView = "overview";
+                    const moduleTasks = [];
+                    if (isProjectModuleEnabled("member-library")) moduleTasks.push(this.loadMyBooks());
+                    if (isProjectModuleEnabled("member-dashboard")) moduleTasks.push(this.loadMemberStats());
+                    if (isProjectModuleEnabled("agent-referral")) {
+                        moduleTasks.push(this.loadAgentStatus(), this.loadMemberCommission(), this.loadCommissionHistory());
+                    }
+                    if (isProjectModuleEnabled("payments")) moduleTasks.push(this.loadOrders());
+                    await Promise.all(moduleTasks);
             		
             		
             		
@@ -409,40 +414,16 @@
                     this.loginPassword = '';
                     this.registerPassword = '';
                     this.showRegisterForm = false;
-                    this.showLoginModal = true;
-                    return;
+                this.currentView = isProjectModuleEnabled("member-dashboard") ? "dashboard" : "home";
+                if (this.currentView === "dashboard") this.dashView = "overview";
+                const moduleTasks = [];
+                if (isProjectModuleEnabled("member-library")) moduleTasks.push(this.loadMyBooks());
+                if (isProjectModuleEnabled("member-dashboard")) moduleTasks.push(this.loadMemberStats());
+                if (isProjectModuleEnabled("agent-referral")) {
+                    moduleTasks.push(this.loadAgentStatus(), this.loadMemberCommission(), this.loadCommissionHistory());
                 }
-            
-                const user = meResult.user;
-                if (user.role === 'ADMIN') {
-                    this.showLoginModal = false;
-                    window.location.replace('/admin');
-                    return;
-                }
-                this.currentUser = user;
-                this.isLoggedIn = true;
-                this.userRole = user.memberStatus === 'AKTIF' ? 'active' : 'free';
-                try { localStorage.removeItem('idebisnispro_referral'); }
-                catch (error) { console.error('Gagal menghapus kode referral:', error); }
-            
-                this.referralCodeInput = '';
-                this.registerName = '';
-                this.registerEmail = '';
-                this.registerPassword = '';
-                this.loginEmail = email;
-                this.loginPassword = '';
-                this.registrationOtp = '';
-            	this.registrationOtpRequired = false;
-            	this.registrationPendingEmail = '';
-            	this.registrationOtpSource = '';
-            	this.showLoginModal = false;
-                this.showRegisterForm = false;
-                this.currentView = 'dashboard';
-                this.dashView = 'overview';
-                await Promise.all([
-                    this.loadMyBooks(), this.loadMemberStats(), this.loadAgentStatus(),
-                    this.loadMemberCommission(), this.loadCommissionHistory(), this.loadOrders()
-                ]);
+                if (isProjectModuleEnabled("payments")) moduleTasks.push(this.loadOrders());
+                await Promise.all(moduleTasks);
                 if (this.checkoutItem) {
                     if (this.checkoutItem.isFree || Number(this.checkoutItem.priceValue) === 0) {
                         await this.claimFreeEbook(this.checkoutItem);
