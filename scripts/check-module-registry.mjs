@@ -272,6 +272,10 @@ const middlewareSource = readFileSync(new URL("../src/middleware.ts", import.met
 assert.ok(middlewareSource.includes('matcher: ['));
 assert.ok(middlewareSource.includes('"/api/:path*"'));
 assert.ok(middlewareSource.includes("SUPABASE_SERVICE_ROLE_KEY"));
+assert.ok(middlewareSource.includes('code: "MODULE_GUARD_UNAVAILABLE"'),
+  "A modularized route must fail closed when guard credentials are missing");
+assert.ok(middlewareSource.includes('code: "MODULE_SETTINGS_NOT_READY"'),
+  "A modularized route must fail closed when module settings are unavailable");
 assert.ok(middlewareSource.includes('matchedModule.lifecycle !== "modularized"'));
 for (const projectModule of PROJECT_MODULES) {
   if (projectModule.apiRoutes.length > 0) {
