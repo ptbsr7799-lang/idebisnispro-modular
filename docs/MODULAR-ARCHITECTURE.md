@@ -178,3 +178,21 @@ Modul Content Publishing juga telah dimigrasikan:
 - Content Publishing bergantung pada Admin Console untuk layanan filter/moderasi dan menjadi dependensi News untuk artikel terkait.
 
 Akibatnya, Content Publishing tidak dapat dinonaktifkan selama News masih aktif. Setelah News dinonaktifkan, kebijakan runtime mengizinkan Content Publishing dinonaktifkan karena konsumen data lintas modulnya sudah tidak aktif.
+
+## Runtime guard hardening — 5 Desember 2026
+
+The central route policy is now isolated in `src/modules/route-policy.ts` and covered by executable checks for exact routes, wildcard roots, nested paths, sibling-prefix rejection, template views, legacy-module bypass, and multiple guarded modules.
+
+The middleware queries only disabled module settings and selects both `id` and `enabled`. This is required because the guard must identify which matched module is disabled. A missing environment configuration, missing settings table, or unavailable status endpoint remains fail-closed for every route belonging to a module already declared `modularized`.
+
+## AI Provider module
+
+The AI Provider module now owns its admin API handlers, provider adapters, and credential encryption implementation under `src/modules/ai-provider/server/`. The Next.js API route files are thin adapters. Its Admin page route and API routes are registered for central runtime guarding.
+
+Automated CI checks exercise:
+- OpenAI-compatible JSON response parsing and request authorization headers.
+- AES-256-GCM credential encryption/decryption, ciphertext integrity, and API-key masking.
+- Retry without unsupported JSON mode, rate-limit retry metadata, and network failure handling.
+- Admin-only access checks and route ownership/guard registration.
+
+The `AIProviderConfig` model is assigned to AI Provider. Its declared consumers (AI Ide Generator and Customer Support) are explicit dependencies, so the runtime will not permit AI Provider to be disabled while either consumer remains active. This is logical ownership within the existing shared Prisma schema; it is not a claim that the table has been moved to a separate database schema.
