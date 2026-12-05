@@ -492,10 +492,6 @@ function collectRouteFiles(directory) {
 }
 const apiRoot = fileURLToPath(new URL("../src/app/api", import.meta.url));
 const apiRouteFiles = collectRouteFiles(apiRoot);
-const explicitlyUnownedRoutes = new Set([
-  "/api/admin/project-modules",
-  "/api/public/project-modules",
-]);
 const registeredApiPatterns = PROJECT_MODULES.flatMap((projectModule) =>
   (projectModule.apiRoutes ?? []).map((pattern) => ({ pattern, moduleId: projectModule.id }))
 );
@@ -527,13 +523,8 @@ for (const filePath of apiRouteFiles) {
       ? routePath.startsWith(pattern.slice(0, -1))
       : routePath === pattern
   );
-  if (explicitlyUnownedRoutes.has(routePath)) {
-    assert.equal(matchingOwners.length, 0,
-      `System-owned API route must not be assigned to a feature module: ${routePath}`);
-  } else {
-    assert.equal(matchingOwners.length, 1,
-      `API route must have exactly one module owner (found ${matchingOwners.length}): ${routePath}`);
-  }
+  assert.equal(matchingOwners.length, 1,
+    `API route must have exactly one module owner (found ${matchingOwners.length}): ${routePath}`);
 }
 
 function collectPageFiles(directory) {
@@ -742,6 +733,7 @@ for (const projectModule of PROJECT_MODULES) {
   }
 }
 const adminConsoleRouteMappings = [
+  { route: "admin/project-modules", module: "project-modules" },
   { route: "admin/positions", module: "positions" },
   { route: "admin/database/tables", module: "database/tables" },
   { route: "admin/database/[tableName]", module: "database/[tableName]" },
@@ -777,6 +769,17 @@ for (const item of adminConsoleRouteMappings) {
 const adminConsoleRouteIndex = readFileSync(new URL("../src/modules/admin-console/server/routes/index.ts", import.meta.url), "utf8");
 assert.ok(adminConsoleRouteMappings.every((item) => adminConsoleRouteIndex.includes(`from "./${item.module}"`)),
   "Admin Console module route index must expose every owned route");
+
+const adminProjectModulesAdapter = readFileSync(new URL("../src/app/api/admin/project-modules/route.ts", import.meta.url), "utf8");
+assert.ok(adminProjectModulesAdapter.includes("@/modules/admin-console/server/routes/project-modules") &&
+  adminProjectModulesAdapter.includes('export const runtime = "nodejs"'),
+  "Admin project-module settings endpoint must be a thin Admin Console adapter");
+const publicProjectModulesAdapter = readFileSync(new URL("../src/app/api/public/project-modules/route.ts", import.meta.url), "utf8");
+assert.ok(publicProjectModulesAdapter.includes("@/modules/core-platform/server/routes/public-project-modules"),
+  "Public module manifest endpoint must be a thin Core Platform adapter");
+const coreRouteIndex = readFileSync(new URL("../src/modules/core-platform/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(coreRouteIndex.includes('from "./public-project-modules"'),
+  "Core Platform route index must expose the public module manifest handler");
 
 const aiIdeRouteMappings = [
   { route: "public/ai-ide-generator", module: "public/generator" },
