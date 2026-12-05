@@ -561,7 +561,8 @@ const memberLibraryRouteMappings = [
   { route: "[ebookId]/progress", module: "[ebookId]/progress", handlers: ["GET", "POST"] },
 ];
 for (const item of memberLibraryRouteMappings) {
-  const adapterPath = new URL(`../src/app/api/member/library/${item.route}/route.ts`, import.meta.url);
+  const adapterRelative = item.route === "library" ? "member/library" : "member/library/" + item.route;
+  const adapterPath = new URL(`../src/app/api/${adapterRelative}/route.ts`, import.meta.url);
   const modulePath = new URL(`../src/modules/member-library/server/routes/${item.module}.ts`, import.meta.url);
   assert.ok(existsSync(modulePath), `Member library route implementation is not module-owned: ${item.route}`);
   const adapterSource = readFileSync(adapterPath, "utf8");
