@@ -497,6 +497,24 @@ for (const projectModule of PROJECT_MODULES) {
     }), `Module claims data ownership without isolated models or declared inactive-capable consumers: ${projectModule.id}`);
   }
 }
+const authenticationRoutePaths = [
+  "facebook/callback", "facebook", "forgot-password", "google/callback", "google",
+  "login", "logout", "me", "register", "resend-verification", "reset-password", "verify-email",
+];
+for (const routePath of authenticationRoutePaths) {
+  const adapterPath = new URL(`../src/app/api/auth/${routePath}/route.ts`, import.meta.url);
+  const modulePath = new URL(`../src/modules/authentication/server/routes/${routePath}.ts`, import.meta.url);
+  assert.ok(existsSync(modulePath), `Authentication route implementation is not module-owned: ${routePath}`);
+  const adapterSource = readFileSync(adapterPath, "utf8");
+  assert.ok(adapterSource.includes(`@/modules/authentication/server/routes/${routePath}`),
+    `Authentication App Router file must be a thin module adapter: ${routePath}`);
+  assert.ok(adapterSource.split("\n").filter((line) => line.trim()).length <= 4,
+    `Authentication App Router adapter contains business logic: ${routePath}`);
+}
+const authRouteIndex = readFileSync(new URL("../src/modules/authentication/server/routes/index.ts", import.meta.url), "utf8");
+assert.ok(authenticationRoutePaths.every((routePath) => authRouteIndex.includes(`from "./${routePath}"`)),
+  "Authentication module route index must expose every owned route");
+
 const aiProviderModule = PROJECT_MODULES.find((projectModule) => projectModule.id === "ai-provider");
 assert.ok(aiProviderModule, "AI Provider module must exist in the registry");
 assert.equal(aiProviderModule.lifecycle, "modularized");
