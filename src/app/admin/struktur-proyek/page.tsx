@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import {
   PROJECT_MODULES,
+  PROJECT_RISKS,
   getModuleRegistrySummary,
   type ModuleLifecycle,
 } from "@/modules/registry";
@@ -147,6 +148,38 @@ export default async function ProjectStructurePage() {
           </section>
         );
       })}
+
+      <section className={styles.riskSection}>
+        <div className={styles.areaHeading}>
+          <h2>Risiko & perhatian proyek</h2>
+          <span>{PROJECT_RISKS.filter((risk) => risk.status === "open").length} risiko terbuka</span>
+        </div>
+        <div className={styles.riskList}>
+          {PROJECT_RISKS.map((risk) => (
+            <article className={styles.riskCard} key={risk.id}>
+              <div className={styles.riskHeader}>
+                <span className={risk.level === "high" ? styles.highRisk : styles.mediumRisk}>
+                  {risk.level === "high" ? "Risiko tinggi" : risk.level === "medium" ? "Risiko sedang" : "Risiko rendah"}
+                </span>
+                <code>{risk.id}</code>
+              </div>
+              <h3>{risk.title}</h3>
+              <p><b>Dampak:</b> {risk.impact}</p>
+              <p><b>Mitigasi:</b> {risk.mitigation}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.history}>
+        <div>
+          <h2>Riwayat perubahan kode</h2>
+          <p>Riwayat commit disimpan di GitHub agar setiap perubahan dapat ditelusuri.</p>
+        </div>
+        <a href="https://github.com/ptbsr7799-lang/idebisnispro-modular/commits/feature/modular-architecture-foundation" target="_blank" rel="noreferrer">
+          Buka riwayat commit
+        </a>
+      </section>
 
       <section className={styles.rules}>
         <h2>Aturan kelulusan modul</h2>
