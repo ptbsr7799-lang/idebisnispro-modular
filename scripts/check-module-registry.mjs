@@ -1368,6 +1368,11 @@ for (const spec of browserModuleSpecs) {
     assert.ok(Object.hasOwn(instance, stateKey), `${spec.factory} state is missing: ${stateKey}`);
   }
 }
+const projectStructurePage = readFileSync(new URL("../src/app/admin/struktur-proyek/page.tsx", import.meta.url), "utf8");
+assert.ok(projectStructurePage.includes('test.status === "passed"') &&
+  projectStructurePage.includes('test.status === "failed"'),
+  "Project structure page must render each registered test's actual status");
+
 const adminShell = readFileSync(new URL("../src/app/admin/admin-shell.tsx", import.meta.url), "utf8");
 assert.ok(adminShell.includes('fetch("/api/public/project-modules"'),
   "Admin navigation must read the central enabled-module manifest");
