@@ -51,7 +51,7 @@ export const DATABASE_MODEL_OWNERSHIP: readonly DatabaseModelOwnership[] = [
   { model: "MonthlyPersonalBonus", owner: "agent-referral", consumers: ["member-dashboard", "payments"], status: "shared-legacy" },
   { model: "PersonalBonusVoucher", owner: "agent-referral", consumers: ["payments", "member-dashboard"], status: "shared-legacy" },
   { model: "PersonalBonusVoucherUsage", owner: "agent-referral", consumers: ["payments", "member-dashboard"], status: "shared-legacy" },
-  { model: "BonusSetting", owner: "agent-referral", consumers: ["member-dashboard", "payments"], status: "shared-legacy" },
+  { model: "BonusSetting", owner: "referral-policy", consumers: ["agent-referral", "member-dashboard", "payments"], status: "shared-legacy" },
   { model: "MonthlyOperatingExpense", owner: "financial-reporting", consumers: [], status: "isolated" },
   { model: "EbookReadingProgress", owner: "member-library", consumers: ["ebook-reader"], status: "shared-legacy" },
   { model: "OAuthAccount", owner: "authentication", consumers: [], status: "mapped-legacy" },
