@@ -336,6 +336,7 @@ navigateToView(view) {
         ],
 		
 		        ...window.IdeBisnisProModules.memberLibrary(),
+        ...window.IdeBisnisProModules.agentReferral(),
         ...window.IdeBisnisProModules.memberAccount(),
 
         ...window.IdeBisnisProModules.contentPublishing(),
