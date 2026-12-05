@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { PROJECT_MODULES, getProjectModule } from "@/modules/registry";
 import { evaluateModuleDisableEligibility } from "@/modules/runtime-policy";
+import { DATABASE_MODEL_OWNERSHIP } from "@/modules/database/model-ownership";
 
 export interface ProjectModuleRuntimeStatus {
   id: string;
@@ -25,7 +26,7 @@ export async function listProjectModuleRuntimeStatus(): Promise<ProjectModuleRun
 
   return PROJECT_MODULES.map((projectModule) => {
     const enabled = enabledById.get(projectModule.id) ?? true;
-    const eligibility = evaluateModuleDisableEligibility(projectModule, PROJECT_MODULES, enabledById);
+    const eligibility = evaluateModuleDisableEligibility(projectModule, PROJECT_MODULES, enabledById, DATABASE_MODEL_OWNERSHIP);
 
     return {
       id: projectModule.id,
