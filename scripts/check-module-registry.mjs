@@ -1398,6 +1398,10 @@ const projectStructurePage = readFileSync(new URL("../src/app/admin/struktur-pro
 assert.ok(projectStructurePage.includes('test.status === "passed"') &&
   projectStructurePage.includes('test.status === "failed"'),
   "Project structure page must render each registered test's actual status");
+assert.ok(projectStructurePage.includes("DATABASE_MODEL_OWNERSHIP.filter") &&
+  projectStructurePage.includes("dataStatusLabels[item.status]") &&
+  !projectStructurePage.includes("</span>\\n"),
+  "Project structure page must show per-module data ownership without escaped newline artifacts");
 
 const adminShell = readFileSync(new URL("../src/app/admin/admin-shell.tsx", import.meta.url), "utf8");
 assert.ok(adminShell.includes('fetch("/api/public/project-modules"'),
