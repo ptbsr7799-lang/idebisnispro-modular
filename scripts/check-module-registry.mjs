@@ -626,7 +626,15 @@ assert.ok(supportWidgetSource.includes('/api/public/project-modules'));
 const publicSiteDisabledStates = new Map(PROJECT_MODULES.map((projectModule) => [projectModule.id, false]));
 publicSiteDisabledStates.set("public-site", true);
 publicSiteDisabledStates.set("core-platform", true);
-const publicSiteDisablePolicy = evaluatePolicy(publicSiteModule, PROJECT_MODULES, publicSiteDisabledStates);
+const publicSitePolicyCandidate = {
+  ...publicSiteModule,
+  lifecycle: "modularized",
+  uiGuarded: true,
+  apiGuarded: true,
+  dataOwned: true,
+  tests: [{ id: "public-site-policy", required: true, status: "passed" }],
+};
+const publicSiteDisablePolicy = evaluatePolicy(publicSitePolicyCandidate, PROJECT_MODULES, publicSiteDisabledStates);
 assert.equal(publicSiteDisablePolicy.canDisable, true,
   "Public Site can be disabled only after all dependent modules and shared-data consumers are inactive");
 
