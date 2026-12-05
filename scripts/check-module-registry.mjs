@@ -524,5 +524,5 @@ for (const spec of browserModuleSpecs) {
 }
 
 console.log(
-  `Module registry valid: ${PROJECT_MODULES.length} modules, ${PROJECT_MODULES.reduce((sum, featureModule) => sum + featureModule.tests.length, 0)} test cases, no unknown dependencies or cycles.`
+  `Module registry valid: ${PROJECT_MODULES.length} modules, ${PROJECT_MODULES.reduce((sum, featureModule) => sum + featureModule.tests.length, 0)} required test scenarios registered, no unknown dependencies or cycles.`
 );
