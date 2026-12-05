@@ -40,8 +40,13 @@ export async function middleware(request: NextRequest) {
     .filter(({ pattern }) => matchesRoute(pathname, pattern))
     .sort((a, b) => b.pattern.length - a.pattern.length);
 
-  const matchedModule = viewModule ?? routeMatches[0]?.projectModule;
-  if (!matchedModule || matchedModule.lifecycle !== "modularized") return NextResponse.next();
+  const matchedModules = new Map<string, (typeof PROJECT_MODULES)[number]>();
+  if (viewModule) matchedModules.set(viewModule.id, viewModule);
+  for (const match of routeMatches) matchedModules.set(match.projectModule.id, match.projectModule);
+  const guardedModules = [...matchedModules.values()].filter(
+    (projectModule) => projectModule.lifecycle === "modularized"
+  );
+  if (guardedModules.length === 0) return NextResponse.next();
 
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -57,7 +62,7 @@ export async function middleware(request: NextRequest) {
 
   try {
     const endpoint = new URL("/rest/v1/ProjectModuleSetting", supabaseUrl);
-    endpoint.searchParams.set("id", `eq.${matchedModule.id}`);
+    endpoint.searchParams.set("id", `in.(${guardedModules.map((projectModule) => projectModule.id).join(",")})`);
     endpoint.searchParams.set("select", "enabled");
     endpoint.searchParams.set("limit", "1");
 
@@ -89,8 +94,11 @@ export async function middleware(request: NextRequest) {
         : NextResponse.redirect(new URL("/", request.url));
     }
 
-    const rows = (await response.json()) as Array<{ enabled?: boolean }>;
-    if (rows[0]?.enabled === false) {
+    const rows = (await response.json()) as Array<{ id?: string; enabled?: boolean }>;
+    const disabledModule = guardedModules.find((projectModule) =>
+      rows.some((row) => row.id === projectModule.id && row.enabled === false)
+    );
+    if (disabledModule) {
       return isApiRequest
         ? NextResponse.json(
             { success: false, code: "MODULE_DISABLED", message: "Fitur ini sedang dinonaktifkan oleh administrator." },
