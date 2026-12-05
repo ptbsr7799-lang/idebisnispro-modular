@@ -246,3 +246,9 @@ Business Tools remains `legacy-integrated`: workspaces, entitlements, and analys
 Agent order/package/status, referral overview, member commission/history, bonus voucher, admin bonus settings, and yearly royalty handlers now live under `src/modules/agent-referral/server/routes/`. Their App Router files are adapters only; the existing referral bonus and entitlement services remain in the same module.
 
 Agent & Referral remains `legacy-integrated` because commission, voucher, order, user, and bonus models are shared with Payments and Member Dashboard. Its financial calculations and payout-related operations require dedicated regression tests before any disablement.
+
+## AI Ide Generator route ownership — 5 Desember 2026
+
+The public AI Ide Generator configuration endpoint, Admin provider/settings management endpoint, member AI-point wallet/purchase endpoints, Admin point-package management endpoint, and internal analysis worker now live under `src/modules/ai-ide-generator/server/routes/`. The App Router endpoints are adapters; the existing staged analysis job service remains under the same module. Business Tools calls the job service through the module's compatibility export and declares the dependency explicitly.
+
+AI Ide Generator remains `legacy-integrated` because AI point wallets, purchases, provider settings, and tool analysis jobs are shared with other domains. Its live generation, debit/refund, worker-secret, and provider-failure paths still require integration tests before runtime disablement.
