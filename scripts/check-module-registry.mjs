@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,10 @@ for (const featureModule of PROJECT_MODULES) {
   assert.ok(Array.isArray(featureModule.apiRoutes), `Missing apiRoutes: ${featureModule.id}`);
   assert.ok(Array.isArray(featureModule.dependencies), `Missing dependencies: ${featureModule.id}`);
   assert.ok(Array.isArray(featureModule.tests), `Missing tests: ${featureModule.id}`);
+  for (const entryPoint of featureModule.entryPoints) {
+    const entryPath = fileURLToPath(new URL(`../${entryPoint}`, import.meta.url));
+    assert.ok(existsSync(entryPath), `Missing module entry point: ${featureModule.id} -> ${entryPoint}`);
+  }
 
   const testIds = new Set();
   for (const test of featureModule.tests) {
