@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import type { AIProviderConfig as ProviderConfigRow } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
-import { encryptProviderApiKey } from "@/lib/ai-provider-credentials";
+import { prisma } from "@/modules/database/server/prisma";
+import { SESSION_COOKIE, verifySessionToken } from "@/modules/authentication/server/auth";
+import { encryptProviderApiKey } from "@/modules/ai-provider/server/credentials";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
