@@ -276,7 +276,10 @@ assert.ok(middlewareSource.includes('code: "MODULE_GUARD_UNAVAILABLE"'),
   "A modularized route must fail closed when guard credentials are missing");
 assert.ok(middlewareSource.includes('code: "MODULE_SETTINGS_NOT_READY"'),
   "A modularized route must fail closed when module settings are unavailable");
-assert.ok(middlewareSource.includes('matchedModule.lifecycle !== "modularized"'));
+assert.ok(middlewareSource.includes("const guardedModules ="));
+assert.ok(middlewareSource.includes("matchedModules.set(match.projectModule.id, match.projectModule)"));
+assert.ok(middlewareSource.includes('id", `in.('),
+  "Every matching shell and feature module must be checked together");
 for (const projectModule of PROJECT_MODULES) {
   if (projectModule.apiRoutes.length > 0) {
     assert.equal(projectModule.apiGuarded, true,
