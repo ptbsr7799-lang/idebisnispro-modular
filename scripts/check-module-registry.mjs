@@ -154,6 +154,28 @@ for (const consumer of ownershipSource.matchAll(/consumers: \[([^\]]*)\]/g)) {
   }
 }
 
+const compatibilityWrappers = [
+  ["src/lib/auth.ts", "@/modules/authentication/server/auth"],
+  ["src/lib/member-access.ts", "@/modules/authentication/server/member-access"],
+  ["src/lib/oauth.ts", "@/modules/authentication/server/oauth"],
+  ["src/lib/otp.ts", "@/modules/authentication/server/otp"],
+  ["src/lib/mail.ts", "@/modules/authentication/server/mail"],
+  ["src/lib/ai-provider-client.ts", "@/modules/ai-provider/server/client"],
+  ["src/lib/ai-provider-credentials.ts", "@/modules/ai-provider/server/credentials"],
+  ["src/lib/business-tool-analysis-jobs.ts", "@/modules/ai-ide-generator/server/analysis-jobs"],
+  ["src/lib/bonus-settings.ts", "@/modules/agent-referral/server/bonus-settings"],
+  ["src/lib/retail-referral-entitlement.ts", "@/modules/agent-referral/server/retail-referral-entitlement"],
+  ["src/lib/ebook-storage-cleanup.ts", "@/modules/ebook/server/storage-cleanup"],
+  ["src/lib/support-chat-ai.ts", "@/modules/customer-support/server/chat-ai"],
+  ["src/lib/content-filter.ts", "@/modules/admin-console/server/content-filter"],
+  ["src/lib/prisma.ts", "@/modules/database/server/prisma"],
+  ["src/lib/supabase-admin.ts", "@/modules/database/server/supabase-admin"],
+];
+for (const [wrapperPath, target] of compatibilityWrappers) {
+  const wrapper = readFileSync(new URL(`../${wrapperPath}`, import.meta.url), "utf8");
+  assert.ok(wrapper.includes(target), `Compatibility wrapper does not point to module service: ${wrapperPath}`);
+}
+
 const browserModuleSpecs = [
   {
     path: "ebook-reader.js",
