@@ -382,10 +382,14 @@ const newsDisablePolicy = evaluatePolicy(
 assert.equal(newsDisablePolicy.canDisable, true, "News must be independently disableable after all gates pass");
 
 const newsPublicServer = readFileSync(new URL("../src/modules/news-publishing/server/news-api.ts", import.meta.url), "utf8");
+const newsDetailServer = readFileSync(new URL("../src/modules/news-publishing/server/news-detail-api.ts", import.meta.url), "utf8");
 const newsAdminServer = readFileSync(new URL("../src/modules/news-publishing/server/admin-news-api.ts", import.meta.url), "utf8");
 const newsPublicAdapter = readFileSync(new URL("../src/app/api/news/route.ts", import.meta.url), "utf8");
+const newsDetailAdapter = readFileSync(new URL("../src/app/api/news/[slug]/route.ts", import.meta.url), "utf8");
 const newsAdminAdapter = readFileSync(new URL("../src/app/api/admin/news/route.ts", import.meta.url), "utf8");
 assert.ok(newsPublicServer.includes("export async function GET"));
+assert.ok(newsDetailServer.includes("export async function GET"));
+assert.ok(newsDetailAdapter.includes("@/modules/news-publishing/server/news-detail-api"));
 for (const method of ["GET", "POST", "PATCH", "DELETE"]) {
   assert.ok(newsAdminServer.includes(`export async function ${method}`), `News admin server missing ${method}`);
   assert.ok(newsAdminAdapter.includes(method), `News admin route adapter missing ${method}`);
