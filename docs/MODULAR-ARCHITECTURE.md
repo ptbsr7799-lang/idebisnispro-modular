@@ -228,3 +228,9 @@ The registry now supports an explicit `disablePolicy`. Core Platform, Authentica
 ### Ebook administration API ownership
 
 The admin ebook catalog CRUD, category management, review moderation, analytics, cover upload, and HTML upload handlers have also moved into `src/modules/ebook/server/routes/admin/`. Their original App Router endpoints now only re-export the module-owned handlers and route configuration. CI checks all public and admin Ebook route adapters. The Admin page URLs remain part of the existing Admin shell; the feature's server APIs stay owned by Ebook.
+
+## Payments route ownership — 5 Desember 2026
+
+The order creation/listing, order payment and manual proof, Midtrans webhook, expiry worker, administrator order listing/verification/rejection, and member transaction handlers have moved into `src/modules/payments/server/routes/`. The App Router endpoints are now adapters. Payment-to-payment handler reuse (including webhook verification) stays within the Payments module rather than importing another App Router file.
+
+Payments remains `legacy-integrated` because Order, OrderItem, commission, voucher, ebook entitlement, and member records are shared across modules. No financial route is enabled for runtime disablement yet. Payment provider signatures, idempotency, refund/rollback, webhook replay, and end-to-end order flows remain mandatory live integration tests.
