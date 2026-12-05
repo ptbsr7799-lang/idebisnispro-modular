@@ -118,6 +118,22 @@ export const PROJECT_MODULES: ProjectModule[] = [
     tests: baselineTests("ebook", ["Ebook purchase and library flow", "Entitlement authorization", "Reader and checkout regression"]),
   },
   {
+    id: "ebook-reader",
+    name: "Ebook Reader & Audio",
+    area: "Produk",
+    description: "Pembaca PDF/HTML, progres bacaan, dan text-to-audio yang mulai dipisahkan dari frontend legacy.",
+    lifecycle: "legacy-integrated",
+    modularizationProgress: 35,
+    entryPoints: ["public/js/modules/ebook-reader.js"],
+    apiRoutes: ["/api/member/library/*"],
+    dependencies: ["authentication", "database", "ebook"],
+    tests: baselineTests("ebook-reader", [
+      "Authorized PDF and HTML reader integration",
+      "Reading progress is isolated to the authenticated member",
+      "PDF rendering and audio navigation regression",
+    ]),
+  },
+  {
     id: "content-publishing",
     name: "Artikel & Berita",
     area: "Konten",
