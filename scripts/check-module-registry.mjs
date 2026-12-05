@@ -94,6 +94,12 @@ const browserModuleSpecs = [
     methods: ["loadMarketingAssets", "selectMarketingProduct", "getMarketingMaterial", "copyMarketingGeneratedMaterial", "shareMarketingGeneratedMaterial", "copyMarketingContent", "shareMarketingAsset", "shareMarketingAssetTo"],
     state: ["marketingAssets", "marketingAssetsLoading", "marketingAssetsLoaded", "marketingAssetsError", "marketingShareAssetId", "marketingProducts", "marketingSelectedProductId", "marketingGeneratedMaterials", "marketingSelectedMaterialId", "marketingProductSearch", "marketingProduct"],
   },
+  {
+    path: "authentication.js",
+    factory: "authentication",
+    methods: ["login", "requestPasswordReset", "captureReferralCode", "getReferralLink", "copyReferralLink", "register", "verifyRegistrationOtp", "resendRegistrationOtp", "finishVerifiedRegistration", "logout"],
+    state: ["loginEmail", "loginPassword", "registrationOtpRequired", "registrationOtp", "registrationPendingEmail", "showForgotPasswordForm", "forgotPasswordEmail", "currentUser", "referralLinkCopied", "showRegisterForm", "registerName", "registerEmail", "registerPassword", "referralCodeInput"],
+  },
 ];
 const browserWindow = {};
 for (const spec of browserModuleSpecs) {
