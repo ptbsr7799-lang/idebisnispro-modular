@@ -32,6 +32,7 @@ export interface ProjectModule {
   uiGuarded?: boolean;
   apiGuarded?: boolean;
   dataOwned?: boolean;
+  disablePolicy?: "never" | "when-safe";
   entryPoints: string[];
   apiRoutes: string[];
   pageRoutes?: string[];
@@ -52,6 +53,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "core-platform",
     name: "Core Platform",
+    disablePolicy: "never",
     area: "Core",
     description: "Kontrak bersama, konfigurasi, logging, navigasi, dan integrasi lintas modul.",
     lifecycle: "legacy-integrated",
@@ -64,6 +66,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "authentication",
     name: "Autentikasi & Sesi",
+    disablePolicy: "never",
     area: "Core",
     description: "Login, registrasi, sesi, OAuth, reset password, dan verifikasi email.",
     lifecycle: "legacy-integrated",
@@ -77,6 +80,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "database",
     name: "Database & Storage",
+    disablePolicy: "never",
     area: "Core",
     description: "Prisma, PostgreSQL, Supabase Storage, dan kontrak akses data.",
     lifecycle: "legacy-integrated",
@@ -367,6 +371,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "admin-console",
     name: "Admin Console",
+    disablePolicy: "never",
     area: "Administrasi",
     description: "Panel admin, navigasi, pengelolaan pengguna, konfigurasi, dan laporan.",
     lifecycle: "legacy-integrated",
