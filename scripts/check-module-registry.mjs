@@ -6,6 +6,50 @@ import { fileURLToPath } from "node:url";
 import { PROJECT_MODULES } from "../src/modules/registry.ts";
 import { evaluateModuleDisableEligibility, getTransitiveModuleDependencies } from "../src/modules/runtime-policy.ts";
 import { DATABASE_MODEL_OWNERSHIP } from "../src/modules/database/model-ownership.ts";
+import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } from "../src/modules/route-policy.ts";
+
+const routeTestModules = [
+  { id: "news-publishing", lifecycle: "modularized", apiRoutes: ["/api/news/*", "/api/news"], pageRoutes: ["/berita", "/berita/*"] },
+  { id: "content-publishing", lifecycle: "modularized", apiRoutes: ["/api/articles/*"], pageRoutes: ["/artikel", "/artikel/*"] },
+  { id: "legacy-feature", lifecycle: "legacy-integrated", apiRoutes: ["/api/legacy/*"], pageRoutes: ["/legacy"] },
+];
+const routeViewMap = { berita: "news-publishing", artikel: "content-publishing", legacy: "legacy-feature" };
+assert.equal(matchesModuleRoute("/api/news", "/api/news/*"), true,
+  "Wildcard route patterns must match their collection root");
+assert.equal(matchesModuleRoute("/api/news/slug", "/api/news/*"), true,
+  "Wildcard route patterns must match nested resource paths");
+assert.equal(matchesModuleRoute("/api/newsletter", "/api/news/*"), false,
+  "Wildcard route patterns must not match sibling prefixes");
+assert.equal(matchesModuleRoute("/api/news", "/api/news"), true,
+  "Exact route patterns must match only the exact path");
+assert.equal(matchesModuleRoute("/api/news/slug", "/api/news"), false,
+  "Exact route patterns must not match nested paths");
+assert.deepEqual(
+  getGuardedModulesForRequest("/api/news/slug", "", true, routeTestModules, routeViewMap).map((item) => item.id),
+  ["news-publishing"],
+  "API route resolution must return its modularized owner"
+);
+assert.deepEqual(
+  getGuardedModulesForRequest("/template.html", "berita", false, routeTestModules, routeViewMap).map((item) => item.id),
+  ["news-publishing"],
+  "Template view resolution must return its modularized owner"
+);
+assert.deepEqual(
+  getGuardedModulesForRequest("/template.html", "legacy", false, routeTestModules, routeViewMap),
+  [],
+  "Legacy modules must not be switched by the runtime guard before migration"
+);
+const disabledNews = findDisabledModule(
+  routeTestModules.slice(0, 2),
+  [{ id: "content-publishing", enabled: false }]
+);
+assert.equal(disabledNews?.id, "content-publishing",
+  "The runtime must detect a disabled module even when several modules are guarded together");
+assert.equal(
+  findDisabledModule(routeTestModules.slice(0, 2), [{ id: "news-publishing", enabled: true }]),
+  undefined,
+  "Enabled modules must not be blocked by the runtime guard"
+);
 
 const ids = new Set();
 
@@ -277,7 +321,12 @@ assert.ok(middlewareSource.includes('code: "MODULE_GUARD_UNAVAILABLE"'),
 assert.ok(middlewareSource.includes('code: "MODULE_SETTINGS_NOT_READY"'),
   "A modularized route must fail closed when module settings are unavailable");
 assert.ok(middlewareSource.includes("const guardedModules ="));
-assert.ok(middlewareSource.includes("matchedModules.set(match.projectModule.id, match.projectModule)"));
+assert.ok(middlewareSource.includes("getGuardedModulesForRequest"));
+assert.ok(middlewareSource.includes("findDisabledModule"));
+assert.ok(middlewareSource.includes('endpoint.searchParams.set("select", "id,enabled")'));
+assert.ok(middlewareSource.includes('endpoint.searchParams.set("enabled", "eq.false")'));
+assert.ok(!middlewareSource.includes('endpoint.searchParams.set("select", "enabled")'),
+  "The server guard must select module IDs when checking disabled settings");
 assert.ok(middlewareSource.includes('id", `in.('),
   "Every matching shell and feature module must be checked together");
 for (const projectModule of PROJECT_MODULES) {
