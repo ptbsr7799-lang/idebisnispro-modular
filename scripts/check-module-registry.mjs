@@ -6,11 +6,11 @@ import { tmpdir } from "node:os";
 import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
 import { PROJECT_MODULES, calculateProjectCompletion, getModuleRegistrySummary } from "../src/modules/registry.ts";
-import { evaluateModuleDisableEligibility, getTransitiveModuleDependencies } from "../src/modules/runtime-policy.ts";
+import { evaluateModuleDisableEligibility, getTransitiveModuleDependencies } from "../src/modules/core-platform/server/runtime-policy.ts";
 import { DATABASE_MODEL_OWNERSHIP } from "../src/modules/database/model-ownership.ts";
-import { evaluateModuleRemovalEligibility } from "../src/modules/removal-policy.ts";
+import { evaluateModuleRemovalEligibility } from "../src/modules/core-platform/server/removal-policy.ts";
 import { createModuleScaffold } from "./create-module.mjs";
-import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } from "../src/modules/route-policy.ts";
+import { findDisabledModule, getGuardedModulesForRequest, matchesModuleRoute } from "../src/modules/core-platform/server/route-policy.ts";
 import { generateProviderJson, AIProviderError } from "../src/modules/ai-provider/server/client.ts";
 import { decryptProviderApiKey, encryptProviderApiKey, maskApiKey } from "../src/modules/ai-provider/server/credentials.ts";
 
