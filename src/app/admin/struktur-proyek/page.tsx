@@ -166,7 +166,7 @@ export default async function ProjectStructurePage() {
                       {module.tests.map((test) => (
                         <span className={styles.testItem} key={test.id}>
                           <i aria-hidden="true" /> {test.name}
-                          <small>Belum dijalankan</small>
+                          <small>{test.status === "passed" ? "Lulus" : test.status === "failed" ? "Gagal" : "Belum dijalankan"}</small>
                         </span>
                       ))}
                     </div>
