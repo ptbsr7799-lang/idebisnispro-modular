@@ -121,6 +121,16 @@ for (const moduleId of templateViewIds) {
   assert.ok(middlewareSource.includes(`"${moduleId}"`),
     `Template view module is missing from middleware mapping: ${moduleId}`);
 }
+const templateSource = readFileSync(new URL("../public/template.html", import.meta.url), "utf8");
+assert.ok(templateSource.indexOf("/js/module-runtime.js") < templateSource.indexOf("/js/app.js"),
+  "Module runtime must load before the main app shell");
+const runtimeSource = readFileSync(new URL("../public/js/module-runtime.js", import.meta.url), "utf8");
+for (const moduleId of templateViewIds) {
+  assert.ok(runtimeSource.includes(`"${moduleId}"`),
+    `Frontend runtime is missing module mapping: ${moduleId}`);
+}
+const migrationSource = readFileSync(new URL("../prisma/migrations/20261205120000_project_module_settings/migration.sql", import.meta.url), "utf8");
+assert.ok(migrationSource.includes('CREATE TABLE IF NOT EXISTS "ProjectModuleSetting"'));
 assert.ok(readFileSync(new URL("../src/app/api/admin/project-modules/route.ts", import.meta.url), "utf8").includes("setProjectModuleEnabled"));
 assert.ok(readFileSync(new URL("../src/app/api/public/project-modules/route.ts", import.meta.url), "utf8").includes("enabledModuleIds"));
 assert.ok(readFileSync(new URL("../src/modules/runtime.ts", import.meta.url), "utf8").includes("dataOwned === true"));
