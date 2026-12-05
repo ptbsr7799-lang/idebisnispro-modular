@@ -319,7 +319,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
     lifecycle: "legacy-integrated",
     uiGuarded: true,
     apiGuarded: true,
-    modularizationProgress: 65,
+    modularizationProgress: 70,
     entryPoints: ["src/app/tools-bisnis", "public/js/modules/business-tools.js", "src/modules/business-tools/server/index.ts", "src/modules/business-tools/server/routes/index.ts"],
     apiRoutes: ["/api/member/tools-bisnis/*", "/api/admin/tools-business/*", "/api/member/feature-access", "/api/admin/autopilot/overview", "/api/member/tools-bisnis", "/api/admin/tools-business"],
     pageRoutes: ["/tools-bisnis/*"],
