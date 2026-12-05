@@ -74,7 +74,9 @@ Pemisahan runtime frontend tahap awal telah diterapkan pada:
 - `ebook-reader`: state pembaca PDF/HTML, progres baca, rendering PDF, dan text-to-audio.
 - `ebook-catalog`: katalog, etalase, detail ebook, ulasan, dan analitik klik.
 - `member-library`: klaim ebook gratis, koleksi, favorit, sembunyikan/pulihkan, dan daftar buku member.
-- `member-account`: referral, bonus/voucher, profil, statistik member, komisi, riwayat, dan penarikan.
+- `member-dashboard`: profil, statistik member, riwayat transaksi, dan penarikan.
+- `agent-referral`: status agen, mode referral, daftar referral, komisi, riwayat komisi, dan voucher bonus.
+- `customer-support`: widget bantuan mandiri yang dimuat secara independen dari modul frontend.
 - `payments`: checkout, order, QRIS manual, dan alur pembayaran Midtrans.
 - `authentication`: login, registrasi, OTP, reset password, sesi, dan referral code.
 - `marketing-kit`: aset pemasaran, materi promosi, dan fungsi berbagi.
@@ -256,6 +258,15 @@ AI Ide Generator remains `legacy-integrated` because AI point wallets, purchases
 ## Admin Console route ownership — 5 Desember 2026
 
 Admin positions, database table listing/detail, financial reports, and content-filter word management handlers now live under `src/modules/admin-console/server/routes/`. Their App Router endpoints are thin adapters. Admin Console remains a protected core module and is marked non-disableable; this migration only establishes code ownership and does not change permissions or database access.
+
+
+### Frontend ownership follow-up — 5 Desember 2026
+
+The former `member-account.js` factory has been replaced by `member-dashboard.js`. Profile settings, member statistics, transaction history, and withdrawal state/methods now belong to Member Dashboard; those feature states are no longer declared in the application shell.
+
+Referral levels, agent status/business mode, commission summary/history, and bonus-voucher state/methods now belong to `agent-referral.js`. Member Dashboard may call the commission refresh operation through the composed Alpine instance, but does not own its implementation.
+
+The support widget is located at `public/js/modules/customer-support.js` and is registered in the Customer Support module entry points. It remains a self-contained browser widget because it owns a separate DOM surface rather than Alpine dashboard state.
 
 ## Module addition and removal workflow
 
