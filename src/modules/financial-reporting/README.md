@@ -7,6 +7,7 @@ This module owns the Admin financial reporting page, the monthly/annual report A
 ## Boundaries
 
 - Admin page route: `/admin/financial-reports`
+- Client implementation: `client/admin-page.tsx`
 - API route: `/api/admin/financial-reports`
 - Server implementation: `server/routes/financial-reports.ts`
 - App Router files are thin route/page entry points; the API handler is owned by this module.
