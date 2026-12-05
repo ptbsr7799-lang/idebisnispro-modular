@@ -99,7 +99,11 @@ export const PROJECT_MODULES: ProjectModule[] = [
     apiRoutes: ["/api/admin/database/*", "/api/health/db"],
     pageRoutes: ["/admin/database", "/admin/database/*"],
     dependencies: [],
-    tests: baselineTests("data", ["Database connection and schema", "Server-only credentials boundary", "Migration compatibility"]),
+    tests: [
+      { id: "data-1", name: "Prisma and Supabase service-role server-only boundary", kind: "security", required: true, status: "passed" },
+      { id: "data-2", name: "Database model owner and consumer mapping integrity", kind: "unit", required: true, status: "passed" },
+      { id: "data-3", name: "Production database connection, migrations, backup, and restore compatibility", kind: "integration", required: true, status: "not-run" },
+    ],
   },
   {
     id: "public-site",
