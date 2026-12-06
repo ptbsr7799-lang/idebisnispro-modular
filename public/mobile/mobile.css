@@ -35,7 +35,7 @@
 html:has(body.ibp-mobile-app) { background: #f8fafc; }
 body.ibp-mobile-app {
   min-height: 100svh;
-  padding-top: 62px !important;
+  padding-top: calc(62px + env(safe-area-inset-top)) !important;
   padding-bottom: calc(var(--ibp-mobile-nav-height) + env(safe-area-inset-bottom) + 14px) !important;
   overflow-x: hidden;
   background: #f8fafc;
@@ -48,7 +48,7 @@ body.ibp-mobile-app {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 62px;
+  height: calc(62px + env(safe-area-inset-top));
   padding: 0 16px;
   padding-top: env(safe-area-inset-top);
   background: rgb(255 255 255 / 96%);
