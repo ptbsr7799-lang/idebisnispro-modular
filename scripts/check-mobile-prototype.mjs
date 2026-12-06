@@ -26,7 +26,7 @@ for (const marker of ["app-header", "bottom-nav", "nav-track", "app-content"]) {
 for (const marker of [".app-header", ".bottom-nav", ".nav-track", ".app-content", "@media"]) {
   if (!css.includes(marker)) throw new Error("Missing mobile style: " + marker);
 }
-for (const marker of ["Perpustakaan", "Transaksi", "Saldo & Royalti", "Referral", "Creator Studio", "Tool Bisnis", "Profil Saya", "Pusat Bantuan"]) {
+for (const marker of ["Perpustakaan", "Transaksi", "Saldo & Royalti", "Referral", "Creator Studio", "Tool Bisnis", "Profil Saya", "Pusat Bantuan", "topic-form", "reply-form", "creator-form", "escapeHTML"]) {
   if (!js.includes(marker)) throw new Error("Missing member menu: " + marker);
 }
 const syntax = spawnSync(process.execPath, ["--check", resolve(root, required[2])], { encoding: "utf8" });
@@ -34,4 +34,4 @@ if (syntax.status !== 0) throw new Error(syntax.stderr || syntax.stdout || "Java
 if (/fetch\s*\(|supabase|localStorage|sessionStorage|api\//i.test(js)) {
   throw new Error("Prototype must not connect to APIs, Supabase, or persistent auth storage");
 }
-console.log("Mobile UI prototype checks passed: standalone files, app shell, routes, member menu, and JavaScript syntax.");
+console.log("Mobile UI prototype checks passed: standalone files, app shell, routes, member menu, demo forms, no backend dependency, and JavaScript syntax.");
