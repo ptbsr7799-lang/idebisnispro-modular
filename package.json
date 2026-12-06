@@ -11,7 +11,8 @@
     "prebuild": "npm run modules:check && prisma generate",
     "modules:check": "node --experimental-strip-types scripts/check-module-registry.mjs",
     "module:create": "node scripts/create-module.mjs",
-    "module:remove:check": "node --experimental-strip-types scripts/check-module-removal.mjs"
+    "module:remove:check": "node --experimental-strip-types scripts/check-module-removal.mjs",
+    "mobile:check": "node scripts/check-mobile-shell.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
