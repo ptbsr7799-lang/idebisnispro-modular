@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "prebuild": "npm run modules:check && prisma generate",
     "modules:check": "node --experimental-strip-types scripts/check-module-registry.mjs",
+    "mobile:check": "node scripts/check-mobile-prototype.mjs",
     "module:create": "node scripts/create-module.mjs",
     "module:remove:check": "node --experimental-strip-types scripts/check-module-removal.mjs"
   },

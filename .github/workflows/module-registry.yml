@@ -48,7 +48,7 @@ jobs:
           if-no-files-found: warn
       - name: Validate module registry
         run: npm run modules:check
-      - name: Validate dedicated mobile shell
+      - name: Validate standalone mobile UI prototype
         run: npm run mobile:check
       - name: TypeScript check
         run: npx tsc --noEmit
