@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const mobileEntry = read("../public/mobile/index.html");
+const bootstrap = read("../public/mobile/bootstrap.js");
+const styles = read("../public/mobile/mobile.css");
+const template = read("../public/template.html");
+const packageJson = JSON.parse(read("../package.json"));
+
+assert.ok(existsSync(new URL("../public/mobile/index.html", import.meta.url)));
+assert.ok(mobileEntry.includes("/mobile/bootstrap.js"));
+assert.ok(bootstrap.includes('var TEMPLATE_URL = "/template.html"'));
+assert.ok(bootstrap.includes('credentials: "same-origin"'));
+assert.ok(bootstrap.includes('navigateToView(\'home\')'));
+assert.ok(bootstrap.includes('navigateToView(\'ebook\')'));
+assert.ok(bootstrap.includes('navigateToView(\'artikel\')'));
+assert.ok(bootstrap.includes('navigateToView(\'berita\')'));
+assert.ok(bootstrap.includes('navigateToView(\'forum\')'));
+assert.ok(bootstrap.includes('navigateToView(\'dashboard\')'));
+assert.ok(bootstrap.includes('/ai-ide-generator?source=mobile'));
+assert.ok(bootstrap.includes('showLoginModal = true'));
+assert.ok(bootstrap.includes('NAV_START') && bootstrap.includes('NAV_END'));
+assert.ok(bootstrap.includes('FOOTER_START') && bootstrap.includes('FOOTER_END'));
+assert.ok(template.includes('id="page-home" data-page="/pages/home.html"'));
+assert.ok(template.includes('id="page-ebook" data-page="/pages/ebook.html"'));
+assert.ok(template.includes('id="page-dashboard" data-page="/pages/dashboard.html"'));
+assert.ok(styles.includes('overflow-x: auto'));
+assert.ok(styles.includes('env(safe-area-inset-bottom)'));
+assert.ok(styles.includes('position: fixed'));
+assert.equal(packageJson.scripts["mobile:check"], "node scripts/check-mobile-shell.mjs");
+console.log("Mobile shell structural checks passed.");
