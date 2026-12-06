@@ -1,0 +1,202 @@
+:root {
+  color-scheme: light;
+  --ibp-mobile-blue: #2563eb;
+  --ibp-mobile-blue-dark: #1d4ed8;
+  --ibp-mobile-ink: #0f172a;
+  --ibp-mobile-muted: #64748b;
+  --ibp-mobile-nav-height: 68px;
+}
+
+.ibp-mobile-boot {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  color: var(--ibp-mobile-ink);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  text-align: center;
+}
+.ibp-mobile-boot p { margin: 0; color: var(--ibp-mobile-muted); font-size: 14px; }
+.ibp-mobile-boot__logo {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: var(--ibp-mobile-blue);
+  color: white;
+  font-size: 28px;
+  box-shadow: 0 10px 28px rgb(37 99 235 / 22%);
+}
+
+html:has(body.ibp-mobile-app) { background: #f8fafc; }
+body.ibp-mobile-app {
+  min-height: 100svh;
+  padding-top: 62px !important;
+  padding-bottom: calc(var(--ibp-mobile-nav-height) + env(safe-area-inset-bottom) + 14px) !important;
+  overflow-x: hidden;
+  background: #f8fafc;
+  -webkit-tap-highlight-color: transparent;
+}
+.ibp-mobile-app .ibp-mobile-header {
+  position: fixed;
+  z-index: 60;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 62px;
+  padding: 0 16px;
+  padding-top: env(safe-area-inset-top);
+  background: rgb(255 255 255 / 96%);
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 2px 12px rgb(15 23 42 / 5%);
+  backdrop-filter: blur(14px);
+}
+.ibp-mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  padding: 0;
+  color: var(--ibp-mobile-ink);
+  background: transparent;
+  font: inherit;
+}
+.ibp-mobile-brand__mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--ibp-mobile-blue);
+  font-size: 17px;
+}
+.ibp-mobile-brand__name { font-size: 17px; font-weight: 800; letter-spacing: -.04em; }
+.ibp-mobile-brand__name span { color: var(--ibp-mobile-blue); }
+.ibp-mobile-header__actions { display: flex; align-items: center; gap: 8px; }
+.ibp-mobile-login, .ibp-mobile-user {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 0 13px;
+  color: var(--ibp-mobile-blue-dark);
+  background: #eff6ff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.ibp-mobile-user { max-width: 150px; overflow: hidden; }
+.ibp-mobile-user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ibp-mobile-app .ibp-mobile-bottom-nav {
+  position: fixed;
+  z-index: 65;
+  inset: auto 0 0;
+  padding: 7px 0 calc(7px + env(safe-area-inset-bottom));
+  background: rgb(255 255 255 / 97%);
+  border-top: 1px solid #e2e8f0;
+  box-shadow: 0 -5px 22px rgb(15 23 42 / 7%);
+  backdrop-filter: blur(16px);
+}
+.ibp-mobile-bottom-nav__track {
+  display: flex;
+  width: 100%;
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 9px;
+}
+.ibp-mobile-bottom-nav__track::-webkit-scrollbar { display: none; }
+.ibp-mobile-nav-item {
+  flex: 0 0 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 51px;
+  border: 0;
+  border-radius: 12px;
+  padding: 5px 4px;
+  color: #64748b;
+  background: transparent;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: center;
+}
+.ibp-mobile-nav-item i { font-size: 17px; line-height: 1; }
+.ibp-mobile-nav-item span { font-size: 10px; font-weight: 700; white-space: nowrap; }
+.ibp-mobile-nav-item.is-active { color: var(--ibp-mobile-blue); background: #eff6ff; }
+
+.ibp-mobile-app #page-home,
+.ibp-mobile-app #page-ebook,
+.ibp-mobile-app #page-artikel,
+.ibp-mobile-app #page-artikel-detail,
+.ibp-mobile-app #page-berita,
+.ibp-mobile-app #page-forum,
+.ibp-mobile-app #page-agen,
+.ibp-mobile-app #page-dashboard,
+.ibp-mobile-app #page-pdfviewer { min-height: calc(100svh - 62px); }
+.ibp-mobile-app #page-home > div,
+.ibp-mobile-app #page-ebook > div,
+.ibp-mobile-app #page-artikel > div,
+.ibp-mobile-app #page-berita > div,
+.ibp-mobile-app #page-forum > div,
+.ibp-mobile-app #page-dashboard > div { max-width: 100%; }
+.ibp-mobile-app #page-dashboard > div { padding: 16px 12px !important; }
+.ibp-mobile-app #page-dashboard aside { width: 100%; }
+.ibp-mobile-app #page-dashboard aside > div { position: static; padding: 14px; }
+.ibp-mobile-app #page-dashboard aside nav {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 5px;
+  scrollbar-width: none;
+}
+.ibp-mobile-app #page-dashboard aside nav > a {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 9px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+}
+.ibp-mobile-app #page-dashboard main { width: 100%; min-width: 0; }
+.ibp-mobile-app #page-dashboard .flex.flex-col.lg\:flex-row { gap: 14px; }
+.ibp-mobile-app #page-dashboard .grid { min-width: 0; }
+.ibp-mobile-app footer { display: none !important; }
+
+.ibp-mobile-app .max-w-7xl,
+.ibp-mobile-app .max-w-5xl,
+.ibp-mobile-app .max-w-4xl { max-width: 100%; }
+.ibp-mobile-app section { scroll-margin-top: 72px; }
+.ibp-mobile-app img, .ibp-mobile-app video, .ibp-mobile-app iframe { max-width: 100%; }
+.ibp-mobile-app button, .ibp-mobile-app a { touch-action: manipulation; }
+.ibp-mobile-app [x-cloak] { display: none !important; }
+
+@media (min-width: 700px) {
+  body.ibp-mobile-app {
+    max-width: 520px;
+    min-height: 100svh;
+    margin: 0 auto;
+    border-right: 1px solid #e2e8f0;
+    border-left: 1px solid #e2e8f0;
+    box-shadow: 0 0 40px rgb(15 23 42 / 8%);
+  }
+  .ibp-mobile-app .ibp-mobile-header,
+  .ibp-mobile-app .ibp-mobile-bottom-nav {
+    left: 50%;
+    width: min(100%, 520px);
+    transform: translateX(-50%);
+  }
+}
