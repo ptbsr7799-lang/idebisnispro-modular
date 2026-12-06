@@ -1594,6 +1594,49 @@ for (const spec of browserModuleSpecs) {
     `Module must load before main Alpine app: ${spec.path}`);
 }
 
+// Protect the existing Member Library API boundary without changing runtime handlers.
+const memberLibraryApiAdapters = [
+  ["src/app/api/member/library/route.ts", "@/modules/member-library/server/routes/library"],
+  ["src/app/api/member/library/[ebookId]/progress/route.ts", "@/modules/member-library/server/routes/[ebookId]/progress"],
+  ["src/app/api/member/library/[ebookId]/pdf/route.ts", "@/modules/member-library/server/routes/[ebookId]/pdf"],
+  ["src/app/api/member/library/[ebookId]/html/route.ts", "@/modules/member-library/server/routes/[ebookId]/html"],
+];
+for (const [apiPath, moduleTarget] of memberLibraryApiAdapters) {
+  const adapter = readFileSync(new URL(`../${apiPath}`, import.meta.url), "utf8");
+  assert.ok(adapter.includes(moduleTarget),
+    `Member Library API must delegate to its module-owned handler: ${apiPath}`);
+  assert.ok(adapter.includes('runtime = "nodejs"') && adapter.includes('dynamic = "force-dynamic"'),
+    `Member Library API runtime behavior must remain explicit: ${apiPath}`);
+}
+const memberLibraryHandler = readFileSync(
+  new URL("../src/modules/member-library/server/routes/library.ts", import.meta.url), "utf8"
+);
+for (const contract of [
+  "requireMemberAccess(request)",
+  'status: "PAID"',
+  "bundleSnapshot",
+  'action === "ADD_FREE"',
+  'action === "FAVORITE"',
+  'action === "HIDE" || action === "RESTORE"',
+  'productType !== "SINGLE"',
+]) {
+  assert.ok(memberLibraryHandler.includes(contract),
+    `Member Library collection/claim contract is missing: ${contract}`);
+}
+const memberLibraryProgressHandler = readFileSync(
+  new URL("../src/modules/member-library/server/routes/[ebookId]/progress.ts", import.meta.url), "utf8"
+);
+for (const contract of [
+  "requireMemberAccess(request)",
+  'status: "PAID"',
+  "ebookReadingProgress.findUnique",
+  "ebookReadingProgress.upsert",
+  "scrollPercent > 1",
+]) {
+  assert.ok(memberLibraryProgressHandler.includes(contract),
+    `Member Library reading-progress authorization/data contract is missing: ${contract}`);
+}
+
 console.log(
   `Module registry valid: ${PROJECT_MODULES.length} modules, ${PROJECT_MODULES.reduce((sum, featureModule) => sum + featureModule.tests.length, 0)} required test scenarios registered, no unknown dependencies or cycles.`
 );
