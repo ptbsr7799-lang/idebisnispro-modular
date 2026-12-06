@@ -5,9 +5,13 @@ on:
     branches:
       - main
       - feature/modular-architecture-foundation
+      - work/modularization-next
+      - feature/mobile-frontend-foundation
   pull_request:
     branches:
       - main
+      - feature/modular-architecture-foundation
+      - work/modularization-next
 
 jobs:
   validate:
@@ -44,6 +48,8 @@ jobs:
           if-no-files-found: warn
       - name: Validate module registry
         run: npm run modules:check
+      - name: Validate dedicated mobile shell
+        run: npm run mobile:check
       - name: TypeScript check
         run: npx tsc --noEmit
       - name: Validate Prisma schema

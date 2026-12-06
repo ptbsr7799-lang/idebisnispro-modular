@@ -1443,6 +1443,59 @@ for (const spec of browserModuleSpecs) {
     assert.ok(Object.hasOwn(instance, stateKey), `${spec.factory} state is missing: ${stateKey}`);
   }
 }
+
+// Keep the PDF/HTML reader view aligned with the independently registered
+// Ebook Reader factory. This is a structural contract, not a browser test.
+const ebookReaderViewSource = readFileSync(new URL("../public/pages/pdfviewer.html", import.meta.url), "utf8");
+const ebookReaderFactorySource = readFileSync(new URL("../public/js/modules/ebook-reader.js", import.meta.url), "utf8");
+for (const method of [
+  "closePdfViewer",
+  "startTextToAudio",
+  "toggleTextAudio",
+  "stopTextAudio",
+  "updateAudioSpeed",
+  "zoomOutPdf",
+  "zoomInPdf",
+  "previousPdfPage",
+  "nextPdfPage",
+  "onHtmlViewerLoad",
+]) {
+  assert.ok(
+    new RegExp(`@(?:click|change|load)="[^"]*\\b${method}\\(`).test(ebookReaderViewSource),
+    `PDF/HTML reader view calls a missing or unbound Ebook Reader method: ${method}`
+  );
+}
+for (const stateKey of [
+  "currentPdfTitle",
+  "currentPdfUrl",
+  "isHtmlEbook",
+  "pdfLoading",
+  "pdfError",
+  "pdfPageNumber",
+  "pdfTotalPages",
+  "audioPreparing",
+  "audioPlaying",
+  "audioPaused",
+  "audioSpeed",
+  "audioStatus",
+  "readingProgressLabel",
+]) {
+  assert.ok(
+    ebookReaderFactorySource.includes(`${stateKey}:`),
+    `PDF/HTML reader view state is not owned by Ebook Reader: ${stateKey}`
+  );
+}
+assert.ok(ebookReaderViewSource.includes('sandbox="allow-same-origin"') &&
+  !ebookReaderViewSource.includes("allow-scripts"),
+  "HTML ebooks must remain sandboxed without script execution");
+assert.ok(ebookReaderFactorySource.includes("/api/member/library/") &&
+  ebookReaderFactorySource.includes("/progress") &&
+  ebookReaderFactorySource.includes("/html") &&
+  ebookReaderFactorySource.includes("/pdf"),
+  "Ebook Reader must consume Member Library delivery and reading-progress API contracts");
+assert.ok(ebookReaderFactorySource.includes('runtime.isEnabled("ebook-reader")'),
+  "Direct reader launch must fail closed when Ebook Reader is disabled");
+
 const projectStructurePage = readFileSync(new URL("../src/app/admin/struktur-proyek/page.tsx", import.meta.url), "utf8");
 assert.ok(projectStructurePage.includes('test.status === "passed"') &&
   projectStructurePage.includes('test.status === "failed"'),
@@ -1539,6 +1592,49 @@ for (const spec of browserModuleSpecs) {
     `Main Alpine app must compose module: ${spec.factory}`);
   assert.ok(template.indexOf(`/js/modules/${spec.path}`) < template.indexOf("/js/app.js"),
     `Module must load before main Alpine app: ${spec.path}`);
+}
+
+// Protect the existing Member Library API boundary without changing runtime handlers.
+const memberLibraryApiAdapters = [
+  ["src/app/api/member/library/route.ts", "@/modules/member-library/server/routes/library"],
+  ["src/app/api/member/library/[ebookId]/progress/route.ts", "@/modules/member-library/server/routes/[ebookId]/progress"],
+  ["src/app/api/member/library/[ebookId]/pdf/route.ts", "@/modules/member-library/server/routes/[ebookId]/pdf"],
+  ["src/app/api/member/library/[ebookId]/html/route.ts", "@/modules/member-library/server/routes/[ebookId]/html"],
+];
+for (const [apiPath, moduleTarget] of memberLibraryApiAdapters) {
+  const adapter = readFileSync(new URL(`../${apiPath}`, import.meta.url), "utf8");
+  assert.ok(adapter.includes(moduleTarget),
+    `Member Library API must delegate to its module-owned handler: ${apiPath}`);
+  assert.ok(adapter.includes('runtime = "nodejs"') && adapter.includes('dynamic = "force-dynamic"'),
+    `Member Library API runtime behavior must remain explicit: ${apiPath}`);
+}
+const memberLibraryHandler = readFileSync(
+  new URL("../src/modules/member-library/server/routes/library.ts", import.meta.url), "utf8"
+);
+for (const contract of [
+  "requireMemberAccess(request)",
+  'status: "PAID"',
+  "bundleSnapshot",
+  'action === "ADD_FREE"',
+  'action === "FAVORITE"',
+  'action === "HIDE" || action === "RESTORE"',
+  'productType !== "SINGLE"',
+]) {
+  assert.ok(memberLibraryHandler.includes(contract),
+    `Member Library collection/claim contract is missing: ${contract}`);
+}
+const memberLibraryProgressHandler = readFileSync(
+  new URL("../src/modules/member-library/server/routes/[ebookId]/progress.ts", import.meta.url), "utf8"
+);
+for (const contract of [
+  "requireMemberAccess(request)",
+  'status: "PAID"',
+  "ebookReadingProgress.findUnique",
+  "ebookReadingProgress.upsert",
+  "scrollPercent > 1",
+]) {
+  assert.ok(memberLibraryProgressHandler.includes(contract),
+    `Member Library reading-progress authorization/data contract is missing: ${contract}`);
 }
 
 console.log(
