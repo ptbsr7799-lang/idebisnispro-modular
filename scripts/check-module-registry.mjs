@@ -1443,6 +1443,59 @@ for (const spec of browserModuleSpecs) {
     assert.ok(Object.hasOwn(instance, stateKey), `${spec.factory} state is missing: ${stateKey}`);
   }
 }
+
+// Keep the PDF/HTML reader view aligned with the independently registered
+// Ebook Reader factory. This is a structural contract, not a browser test.
+const ebookReaderViewSource = readFileSync(new URL("../public/pages/pdfviewer.html", import.meta.url), "utf8");
+const ebookReaderFactorySource = readFileSync(new URL("../public/js/modules/ebook-reader.js", import.meta.url), "utf8");
+for (const method of [
+  "closePdfViewer",
+  "startTextToAudio",
+  "toggleTextAudio",
+  "stopTextAudio",
+  "updateAudioSpeed",
+  "zoomOutPdf",
+  "zoomInPdf",
+  "previousPdfPage",
+  "nextPdfPage",
+  "onHtmlViewerLoad",
+]) {
+  assert.ok(
+    new RegExp(`@(?:click|change|load)="[^"]*\\b${method}\\(`).test(ebookReaderViewSource),
+    `PDF/HTML reader view calls a missing or unbound Ebook Reader method: ${method}`
+  );
+}
+for (const stateKey of [
+  "currentPdfTitle",
+  "currentPdfUrl",
+  "isHtmlEbook",
+  "pdfLoading",
+  "pdfError",
+  "pdfPageNumber",
+  "pdfTotalPages",
+  "audioPreparing",
+  "audioPlaying",
+  "audioPaused",
+  "audioSpeed",
+  "audioStatus",
+  "readingProgressLabel",
+]) {
+  assert.ok(
+    ebookReaderFactorySource.includes(`${stateKey}:`),
+    `PDF/HTML reader view state is not owned by Ebook Reader: ${stateKey}`
+  );
+}
+assert.ok(ebookReaderViewSource.includes('sandbox="allow-same-origin"') &&
+  !ebookReaderViewSource.includes("allow-scripts"),
+  "HTML ebooks must remain sandboxed without script execution");
+assert.ok(ebookReaderFactorySource.includes("/api/member/library/") &&
+  ebookReaderFactorySource.includes("/progress") &&
+  ebookReaderFactorySource.includes("/html") &&
+  ebookReaderFactorySource.includes("/pdf"),
+  "Ebook Reader must consume Member Library delivery and reading-progress API contracts");
+assert.ok(ebookReaderFactorySource.includes('runtime.isEnabled("ebook-reader")'),
+  "Direct reader launch must fail closed when Ebook Reader is disabled");
+
 const projectStructurePage = readFileSync(new URL("../src/app/admin/struktur-proyek/page.tsx", import.meta.url), "utf8");
 assert.ok(projectStructurePage.includes('test.status === "passed"') &&
   projectStructurePage.includes('test.status === "failed"'),
